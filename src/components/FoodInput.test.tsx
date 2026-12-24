@@ -33,6 +33,17 @@ describe('FoodInput', () => {
     ]);
   });
 
+  it('sugere e entende palavras com erros de escrita', async () => {
+    const { onAdd, input } = setup();
+    await userEvent.type(input, 'macarao');
+    expect(await screen.findAllByRole('option')).not.toHaveLength(0);
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Macarrão');
+    await userEvent.type(input, '{Enter}');
+    expect(onAdd).toHaveBeenCalledWith([
+      { name: 'Macarrão', foodId: 'macarrao', typed: 'macarao' },
+    ]);
+  });
+
   it('avisa quando não encontra alimentos', async () => {
     const { onAdd, input } = setup();
     await userEvent.type(input, 'almoço{Enter}');

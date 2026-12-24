@@ -6,6 +6,7 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
 
 ### Novidades
 
+- **Erros de escrita são corrigidos:** "macarao", "linguissa", "xuxu", "pop corn" e "pao intregal" agora viram o alimento certo, e as sugestões também aparecem com a palavra errada. O app sempre mostra o que você escreveu. Se ele se enganar, toque em **Não é isso** para voltar ao texto original. Na dúvida entre dois alimentos, ele não troca nada e deixa você classificar.
 - **Suplementos:** creatina, colágeno, pré-treino, hipercalórico, aminoácidos, ômega 3, vitaminas e outros agora são reconhecidos e aparecem no diário **sem nota**. Eles não mudam a nota, a variedade nem o relatório. Se o app não conhecer o seu, dá para classificá-lo como suplemento.
 - **8 alimentos novos com nota própria:** alfajor, bubble tea, cerveja sem álcool, carne vegetal, kani, prato congelado, sal e adoçante.
 - **Quase 2.000 nomes novos nos seis idiomas**, como palha italiana, pasta de pistache, fricassê, barreado, empanada, coração de galinha, pirão e x-burger. Diminutivos também valem: "arrozinho", "saladinha", "suquinho".

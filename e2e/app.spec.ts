@@ -71,6 +71,25 @@ test('primeiro acesso, registro, edição e exclusão de refeição', async ({ p
   await expect(page.getByText('Nenhum registro neste dia')).toBeVisible();
 });
 
+test('erro de escrita é corrigido e pode ser desfeito', async ({ page }) => {
+  await onboard(page);
+  await page.getByRole('link', { name: 'Registrar refeição' }).first().click();
+  const input = page.getByRole('combobox', { name: 'O que você comeu?' });
+  await input.fill('2 fatias de pao intregal com mantega');
+  await input.press('Enter');
+  const items = page.getByRole('list', { name: 'Itens da refeição' });
+  await expect(items.getByText('Pão integral', { exact: true })).toBeVisible();
+  await expect(items.getByText('Você escreveu “pao intregal”')).toBeVisible();
+  await expect(page.getByLabel('Quantidade de Pão integral')).toHaveValue('2 fatias');
+  await snap(page, '05-erro-corrigido');
+
+  await page.getByRole('button', { name: 'Não é isso: voltar para “mantega”' }).click();
+  await expect(items.getByText('Mantega', { exact: true })).toBeVisible();
+  await expect(items.getByText('Você escreveu “mantega”')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Não reconhecido/ })).toBeVisible();
+  await snap(page, '05-erro-desfeito');
+});
+
 test('termômetro, relatório semanal, desatualização e nova geração', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const backup = await writeDemoBackup(2);

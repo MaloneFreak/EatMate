@@ -23,6 +23,13 @@ export interface LanguageRules {
   labelClaims?: string[];
   /** Formas simples de um diminutivo: "saladinha" → "salada", "suquinho" → "suco". */
   baseForms?: (word: string) => string[];
+  /**
+   * Letras diferentes com o mesmo som, para entender erros de escrita ("xuxu", "serveja"):
+   * trocas aplicadas em ordem à palavra normalizada, com "ç" já escrito como "ss".
+   */
+  sounds?: [RegExp, string][];
+  /** Palavras comuns que parecem um alimento com erro de escrita, mas não são. */
+  notTypos?: string[];
   /** Unidades de medida: "fatia", "xícara", "cup", "Scheibe"… */
   units: string[];
   /** Ligação entre quantidade/alimento e complemento: "de", "of", "di"… */

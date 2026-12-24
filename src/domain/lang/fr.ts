@@ -51,6 +51,27 @@ export const fr: LanguageRules = {
     'sans sucre ajoute', 'sans sucres ajoutes', 'zero sucre', 'zero sucres', 'allege en sucre', 'allegee en sucre', 'allege en sucres',
     'allegee en sucres',
   ],
+  sounds: [
+    [/tz/g, 's'],
+    [/eau|au/g, 'o'], [/ph/g, 'f'], [/ai|ei/g, 'e'], [/qu/g, 'k'], [/c(?=[eiy])|z/g, 's'], [/c(?!h)/g, 'k'],
+    [/g(?=[eiy])/g, 'j'], [/([^cs]|^)h/g, '$1'], [/y/g, 'i'], [/[ae][nm](?=[^aeiounm])/g, 'an'],
+    [/([aeiourn])[tsdpx]$/, '$1'], [/e$/, ''],
+  ],
+  notTypos: (
+    'temps fois annee annees chaque pense penser tant celle celles raison raisons donner donne ' +
+    'vient viens tour tours tard nouvelle nouvelles match marche marches peine date dates seconde ' +
+    'secondes terrain contrat groupe groupes radio table tables poids crise vote partie parties ' +
+    'enquete seuls seule seul lutte souhaite boulot pages page courage sexe figure bizarre chateau ' +
+    'liens monter tente cerveau series serie vieille vieilles biens bien crime termine canal ' +
+    'portee pauvre pauvres richard limites quelle quelles courte courtes dette plainte course ' +
+    'courses faire financiere jack foot oiseaux bureau bureaux tonnes manche folie pure galerie ' +
+    'maurice marre paire free gris citer colline colonne pologne maillot plastique caisse caisses ' +
+    'bateau bateaux plage touristes monstre panne camille marchand colombie thomas martin charles ' +
+    'francoise francais tante oncle mere pere soeur frere copain copine enfant enfants maison ' +
+    'cuisine travail ecole amis amie femme mari grand vacances fete samedi dimanche vivant quoique ' +
+    'solde pires lyon nantes calais triple express expression coucou hello poussee semaine ' +
+    'douleur bete betes baisser brise bleue frapper stable tome pieds'
+  ).split(' '),
   ofWords: ['de', 'd', 'du', 'des', 'au', 'aux', 'a', 'la', 'l'],
   unitComplements: {
     units: ['cuillere', 'cuilleres', 'cuilleree', 'cuillerees'],

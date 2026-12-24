@@ -3,6 +3,7 @@ import { LANGUAGE_RULES } from './lang';
 import type { Language } from './language';
 import { capitalizeFirst, foodKey, normalize } from './text';
 import type { Food } from './types';
+import { Vocabulary, type SimilarWord } from './typos';
 
 /** Um nome pelo qual um alimento é reconhecido (o nome principal ou um apelido). */
 export interface FoodTerm {
@@ -40,6 +41,9 @@ export class FoodIndex {
   readonly maxTermLength: number;
   /** Palavras que aparecem em algum nome de alimento. */
   private readonly words = new Set<string>();
+  /** Montados só quando aparece uma palavra desconhecida. */
+  private vocabulary?: Vocabulary;
+  private joined?: Map<string, FoodTerm>;
   private readonly singularize: (word: string) => string;
 
   constructor(
@@ -80,6 +84,49 @@ export class FoodIndex {
   /** Procura o nome exato, ignorando acentos, maiúsculas e plural. */
   lookup(text: string): FoodTerm | undefined {
     return this.byKey.get(foodKey(text, this.singularize));
+  }
+
+  /** Palavras de alimentos parecidas com uma palavra desconhecida, da mais para a menos parecida. */
+  similarWords(word: string, extra = 0): SimilarWord[] {
+    const vocabulary = this.getVocabulary();
+    const similar = vocabulary.similar(word, extra);
+    if (similar.length) return similar;
+    // Diminutivo escrito errado: "arrosinho" → "arros" → arroz.
+    const forms = LANGUAGE_RULES[this.language].baseForms?.(normalize(word)) ?? [];
+    return forms
+      .flatMap((form) => vocabulary.similar(form))
+      .filter(({ cost }) => cost <= 0.5)
+      .sort((a, b) => a.cost - b.cost || a.letters - b.letters);
+  }
+
+  private getVocabulary(): Vocabulary {
+    if (!this.vocabulary) {
+      const rules = LANGUAGE_RULES[this.language];
+      this.vocabulary = new Vocabulary(rules);
+      for (const term of this.terms) this.vocabulary.add(term.text);
+      // Unidades e palavras de ligação também são escritas com erro ("xicra", "almosso").
+      for (const known of [...rules.units, ...rules.stopwords]) this.vocabulary.add(known);
+    }
+    return this.vocabulary;
+  }
+
+  /** A palavra aparece em algum nome de alimento? */
+  hasWord(key: string): boolean {
+    return this.words.has(key);
+  }
+
+  /** Nome escrito sem os espaços: "paodequeijo", "cocacola". */
+  lookupJoined(key: string): FoodTerm | undefined {
+    if (!this.joined) {
+      this.joined = new Map();
+      for (const term of this.terms) {
+        const joined = term.key.replace(/ /g, '');
+        if (joined.length >= 6 && joined !== term.key && !this.joined.has(joined)) {
+          this.joined.set(joined, term);
+        }
+      }
+    }
+    return this.joined.get(key);
   }
 
   /** Troca um diminutivo desconhecido pelo alimento: "arrozinho" → "arroz" (mas "coxinha" fica). */
@@ -136,10 +183,57 @@ export class FoodIndex {
       if (!current || boosted > current.score) best.set(term.food.id, { term, score: boosted });
     }
 
+    // Quase nada com essa grafia: completa com nomes parecidos, sempre depois dos exatos.
+    if (best.size < Math.min(3, limit)) {
+      for (const [id, { term, score }] of this.searchSimilar(normalized, usage)) {
+        if (!best.has(id)) best.set(id, { term, score: score - 1000 });
+      }
+    }
+
     return [...best.values()]
       .sort((a, b) => b.score - a.score || a.term.text.length - b.term.text.length)
       .slice(0, limit)
       .map(({ term }) => ({ food: term.food, text: capitalizeFirst(term.text) }));
+  }
+
+  /** Nomes em que cada palavra digitada se parece com alguma, contando a última como incompleta. */
+  private searchSimilar(normalized: string, usage?: Map<string, number>) {
+    const found = new Map<string, { term: FoodTerm; score: number }>();
+    const typed = normalized.split(' ');
+    const vocabulary = this.getVocabulary();
+    const options = typed.map((word, i) => {
+      if (i === typed.length - 1) {
+        const starting = vocabulary.starting(word);
+        for (const key of this.words) if (key.startsWith(word)) starting.set(key, 0);
+        return starting;
+      }
+      const key = this.singularize(word);
+      if (this.words.has(key)) return new Map([[key, 0]]);
+      return new Map(vocabulary.similar(word).map((similar) => [similar.key, similar.cost]));
+    });
+    if (options.some((words) => !words.size)) return found;
+
+    for (const term of this.terms) {
+      const words = term.key.split(' ');
+      let cost = 0;
+      for (const option of options) {
+        let least = Infinity;
+        for (const word of words) least = Math.min(least, option.get(word) ?? Infinity);
+        cost += least;
+        if (cost === Infinity) break;
+      }
+      if (cost === Infinity) continue;
+      const score =
+        60 -
+        cost * 20 -
+        (options[0]!.has(words[0]!) ? 0 : 15) -
+        Math.min(10, (term.normalized.length - normalized.length) * 0.5) +
+        Math.min(10, (usage?.get(term.food.id) ?? 0) * 3) +
+        (term.isName ? 1 : 0);
+      const current = found.get(term.food.id);
+      if (!current || score > current.score) found.set(term.food.id, { term, score });
+    }
+    return found;
   }
 }
 

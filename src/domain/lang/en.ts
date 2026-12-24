@@ -41,6 +41,23 @@ export const en: LanguageRules = {
     'reduced sugar', 'fat free', 'low fat', 'egg free', 'nut free', 'salt free', 'low salt',
     'no added salt', 'reduced salt', 'dairy free', 'milk free', 'meat free',
   ],
+  sounds: [
+    [/yog[aeou]+r?t/, 'yogurt'], [/ower/, 'our'], [/tz/g, 's'], [/ph/g, 'f'], [/ck/g, 'k'], [/c(?=[eiy])/g, 's'], [/[cq](?!h)/g, 'k'], [/z/g, 's'], [/y/g, 'i'],
+    [/ee|ea/g, 'i'], [/wh/g, 'w'], [/e$/, ''],
+  ],
+  notTypos: (
+    'been great call called later makes comes come late minutes meet meets takes take role lives ' +
+    'live match model james china code sales speed teams team lines line putting rise cards card ' +
+    'matters cheap wins chair creating chain mayor pages page creative latter matt chances barely ' +
+    'chart choices choice duke minds mind winners winner studying smooth ross walter ministers ' +
+    'brave brand brands mouse stopping barry lover lovers stays stay burns carries beats winds ' +
+    'mines stake bride bridges chile rides ride shout shot streak friend friends school office ' +
+    'party home house kitchen place mother father brother sister wife husband kids child children ' +
+    'sharing share shared store close better break breaking space same time table martin oliver ' +
+    'charlie chris linda peter cook cooked cooking works working walk walking weekend holiday ' +
+    'before leftover leftovers spare ' +
+    'bitter sweat raising leak crime chaos reserve'
+  ).split(' '),
   ofWords: ['of'],
   absorbs: 'before',
   qualifiers: 'before',

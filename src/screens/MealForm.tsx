@@ -15,7 +15,7 @@ import { classifyFood, deleteMeal, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
 import { isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
-import type { ParsedItem } from '../domain/parser';
+import { parseFoodText, type ParsedItem } from '../domain/parser';
 import { mealQuality } from '../domain/scoring';
 import type { Meal, MealType } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
@@ -27,6 +27,8 @@ interface DraftItem {
   name: string;
   quantity: string;
   foodId?: string;
+  /** O que foi digitado, quando o app corrigiu a escrita. Só para desfazer: não é salvo. */
+  typed?: string;
 }
 
 interface Draft {
@@ -118,9 +120,28 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           name: i.name,
           quantity: i.quantity ?? '',
           foodId: i.foodId,
+          typed: i.typed,
         })),
       ],
     }));
+
+  /** Volta ao que a pessoa escreveu, para ela mesma classificar. */
+  const undoTypo = ({ key, typed, quantity }: DraftItem) => {
+    if (!typed) return;
+    const items = parseFoodText(typed, index, { fixTypos: false });
+    const original: DraftItem[] = (items.length ? items : [{ name: typed }]).map(
+      (item: ParsedItem, i) => ({
+        key: i ? uid() : key,
+        name: item.name,
+        quantity,
+        foodId: item.foodId,
+      }),
+    );
+    setDraft((d) => ({
+      ...d,
+      items: d.items.flatMap((item) => (item.key === key ? original : [item])),
+    }));
+  };
 
   const updateItem = (key: string, patch: Partial<DraftItem>) =>
     setDraft((d) => ({
@@ -356,6 +377,19 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
                       >
                         {m.notRecognized}
                       </button>
+                    )}
+                    {item.typed && (
+                      <span className="item-typed">
+                        <span>{m.typed(item.typed)}</span>
+                        <button
+                          type="button"
+                          className="link-btn"
+                          aria-label={m.undoTypoOf(item.typed)}
+                          onClick={() => undoTypo(item)}
+                        >
+                          {m.undoTypo}
+                        </button>
+                      </span>
                     )}
                     <input
                       className="input input-sm item-quantity"

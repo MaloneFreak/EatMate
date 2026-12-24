@@ -70,6 +70,26 @@ export const pt: LanguageRules = {
     'zero acucar', 'sem adicao de acucar', 'sem adicao de acucares', 'baixo teor de sodio',
     'zero gordura', 'baixo teor de gordura',
   ],
+  sounds: [
+    [/^[iy]orgut/, 'iogurt'], [/tz/g, 's'], [/ei(?=[xjrg])/g, 'e'], [/ou/g, 'o'],
+    [/a(o|um|un)$/, 'au'], [/ch|sh/g, 'x'], [/ss|sc(?=[ei])|c(?=[ei])|z/g, 's'], [/g(?=[ei])/g, 'j'],
+    [/([gq])u(?=[ei])/g, '$1'], [/[cq]/g, 'k'], [/([nl])h/g, '$1i'], [/h/g, ''], [/y/g, 'i'], [/w/g, 'v'],
+    [/l(?![aeioul])/g, 'u'], [/m(?![aeioum])/g, 'n'], [/e$/, 'i'], [/o$/, 'u'],
+  ],
+  notTypos: (
+    'parte partes pais centro centros neste nesta nestes nestas filho filha filhos filhas longo ' +
+    'longos longa caminho caminhos questao questoes viagem viagens natal marca marcas carta cartas ' +
+    'rosto casal casais passada passado passar passam passe passei sozinha sozinho perda perdas ' +
+    'pedra pedras cozinha cheia cheio namorada pista pistas grave cancao beijo beijos perna pernas ' +
+    'corpo corpos salao preta coroa limpa limpo garota garotas composta copia elite pesado pesada ' +
+    'salas adeus bolso cortes corte poeta sairam venho doze marcha tento gratis ruins ruim belas ' +
+    'barro barros make dente dentes calca calcas bacana horario habito habitos palmas bruto ' +
+    'quintal atras maio china milhao milhoes atender comercio paul paulo carla carol carlos martin ' +
+    'martins marques mateus charlie outra outras outro outros tempo carro carros linda lindo perto ' +
+    'baixo banho vindo falta casa mesa correto feira praia escola sala quarto primo prima amigo ' +
+    'amiga amigos irma irmao trabalho ' +
+    'barata barato pesca pescar borracha pagos parto passava bordo baile afogado'
+  ).split(' '),
   ofWords: ['de', 'do', 'da'],
   unitComplements: { units: ['colher', 'colheres'], joiners: ['de'], kinds: ['sopa', 'cha', 'sobremesa', 'cafe'] },
   absorbs: 'after',

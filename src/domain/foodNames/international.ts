@@ -105,7 +105,7 @@ export const INTERNATIONAL_NAMES: Record<string, string[]> = {
   pato: ['magret'],
 
   // leite e derivados
-  queijo: ['mozzarella', 'mozarella', 'parmesan', 'parmigiano', 'parmigiano reggiano', 'grana padano', 'pecorino', 'gouda', 'edam', 'emmental', 'emmentaler', 'gruyère', 'camembert', 'brie', 'gorgonzola', 'roquefort', 'feta', 'halloumi', 'burrata', 'raclette', 'fondue', 'manchego', 'provolone', 'cheddar', 'appenzeller', 'babybel', 'comté', 'scamorza', 'taleggio', 'fontina', 'asiago'],
+  queijo: ['mozzarella', 'parmesan', 'parmigiano', 'parmigiano reggiano', 'grana padano', 'pecorino', 'gouda', 'edam', 'emmental', 'emmentaler', 'gruyère', 'camembert', 'brie', 'gorgonzola', 'roquefort', 'feta', 'halloumi', 'burrata', 'raclette', 'fondue', 'manchego', 'provolone', 'cheddar', 'appenzeller', 'babybel', 'comté', 'scamorza', 'taleggio', 'fontina', 'asiago'],
   queijo_minas: ['paneer', 'queso fresco'],
   ricota: ['ricotta', 'quark', 'cottage cheese'],
   iogurte_natural: ['skyr', 'kefir', 'labneh', 'ayran'],
