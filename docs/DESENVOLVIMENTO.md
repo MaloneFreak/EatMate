@@ -34,6 +34,8 @@ src/
 │   ├── typos.ts           palavras parecidas, pelas letras e pelo som ("macarao", "linguissa")
 │   ├── servings.ts        quantidade digitada → porções (quanto cada item pesa na nota)
 │   ├── scoring.ts         nota de 0 a 100 e letra A–E
+│   ├── evolution.ts       a nota do termômetro em cada dia, para o gráfico de evolução
+│   ├── repeat.ts          quais refeições oferecer para repetir
 │   ├── report.ts          monta o relatório (marcadores, grupos, diário…)
 │   ├── insights.ts        pontos positivos e de atenção (como chaves; o texto vem das mensagens)
 │   ├── periods.ts         semanas, relatórios automáticos, "desatualizado"

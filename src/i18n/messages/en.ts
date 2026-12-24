@@ -465,6 +465,20 @@ export const en: Messages = {
     register: 'Log a meal',
   },
 
+  evolution: {
+    title: 'Grade over time',
+    range: 'Chart period',
+    month: '1 month',
+    quarter: '3 months',
+    all: 'All',
+    pick: 'Grade over time: pick a day',
+    change: (points, date) =>
+      points === 0
+        ? `Same as ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'point' : 'points'} since ${date}`,
+    explain: 'Each point is the grade for the 7 days up to that date, same as the thermometer.',
+  },
+
   reports: {
     title: 'Reports',
     subtitle: 'Your weekly report history',

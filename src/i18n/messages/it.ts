@@ -500,6 +500,20 @@ export const it: Messages = {
     register: 'Registra un pasto',
   },
 
+  evolution: {
+    title: 'Andamento della valutazione',
+    range: 'Periodo del grafico',
+    month: '1 mese',
+    quarter: '3 mesi',
+    all: 'Tutto',
+    pick: 'Andamento della valutazione: scegli un giorno',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Come il ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'punto' : 'punti'} dal ${date}`,
+    explain: 'Ogni punto è la valutazione dei 7 giorni fino a quella data, come nel termometro.',
+  },
+
   reports: {
     title: 'Report',
     subtitle: 'Lo storico dei tuoi report settimanali',

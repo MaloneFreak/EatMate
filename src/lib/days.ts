@@ -1,6 +1,6 @@
 import { addDays, todayISO, type Clock } from '../domain/dates';
 import type { FoodIndex } from '../domain/foodIndex';
-import { MAIN_MEALS } from '../domain/meals';
+import { MAIN_MEALS, groupByDate } from '../domain/meals';
 import { computeScore, scoreDay } from '../domain/scoring';
 import { fruitAndVegetableServings } from '../domain/servings';
 import type { Meal, ScoreResult } from '../domain/types';
@@ -53,13 +53,7 @@ export function summarizeDay(
 
 /** Agrupa as refeições por dia, do mais recente para o mais antigo. */
 export function groupMealsByDay(meals: Meal[], index: FoodIndex, clock: Clock): DaySummary[] {
-  const byDate = new Map<string, Meal[]>();
-  for (const meal of meals) {
-    const list = byDate.get(meal.date);
-    if (list) list.push(meal);
-    else byDate.set(meal.date, [meal]);
-  }
-  return [...byDate.entries()]
+  return [...groupByDate(meals)]
     .sort((a, b) => b[0].localeCompare(a[0]))
     .map(([date, dayMeals]) => summarizeDay(date, dayMeals, index, clock));
 }

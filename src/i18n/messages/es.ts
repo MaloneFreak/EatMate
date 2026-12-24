@@ -502,6 +502,20 @@ export const es: Messages = {
     register: 'Registrar una comida',
   },
 
+  evolution: {
+    title: 'Evolución de la nota',
+    range: 'Período del gráfico',
+    month: '1 mes',
+    quarter: '3 meses',
+    all: 'Todo',
+    pick: 'Evolución de la nota: elige un día',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Igual que el ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'punto' : 'puntos'} desde el ${date}`,
+    explain: 'Cada punto es la nota de los 7 días hasta esa fecha, la misma del termómetro.',
+  },
+
   reports: {
     title: 'Informes',
     subtitle: 'Tu historial de informes semanales',

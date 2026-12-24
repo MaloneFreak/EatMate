@@ -3,7 +3,7 @@ import type { FoodIndex } from './foodIndex';
 import { GRADES } from './grades';
 import { FOOD_GROUPS, isScored } from './groups';
 import { buildInsights } from './insights';
-import { MAIN_MEALS, MEAL_TYPES, sortMeals } from './meals';
+import { MAIN_MEALS, MEAL_TYPES, groupByDate, sortMeals } from './meals';
 import { inPeriod, type Period } from './periods';
 import { computeScore, scoreDay, varietyTarget, type ScoreDay } from './scoring';
 import { fruitAndVegetableServings, isSeasoning } from './servings';
@@ -62,16 +62,6 @@ interface Entry {
 function toScoreDays(meals: Meal[], index: FoodIndex, dates: string[]): ScoreDay[] {
   const byDate = groupByDate(meals);
   return dates.map((date) => scoreDay(date, byDate.get(date) ?? [], index));
-}
-
-function groupByDate(meals: Meal[]): Map<string, Meal[]> {
-  const map = new Map<string, Meal[]>();
-  for (const meal of meals) {
-    const list = map.get(meal.date);
-    if (list) list.push(meal);
-    else map.set(meal.date, [meal]);
-  }
-  return map;
 }
 
 export function buildReport({

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
+import { EvolutionCard } from '../components/EvolutionCard';
 import { GradeBadge } from '../components/GradeBadge';
 import { LockedThermometer } from '../components/LockedThermometer';
 import { PageHeader } from '../components/PageHeader';
@@ -75,6 +76,8 @@ export function ReportsScreen() {
       ) : (
         <LockedThermometer registeredDays={dates.length} />
       )}
+
+      {unlocked && <EvolutionCard />}
 
       <p className="muted small">{r.info}</p>
 

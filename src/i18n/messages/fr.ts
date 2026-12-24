@@ -513,6 +513,20 @@ export const fr: Messages = {
     register: 'Ajouter un repas',
   },
 
+  evolution: {
+    title: 'Évolution de la note',
+    range: 'Période du graphique',
+    month: '1 mois',
+    quarter: '3 mois',
+    all: 'Tout',
+    pick: 'Évolution de la note\u00a0: choisissez un jour',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Comme le ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${plural(Math.abs(points), 'point', 'points')} depuis le ${date}`,
+    explain: 'Chaque point est la note des 7 jours jusqu’à cette date, comme sur le thermomètre.',
+  },
+
   reports: {
     title: 'Rapports',
     subtitle: 'Votre historique de rapports hebdomadaires',

@@ -68,3 +68,14 @@ export function sortMeals(meals: Meal[]): Meal[] {
       a.createdAt - b.createdAt,
   );
 }
+
+/** Refeições de cada data, na ordem em que vieram. */
+export function groupByDate(meals: Meal[]): Map<string, Meal[]> {
+  const map = new Map<string, Meal[]>();
+  for (const meal of meals) {
+    const list = map.get(meal.date);
+    if (list) list.push(meal);
+    else map.set(meal.date, [meal]);
+  }
+  return map;
+}

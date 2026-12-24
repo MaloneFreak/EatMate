@@ -516,6 +516,20 @@ export const de: Messages = {
     register: 'Eine Mahlzeit eintragen',
   },
 
+  evolution: {
+    title: 'Verlauf der Note',
+    range: 'Zeitraum des Diagramms',
+    month: '1 Monat',
+    quarter: '3 Monate',
+    all: 'Alles',
+    pick: 'Verlauf der Note: Tag auswählen',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Wie am ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'Punkt' : 'Punkte'} seit ${date}`,
+    explain: 'Jeder Punkt ist die Note der 7 Tage bis zu diesem Datum, wie beim Thermometer.',
+  },
+
   reports: {
     title: 'Berichte',
     subtitle: 'Deine bisherigen Wochenberichte',

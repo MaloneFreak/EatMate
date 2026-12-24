@@ -495,6 +495,20 @@ export const pt = {
     register: 'Registrar uma refeição',
   },
 
+  evolution: {
+    title: 'Evolução da nota',
+    range: 'Período do gráfico',
+    month: '1 mês',
+    quarter: '3 meses',
+    all: 'Tudo',
+    pick: 'Evolução da nota: escolha um dia',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Igual a ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'ponto' : 'pontos'} desde ${date}`,
+    explain: 'Cada ponto é a nota dos 7 dias até aquela data, a mesma do termômetro.',
+  },
+
   reports: {
     title: 'Relatórios',
     subtitle: 'Seu histórico de relatórios semanais',
