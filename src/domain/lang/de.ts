@@ -45,6 +45,7 @@ export const de: LanguageRules = {
     halber: '', halbes: '', eineinhalb: '1,5', anderthalb: '1,5',
   },
   units: [
+    'kapsel', 'kapseln', 'tablette', 'tabletten',
     'stuck', 'stucke', 'stuckchen', 'scheibe', 'scheiben', 'scheibchen', 'tasse', 'tassen', 'tasschen', 'glas',
     'glaser', 'glaschen', 'becher', 'teller', 'schussel', 'schusseln', 'schale', 'schalen', 'loffel', 'essloffel',
     'el', 'teeloffel', 'kaffeeloffel', 'tl', 'dose', 'dosen', 'buchse', 'flasche', 'flaschen', 'portion',
@@ -52,6 +53,7 @@ export const de: LanguageRules = {
     'kugeln', 'kanne', 'karaffe', 'krug', 'mass', 'schoppen', 'viertel', 'achtel', 'prise', 'schuss', 'schluck',
     'zehe', 'stk', 'g', 'gramm', 'kg', 'ml', 'cl', 'dl', 'l', 'liter',
   ],
+  withoutWords: ['ohne'],
   ofWords: ['von'],
   absorbs: 'none',
   compounds: true,

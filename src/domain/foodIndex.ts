@@ -38,6 +38,8 @@ export class FoodIndex {
   private readonly byKey = new Map<string, FoodTerm>();
   private readonly terms: FoodTerm[] = [];
   readonly maxTermLength: number;
+  /** Palavras que aparecem em algum nome de alimento. */
+  private readonly words = new Set<string>();
   private readonly singularize: (word: string) => string;
 
   constructor(
@@ -58,7 +60,9 @@ export class FoodIndex {
         const term: FoodTerm = { food, text, key, normalized: normalize(text), isName: i === 0 };
         this.byKey.set(key, term);
         this.terms.push(term);
-        maxLength = Math.max(maxLength, key.split(' ').length);
+        const words = key.split(' ');
+        for (const word of words) this.words.add(word);
+        maxLength = Math.max(maxLength, words.length);
       });
     }
     this.maxTermLength = maxLength;
@@ -76,6 +80,13 @@ export class FoodIndex {
   /** Procura o nome exato, ignorando acentos, maiúsculas e plural. */
   lookup(text: string): FoodTerm | undefined {
     return this.byKey.get(foodKey(text, this.singularize));
+  }
+
+  /** Troca um diminutivo desconhecido pelo alimento: "arrozinho" → "arroz" (mas "coxinha" fica). */
+  baseKey(key: string): string {
+    if (this.words.has(key)) return key;
+    const forms = LANGUAGE_RULES[this.language].baseForms?.(key) ?? [];
+    return forms.find((form) => this.byKey.has(form)) ?? key;
   }
 
   /** Maior nome conhecido que começa na posição `start` da lista de chaves de palavras. */

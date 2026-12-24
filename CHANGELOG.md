@@ -4,12 +4,24 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
 
 ## [Não lançado]
 
+### Novidades
+
+- **Suplementos:** creatina, colágeno, pré-treino, hipercalórico, aminoácidos, ômega 3, vitaminas e outros agora são reconhecidos e aparecem no diário **sem nota**. Eles não mudam a nota, a variedade nem o relatório. Se o app não conhecer o seu, dá para classificá-lo como suplemento.
+- **8 alimentos novos com nota própria:** alfajor, bubble tea, cerveja sem álcool, carne vegetal, kani, prato congelado, sal e adoçante.
+- **Quase 2.000 nomes novos nos seis idiomas**, como palha italiana, pasta de pistache, fricassê, barreado, empanada, coração de galinha, pirão e x-burger. Diminutivos também valem: "arrozinho", "saladinha", "suquinho".
+
 ### Melhorias
 
 - **A nota ficou mais justa: agora as quantidades contam.** "8 fatias de pizza" pesam mais que uma, e "6 latas" de refrigerante pesam mais que uma lata. Continua sem precisar pesar nem contar calorias: sem quantidade, cada item vale uma porção comum. Funciona nos seis idiomas, com medidas caseiras ("2 fatias", "3 colheres de sopa"), contagens ("10 uvas", "meio abacate"), peso e volume ("200 g", "600 ml").
 - **O mesmo prato tem quase a mesma nota, escrito com mais ou menos detalhe.** Antes, trocar "salada" por "alface, tomate, cebola, cenoura e pepino" podia somar 17 pontos no dia. Agora as verduras do mesmo prato somam como uma salada, de até 2 porções.
 - **Alho, cebola, cheiro-verde e limão não contam mais como porção de fruta ou verdura.**
 - **As notas podem mudar um pouco**, inclusive as de dias que já passaram. Os relatórios salvos continuam como estavam e aparecem como desatualizados: toque em **Gerar novamente** para usar o cálculo novo.
+
+### Correções
+
+- **O que você não comeu não conta mais.** Em "hambúrguer sem queijo", o queijo fica de fora. "Zero açúcar" e "sugar free" não somam açúcar.
+- **"Purê de batata doce" não soma mais um doce, e "banana frita" não soma mais uma batata frita.** O mesmo vale para casos parecidos em inglês e espanhol, como "sweet popcorn" e "pavo asado".
+- **Cerveja e vinho sem álcool não contam mais como álcool.**
 
 ## [1.3.0] - 2026-11-19
 

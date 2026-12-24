@@ -1,11 +1,11 @@
 import { addDays, dateRange } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { GRADES } from './grades';
-import { FOOD_GROUPS } from './groups';
+import { FOOD_GROUPS, isScored } from './groups';
 import { buildInsights } from './insights';
 import { MAIN_MEALS, MEAL_TYPES, sortMeals } from './meals';
 import { inPeriod, type Period } from './periods';
-import { computeScore, varietyTarget, type ScoreDay, type ScoreMeal } from './scoring';
+import { computeScore, scoreMeals, varietyTarget, type ScoreDay } from './scoring';
 import { fruitAndVegetableServings, isSeasoning } from './servings';
 import { normalize } from './text';
 import type {
@@ -17,6 +17,7 @@ import type {
   Nova,
   ReportData,
   ReportDay,
+  ScoredFood,
 } from './types';
 
 interface MarkerDef {
@@ -60,10 +61,7 @@ function toScoreDays(meals: Meal[], index: FoodIndex, dates: string[]): ScoreDay
   const byDate = groupByDate(meals);
   return dates.map((date) => ({
     date,
-    meals: (byDate.get(date) ?? []).map((m): ScoreMeal => ({
-      type: m.type,
-      items: m.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity })),
-    })),
+    meals: scoreMeals(byDate.get(date) ?? [], index),
   }));
 }
 
@@ -112,8 +110,12 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
   const entries: Entry[] = periodMeals.flatMap((m) =>
     m.items.map((i) => ({ date: m.date, name: i.name, food: index.get(i.foodId) })),
   );
-  const classified = entries.filter((e): e is Entry & { food: Food } => !!e.food);
-  const registeredDays = days.filter((d) => d.mealsCount > 0).length;
+  const recognized = entries.filter((e): e is Entry & { food: Food } => !!e.food);
+  // Suplementos são reconhecidos, mas só aparecem no diário e na contagem por grupo.
+  const classified = recognized.filter((e): e is Entry & { food: ScoredFood } => isScored(e.food));
+  const foodEntries = entries.filter((e) => !e.food || isScored(e.food));
+  const registered = scoreDays.filter((d) => d.meals.length > 0);
+  const registeredDays = registered.length;
 
   const gradeDistribution = Object.fromEntries(GRADES.map((g) => [g, 0])) as Record<Grade, number>;
   const novaDistribution: Record<Nova, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -123,7 +125,7 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
   }
 
   const countWhere = (test: (food: Food) => boolean) => {
-    const matching = classified.filter((e) => test(e.food));
+    const matching = recognized.filter((e) => test(e.food));
     return { count: matching.length, days: new Set(matching.map((e) => e.date)).size };
   };
 
@@ -139,11 +141,11 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
 
   const mealRegularity = MEAL_TYPES.map(({ type }) => ({
     type,
-    days: new Set(periodMeals.filter((m) => m.type === type).map((m) => m.date)).size,
+    days: registered.filter((d) => d.meals.some((m) => m.type === type)).length,
   }));
 
   const top = new Map<string, ReportData['topFoods'][number]>();
-  for (const entry of entries) {
+  for (const entry of foodEntries) {
     const key = entry.food ? `food:${entry.food.id}` : `text:${normalize(entry.name)}`;
     const current = top.get(key);
     if (current) current.count++;
@@ -152,7 +154,7 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
         ...(entry.food ? { foodId: entry.food.id } : {}),
         name: entry.food?.name ?? entry.name,
         count: 1,
-        ...(entry.food ? { grade: entry.food.grade } : {}),
+        ...(entry.food?.grade ? { grade: entry.food.grade } : {}),
       });
   }
   const topFoods = [...top.values()]
@@ -160,7 +162,7 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
     .slice(0, 10);
 
   const fruitsAndVegetablesPerDay = registeredDays
-    ? scoreDays
+    ? registered
         .flatMap((d) => d.meals)
         .reduce((sum, m) => sum + fruitAndVegetableServings(m.items), 0) / registeredDays
     : 0;
@@ -172,7 +174,6 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
       .map((e) => e.food.id),
   ).size;
 
-  const registered = scoreDays.filter((d) => d.meals.length > 0);
   const mainMealsShare = registered.length
     ? registered.reduce((sum, d) => {
         const types = new Set(d.meals.map((m) => m.type));
@@ -191,7 +192,7 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
     registeredDays,
     totalDays: dates.length,
     classifiedCount: classified.length,
-    unclassifiedCount: entries.length - classified.length,
+    unclassifiedCount: entries.length - recognized.length,
     fvPerDay: fruitsAndVegetablesPerDay,
     ultraShare: ultraProcessedShare,
     inNaturaShare: classified.length ? novaDistribution[1] / classified.length : 0,

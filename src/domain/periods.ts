@@ -86,7 +86,7 @@ export function periodFingerprint(meals: Meal[], index: FoodIndex, period: Perio
     m.items.map((item) => {
       const food = index.get(item.foodId);
       const classification = food
-        ? `${food.id}:${food.grade}${food.nova}:${food.group}:${(food.tags ?? []).join('.')}`
+        ? `${food.id}:${food.grade ?? ''}${food.nova ?? ''}:${food.group}:${(food.tags ?? []).join('.')}`
         : '';
       return [item.name, item.quantity ?? '', classification];
     }),

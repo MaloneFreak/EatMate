@@ -1,8 +1,9 @@
 import { GRADE_POINTS, NOVA_POINTS, gradeFromScore } from './grades';
-import { groupWeight } from './groups';
+import type { FoodIndex } from './foodIndex';
+import { groupWeight, isScored } from './groups';
 import { MAIN_MEALS } from './meals';
 import { isFruitOrVegetable, mealServings, type ServingItem } from './servings';
-import type { Grade, MealType, ScoreComponent, ScoreResult } from './types';
+import type { Grade, Meal, MealType, ScoreComponent, ScoreResult } from './types';
 
 /*
  * Como a nota é calculada (0 a 100 pontos):
@@ -18,6 +19,7 @@ import type { Grade, MealType, ScoreComponent, ScoreResult } from './types';
  * Nos critérios 1 a 3, cada item pesa pelas porções (quantidade digitada, com piso e
  * teto; ver servings.ts), e não pelo número de linhas do registro.
  *
+ * Suplementos (creatina, colágeno, vitaminas…) não têm nota e ficam fora da conta.
  * Só os dias com registro entram na conta. A nota final vira uma letra:
  * A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40 e E abaixo disso.
  */
@@ -50,6 +52,19 @@ export interface ScoreDay {
   meals: ScoreMeal[];
 }
 
+/**
+ * Refeições prontas para o cálculo. Quem registra só um suplemento ("creatina" de manhã)
+ * não fez uma refeição: ela não conta como café da manhã nem como dia registrado.
+ */
+export function scoreMeals(meals: Meal[], index: FoodIndex): ScoreMeal[] {
+  return meals
+    .map((meal) => ({
+      type: meal.type,
+      items: meal.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity })),
+    }))
+    .filter(({ items }) => !items.length || items.some(({ food }) => !food || isScored(food)));
+}
+
 /** Meta de variedade: 8 alimentos em 1 dia, crescendo até 20 em uma semana. */
 export function varietyTarget(days: number): number {
   return Math.min(20, 8 + 2 * Math.max(0, days - 1));
@@ -67,7 +82,9 @@ export function averageGradeLetter(points: number): Grade {
 /** Peso de cada item de uma refeição nas médias: o do grupo vezes as porções. */
 function itemWeights(items: ServingItem[]): number[] {
   const servings = mealServings(items);
-  return items.map(({ food }, i) => (food ? groupWeight(food.group) * servings[i]! : 0));
+  return items.map(({ food }, i) =>
+    food && isScored(food) ? groupWeight(food.group) * servings[i]! : 0,
+  );
 }
 
 /** Letra da média das notas dos alimentos de uma refeição. */
@@ -76,7 +93,8 @@ export function mealQuality(items: ServingItem[]): Grade | null {
   const total = weights.reduce((sum, w) => sum + w, 0);
   if (!total) return null;
   const points = items.reduce(
-    (sum, { food }, i) => sum + (food ? weights[i]! * GRADE_POINTS[food.grade] : 0),
+    (sum, { food }, i) =>
+      sum + (food && isScored(food) ? weights[i]! * GRADE_POINTS[food.grade] : 0),
     0,
   );
   return averageGradeLetter(points / total);
@@ -89,7 +107,9 @@ export function computeScore(days: ScoreDay[]): ScoreResult | null {
     .flatMap((d) => d.meals)
     .flatMap(({ items }) => {
       const servings = mealServings(items);
-      return items.flatMap(({ food }, i) => (food ? [{ food, servings: servings[i]! }] : []));
+      return items.flatMap(({ food }, i) =>
+        food && isScored(food) ? [{ food, servings: servings[i]! }] : [],
+      );
     });
   if (!entries.length) return null;
   const foods = entries.map((e) => e.food);

@@ -1,22 +1,11 @@
 import type { FoodIndex } from '../domain/foodIndex';
-import { computeScore } from '../domain/scoring';
-import { fruitAndVegetableServings, type ServingItem } from '../domain/servings';
+import { computeScore, scoreMeals } from '../domain/scoring';
+import { fruitAndVegetableServings } from '../domain/servings';
 import type { Meal, ScoreResult } from '../domain/types';
-
-const servingItems = (meal: Meal, index: FoodIndex): ServingItem[] =>
-  meal.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity }));
 
 /** Nota de um conjunto de refeições (por exemplo, as de um dia). */
 export function scoreForMeals(meals: Meal[], index: FoodIndex): ScoreResult | null {
-  return computeScore([
-    {
-      date: meals[0]?.date ?? '',
-      meals: meals.map((m) => ({
-        type: m.type,
-        items: servingItems(m, index),
-      })),
-    },
-  ]);
+  return computeScore([{ date: meals[0]?.date ?? '', meals: scoreMeals(meals, index) }]);
 }
 
 export interface DaySummary {
@@ -41,8 +30,8 @@ export function summarizeDay(date: string, meals: Meal[], index: FoodIndex): Day
     meals,
     itemsCount: items.length,
     score: scoreForMeals(meals, index),
-    fruitsAndVegetables: meals.reduce(
-      (sum, m) => sum + fruitAndVegetableServings(servingItems(m, index)),
+    fruitsAndVegetables: scoreMeals(meals, index).reduce(
+      (sum, m) => sum + fruitAndVegetableServings(m.items),
       0,
     ),
     ultraProcessed: foods.filter((f) => f.nova === 4).length,

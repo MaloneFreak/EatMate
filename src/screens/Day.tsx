@@ -2,7 +2,7 @@ import { CalendarX, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
-import { GradeBadge } from '../components/GradeBadge';
+import { FoodBadge, GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
@@ -143,7 +143,7 @@ export function DayScreen() {
                 <ul className="meal-card-items">
                   {meal.items.map((item) => (
                     <li key={item.id} className="food-line">
-                      <GradeBadge grade={index.get(item.foodId)?.grade} />
+                      <FoodBadge food={index.get(item.foodId)} />
                       <span>
                         {item.name}
                         {item.quantity && <span className="qty"> · {item.quantity}</span>}

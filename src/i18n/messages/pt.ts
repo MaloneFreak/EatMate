@@ -56,6 +56,7 @@ export const pt = {
     } satisfies Record<Grade, string>,
     badge: (grade: Grade, label: string) => `Nota ${grade} — ${label}`,
     unclassified: 'Sem classificação',
+    unscored: 'Sem nota',
     scale: (grade: Grade, label: string) => `Nota ${grade} na escala de A a E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termômetro: ${score} de 100 pontos, nota ${grade}`,
@@ -83,8 +84,9 @@ export const pt = {
     doces: 'Doces e guloseimas',
     lanches: 'Lanches, salgados e fast food',
     pratos: 'Pratos e preparações',
-    gorduras_molhos: 'Óleos, gorduras e molhos',
+    gorduras_molhos: 'Gorduras, molhos e temperos',
     alcool: 'Bebidas alcoólicas',
+    suplementos: 'Suplementos',
   } satisfies Record<FoodGroup, string>,
 
   nova: {
@@ -120,6 +122,7 @@ export const pt = {
       },
       gordura: { label: 'Molho, óleo ou gordura', examples: 'maionese, manteiga, azeite' },
       alcool: { label: 'Bebida alcoólica', examples: 'cerveja, vinho, caipirinha' },
+      suplemento: { label: 'Suplemento', examples: 'creatina, colágeno, vitaminas' },
     } satisfies Record<ClassifyKey, { label: string; examples: string }>,
   },
 
@@ -580,6 +583,8 @@ export const pt = {
       } satisfies Record<ScoreComponentKey, string>,
       servings:
         'A quantidade conta, sem precisar pesar nada: **8 fatias de pizza** pesam mais que uma. Sem quantidade, cada item vale uma porção comum. Verduras do mesmo prato somam como uma salada, de até 2 porções, e temperos como alho, cebola e limão não contam como porção.',
+      supplements:
+        'Suplementos como **creatina, colágeno e vitaminas** ficam no diário, mas não têm nota: não melhoram nem pioram o resultado.',
       letters: (thresholds: string, min: number) =>
         `Depois, os pontos viram letra: ${thresholds} e E abaixo de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} a partir de ${min}`,

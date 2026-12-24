@@ -26,6 +26,9 @@ interface Compiled {
   stopPhrases: string[][];
   units: Set<string>;
   ofWords: Set<string>;
+  adjectives: Set<string>;
+  withoutWords: Set<string>;
+  labelClaims: string[][];
   complements?: { units: Set<string>; joiners: Set<string>; kinds: Set<string> };
   lastSegment: RegExp;
 }
@@ -48,6 +51,9 @@ function compile(language: Language): Compiled {
     stopPhrases: rules.stopPhrases.map((p) => p.split(' ')),
     units: new Set(words(rules.units)),
     ofWords: new Set(rules.ofWords),
+    adjectives: new Set(rules.adjectives),
+    withoutWords: new Set(rules.withoutWords),
+    labelClaims: (rules.labelClaims ?? []).map((p) => p.split(' ')),
     ...(rules.unitComplements
       ? {
           complements: {
@@ -89,11 +95,23 @@ function tokenizeRaw(segment: string, c: Compiled): Token[] {
 
 const isStopword = (t: Token, c: Compiled) => c.stopwords.has(t.norm) || c.stopwords.has(t.key);
 
-function stopPhraseAt(tokens: Token[], i: number, c: Compiled): number {
-  for (const phrase of c.stopPhrases) {
+/** Tamanho da expressão da lista que começa em `i`, ou 0. */
+function phraseAt(phrases: string[][], tokens: Token[], i: number): number {
+  for (const phrase of phrases) {
     if (phrase.every((word, k) => tokens[i + k]?.norm === word)) return phrase.length;
   }
   return 0;
+}
+
+/** Fim de "sem queijo", "without the cheese", "ohne Zucker": o que não foi comido. */
+function absentAt(tokens: Token[], keys: string[], i: number, index: FoodIndex, c: Compiled) {
+  if (!c.withoutWords.has(tokens[i]!.norm)) return undefined;
+  let k = i + 1;
+  while (tokens[k] && isStopword(tokens[k]!, c) && !c.separators.has(tokens[k]!.norm)) k++;
+  if (!tokens[k]) return undefined;
+  const match = index.matchAt(keys, k);
+  if (match) return k + match.length;
+  return c.rules.compounds && index.matchSuffix(tokens[k]!.norm) ? k + 1 : undefined;
 }
 
 interface QuantityMatch {
@@ -171,12 +189,13 @@ function absorbAt(tokens: Token[], start: number, index: FoodIndex, c: Compiled)
 
 function parseSegment(segment: string, index: FoodIndex, c: Compiled): ParsedItem[] {
   const tokens = tokenizeRaw(segment, c);
-  const keys = tokens.map((t) => t.key);
+  const keys = tokens.map((t) => index.baseKey(t.key));
   const items: ParsedItem[] = [];
   const before = c.rules.qualifiers === 'before';
   // Em alemão os substantivos começam com maiúscula ("gebratenes Hähnchen").
   const lowerFirst = (text: string) =>
     c.rules.language === 'de' ? text : text.charAt(0).toLowerCase() + text.slice(1);
+  const rawText = (words: Token[]) => words.map((t) => lowerFirst(t.raw)).join(' ');
   const runText = (run: Token[]) => {
     const words = [...run];
     while (words.length && isStopword(words[0]!, c)) words.shift();
@@ -201,6 +220,16 @@ function parseSegment(segment: string, index: FoodIndex, c: Compiled): ParsedIte
     }
   };
 
+  /** "frita" em "banana frita", "sweet" em "sweet popcorn": detalhe, e não outro alimento. */
+  const isDetail = (at: number) => {
+    const { norm } = tokens[at]!;
+    if (!c.adjectives.has(norm)) return false;
+    if (before) return !!index.matchAt(keys, at + 1);
+    if (!last || separatorSinceLast || pendingQuantity) return false;
+    // Concorda em número: "bananas fritas", mas não "hambúrguer fritas refri".
+    return !norm.endsWith('s') || tokens[at - 1]!.norm.endsWith('s');
+  };
+
   const flushRun = () => {
     const content = run.filter((t) => !isStopword(t, c));
     if (content.length) {
@@ -220,7 +249,7 @@ function parseSegment(segment: string, index: FoodIndex, c: Compiled): ParsedIte
 
   let i = 0;
   while (i < tokens.length) {
-    const skip = stopPhraseAt(tokens, i, c);
+    const skip = phraseAt(c.stopPhrases, tokens, i);
     if (skip) {
       flushRun();
       if (last) last.blocked = true;
@@ -228,7 +257,35 @@ function parseSegment(segment: string, index: FoodIndex, c: Compiled): ParsedIte
       continue;
     }
 
+    // "iogurte zero açúcar", "sugar free cookies": o açúcar não é um item. Um nome mais
+    // longo da base vem antes ("sugar-free soda" é refrigerante zero).
+    const claim = phraseAt(c.labelClaims, tokens, i);
+    if (claim && claim >= (index.matchAt(keys, i)?.length ?? 0)) {
+      const words = tokens.slice(i, i + claim);
+      if (before) {
+        if (!run.length) runAfterFood = !!last && !separatorSinceLast;
+        run.push(...words);
+      } else if (last && !separatorSinceLast) {
+        last.item.name += ` ${rawText(words)}`;
+      }
+      i += claim;
+      continue;
+    }
+
+    // "hambúrguer sem queijo": o queijo não foi comido, só descreve o hambúrguer.
+    const absentEnd = absentAt(tokens, keys, i, index, c);
+    if (absentEnd) {
+      flushRun();
+      if (last && !separatorSinceLast) {
+        last.item.name += ` ${rawText(tokens.slice(i, absentEnd))}`;
+        last.blocked = true;
+      }
+      i = absentEnd;
+      continue;
+    }
+
     let match = index.matchAt(keys, i);
+    if (match?.length === 1 && isDetail(i)) match = undefined;
     let text = match?.term.text ?? '';
     if (!match && c.rules.compounds) {
       const t = tokens[i]!;
@@ -274,16 +331,17 @@ function parseSegment(segment: string, index: FoodIndex, c: Compiled): ParsedIte
         quantity = last.item.quantity ?? quantity;
       }
 
+      const between = last ? tokens.slice(last.end, i) : [];
       if (
         !prefix &&
         !quantity &&
         last &&
-        last.end === i &&
+        between.every((t) => c.ofWords.has(t.norm)) &&
         last.item.foodId === food.id &&
         items[items.length - 1] === last.item
       ) {
-        // Dois nomes do mesmo alimento em seguida são um item só: "queijo brie", "arroz basmati".
-        last.item.name += ` ${lowerFirst(name)}`;
+        // Dois nomes do mesmo alimento em seguida são um item só: "queijo brie", "filete de ternera".
+        last.item.name += ` ${[...between.map((t) => t.raw.toLowerCase()), lowerFirst(name)].join(' ')}`;
         last.end = next;
         i = next;
         continue;

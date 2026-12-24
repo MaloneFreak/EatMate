@@ -133,6 +133,33 @@ describe('buildReport', () => {
     );
   });
 
+  it('suplementos aparecem na contagem por grupo, mas não entram em mais nada', () => {
+    const log = (id: string, date: string, foods: string[]): Meal => ({
+      id,
+      date,
+      type: 'cafe_manha',
+      items: foods.map((foodId, i) => ({ id: `${id}${i}`, name: foodId, foodId })),
+      createdAt: 0,
+      updatedAt: 0,
+    });
+    const build = (meals: Meal[]) => buildReport({ meals, index, period, profileName: 'Pedro' });
+    const plain = build([log('a', '2026-10-13', ['banana', 'aveia'])]);
+    const report = build([
+      log('a', '2026-10-13', ['banana', 'aveia', 'creatina']),
+      // Dia só com suplemento: não é um dia com refeição.
+      log('b', '2026-10-14', ['creatina']),
+    ]);
+    expect(report.score).toEqual(plain.score);
+    expect(report.registeredDays).toBe(1);
+    expect(report.unclassified).toEqual([]);
+    expect(report.classifiedCount).toBe(2);
+    expect(report.topFoods).toEqual(plain.topFoods);
+    expect(report.gradeDistribution).toEqual(plain.gradeDistribution);
+    expect(report.novaDistribution).toEqual(plain.novaDistribution);
+    expect(report.mealRegularity).toEqual(plain.mealRegularity);
+    expect(report.groups.find((g) => g.group === 'suplementos')).toMatchObject({ count: 2 });
+  });
+
   it('funciona sem nenhum registro', () => {
     const empty = buildReport({ meals: [], index, period, profileName: 'Pedro' });
     expect(empty.score).toBeNull();

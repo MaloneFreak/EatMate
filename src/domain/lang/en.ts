@@ -29,12 +29,20 @@ export const en: LanguageRules = {
     eight: '8', nine: '9', ten: '10', half: '',
   },
   units: [
+    'capsule', 'capsules', 'tablet', 'tablets', 'pill', 'pills', 'softgel', 'softgels',
     ...withPlurals(['piece', 'slice', 'cup', 'mug', 'bowl', 'plate', 'plateful', 'spoon', 'spoonful',
       'tablespoon', 'teaspoon', 'can', 'bottle', 'portion', 'serving', 'helping', 'handful', 'scoop', 'bar',
       'packet', 'pack', 'bag', 'pot', 'gram', 'liter', 'litre', 'ounce', 'pound', 'tbsp', 'tsp', 'stick']),
     'glass', 'glasses', 'g', 'gr', 'kg', 'ml', 'l', 'oz', 'lb', 'lbs',
   ],
+  withoutWords: ['without', 'no', 'nor'],
+  labelClaims: [
+    'sugar free', 'zero sugar', 'no added sugar', 'no sugar added', 'low sugar', 'less sugar',
+    'reduced sugar', 'fat free', 'low fat', 'egg free', 'nut free', 'salt free', 'low salt',
+    'no added salt', 'reduced salt', 'dairy free', 'milk free', 'meat free',
+  ],
   ofWords: ['of'],
   absorbs: 'before',
   qualifiers: 'before',
+  adjectives: ['sweet', 'salt'],
 };

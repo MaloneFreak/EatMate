@@ -38,6 +38,7 @@ export const en: Messages = {
     },
     badge: (grade, label) => `Grade ${grade} — ${label}`,
     unclassified: 'Not classified',
+    unscored: 'Not graded',
     scale: (grade, label) => `Grade ${grade} on the A to E scale: ${label}`,
     thermometer: (score, grade) => `Thermometer: ${score} out of 100 points, grade ${grade}`,
   },
@@ -64,8 +65,9 @@ export const en: Messages = {
     doces: 'Sweets and treats',
     lanches: 'Snacks, savory pastries and fast food',
     pratos: 'Dishes and recipes',
-    gorduras_molhos: 'Oils, fats and sauces',
+    gorduras_molhos: 'Fats, sauces and seasonings',
     alcool: 'Alcoholic drinks',
+    suplementos: 'Supplements',
   },
 
   nova: {
@@ -100,6 +102,7 @@ export const en: Messages = {
       },
       gordura: { label: 'Sauce, oil or fat', examples: 'mayonnaise, butter, olive oil' },
       alcool: { label: 'Alcoholic drink', examples: 'beer, wine, cocktail' },
+      suplemento: { label: 'Supplement', examples: 'creatine, collagen, vitamins' },
     },
   },
 
@@ -548,6 +551,8 @@ export const en: Messages = {
       },
       servings:
         "Amounts count, with no need to weigh anything: **8 slices of pizza** weigh more than one. Without an amount, each item counts as one usual serving. Vegetables on the same plate add up like a salad, up to 2 servings, and seasonings such as garlic, onion and lemon don't count as a serving.",
+      supplements:
+        "Supplements such as **creatine, collagen and vitamins** stay in your diary but have no grade: they don't raise or lower the result.",
       letters: (thresholds, min) =>
         `Then the points become a letter: ${thresholds}, and E below ${min}.`,
       threshold: (grade, min) => `${grade} from ${min}`,

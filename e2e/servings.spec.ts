@@ -60,3 +60,37 @@ test('relatório feito com o cálculo antigo explica por que está desatualizado
   await page.getByRole('button', { name: 'Gerar novamente' }).click();
   await expect(notice).toBeHidden();
 });
+
+test('suplementos são reconhecidos, mas ficam sem nota', async ({ page }) => {
+  await onboard(page);
+  await page
+    .getByRole('link', { name: /Registrar refeição/ })
+    .first()
+    .click();
+  const input = page.getByRole('combobox');
+  const quality = page.locator('.meal-quality .grade');
+  await input.fill('arroz, feijão, frango, salada');
+  await input.press('Enter');
+  const before = await quality.textContent();
+
+  await input.fill('5 g de creatina');
+  await input.press('Enter');
+  const row = page.locator('.item-row').filter({ hasText: 'Creatina' });
+  await expect(row).toContainText('Suplementos · Sem nota');
+  await expect(row.locator('.grade')).toHaveText('–');
+  await expect(quality).toHaveText(before!);
+  await snap(page, 'suplemento-registro');
+
+  // Um suplemento que o app não conhece pode ser classificado na hora.
+  await input.fill('Xarope do Zé');
+  await input.press('Enter');
+  const unknown = page.locator('.item-row').filter({ hasText: 'Xarope do Zé' });
+  await unknown.getByRole('button', { name: /classificar/i }).click();
+  await page.getByRole('button', { name: /Suplemento/ }).click();
+  await expect(unknown).toContainText('Sem nota');
+
+  await page.getByRole('button', { name: 'Salvar refeição' }).click();
+  await page.getByRole('link', { name: 'Ver dia' }).click();
+  await expect(page.locator('.food-line').filter({ hasText: 'Creatina' })).toBeVisible();
+  await snap(page, 'suplemento-dia');
+});

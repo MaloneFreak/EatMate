@@ -53,6 +53,7 @@ export const it: Messages = {
     },
     badge: (grade: Grade, label: string) => `Valutazione ${grade} — ${label}`,
     unclassified: 'Non classificato',
+    unscored: 'Senza voto',
     scale: (grade: Grade, label: string) => `Valutazione ${grade} sulla scala da A a E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termometro: ${score} punti su 100, valutazione ${grade}`,
@@ -80,8 +81,9 @@ export const it: Messages = {
     doces: 'Dolci e merendine',
     lanches: 'Panini, rosticceria e fast food',
     pratos: 'Piatti e preparazioni',
-    gorduras_molhos: 'Oli, grassi e salse',
+    gorduras_molhos: 'Grassi, salse e condimenti',
     alcool: 'Bevande alcoliche',
+    suplementos: 'Integratori',
   },
 
   nova: {
@@ -123,6 +125,7 @@ export const it: Messages = {
       },
       gordura: { label: 'Salsa, olio o grasso', examples: "maionese, burro, olio d'oliva" },
       alcool: { label: 'Bevanda alcolica', examples: 'birra, vino, spritz' },
+      suplemento: { label: 'Integratore', examples: 'creatina, collagene, vitamine' },
     },
   },
 
@@ -586,6 +589,8 @@ export const it: Messages = {
       },
       servings:
         "Le quantità contano, senza bisogno di pesare nulla: **8 fette di pizza** pesano più di una. Senza quantità, ogni alimento vale una porzione abituale. Le verdure dello stesso piatto si sommano come un'insalata, fino a 2 porzioni, e i condimenti come aglio, cipolla e limone non contano come porzione.",
+      supplements:
+        'Gli integratori come **creatina, collagene e vitamine** restano nel diario ma non hanno un voto: non alzano né abbassano il risultato.',
       letters: (thresholds: string, min: number) =>
         `Poi i punti diventano una lettera: ${thresholds} ed E sotto i ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} da ${min} in su`,

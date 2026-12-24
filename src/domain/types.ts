@@ -25,7 +25,11 @@ export type FoodGroup =
   | 'lanches'
   | 'pratos'
   | 'gorduras_molhos'
-  | 'alcool';
+  | 'alcool'
+  | 'suplementos';
+
+/** Grupos que entram na nota: suplementos (creatina, vitaminas…) não são comida. */
+export type ScoredGroup = Exclude<FoodGroup, 'suplementos'>;
 
 /**
  * Marcadores usados nos destaques do relatório:
@@ -41,8 +45,9 @@ export interface Food {
   id: string;
   name: string;
   group: FoodGroup;
-  grade: Grade;
-  nova: Nova;
+  /** Só os suplementos não têm nota nem NOVA (ver `isScored`, em groups.ts). */
+  grade?: Grade;
+  nova?: Nova;
   aliases?: string[];
   tags?: FoodTag[];
   /**
@@ -51,6 +56,13 @@ export interface Food {
    * (em vez de "Bolo" + "Cenoura").
    */
   absorbs?: boolean;
+}
+
+/** Alimento com nota: todos, menos os suplementos. */
+export interface ScoredFood extends Food {
+  group: ScoredGroup;
+  grade: Grade;
+  nova: Nova;
 }
 
 /** Alimento criado pelo usuário ao classificar um item que o app não reconheceu. */

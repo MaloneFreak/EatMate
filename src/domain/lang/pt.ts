@@ -15,9 +15,26 @@ function singularize(word: string): string {
   return word;
 }
 
+/**
+ * Diminutivo → formas simples possíveis, já sem acentos e no singular: "arrozinho" → arroz,
+ * "saladinha" → salada, "suquinho" → suco, "macarrãozinho" → macarrão. Só vale a que for alimento.
+ */
+function baseForms(word: string): string[] {
+  const [, stem, gender] = /^(.{2,})inh([oa])$/.exec(word) ?? [];
+  if (!stem || !gender) return [];
+  const root = stem.replace(/qu$/, 'c').replace(/gu$/, 'g');
+  return [
+    stem,
+    // "pãozinho", "pãezinhos", "chazinho"
+    ...(stem.endsWith('z') ? [stem.slice(0, -1), `${stem.slice(0, -3)}ao`] : []),
+    ...[gender, 'e', gender === 'o' ? 'a' : 'o'].flatMap((ending) => [root + ending, stem + ending]),
+  ];
+}
+
 export const pt: LanguageRules = {
   language: 'pt',
   singularize,
+  baseForms,
   separators: ['e', 'com', 'ou', 'mais'],
   stopwords: [
     // verbos e marcadores de tempo
@@ -42,13 +59,23 @@ export const pt: LanguageRules = {
   units: [
     ...withPlurals(['unidade', 'fatia', 'copo', 'xicara', 'colherada', 'prato', 'concha', 'pedaco', 'lata',
       'latinha', 'garrafa', 'pote', 'tigela', 'bola', 'taca', 'dose', 'caneca', 'punhado', 'rodela', 'folha',
-      'espiga', 'barra', 'pacote', 'file', 'scoop', 'medida', 'gomo', 'grama', 'litro']),
+      'espiga', 'barra', 'pacote', 'file', 'scoop', 'medida', 'gomo', 'grama', 'litro',
+      'capsula', 'comprimido', 'sache']),
     'un', 'und', 'fatiazinha', 'copinho', 'xicrinha', 'colher', 'colheres', 'pratinho', 'porcao', 'porcoes',
     'pedacinho', 'garrafinha', 'potinho', 'cumbuca', 'pacotinho', 'saquinho', 'cacho', 'g', 'gr', 'kg',
     'quilo', 'ml', 'l',
+  ],
+  withoutWords: ['sem', 'nem'],
+  labelClaims: [
+    'zero acucar', 'sem adicao de acucar', 'sem adicao de acucares', 'baixo teor de sodio',
+    'zero gordura', 'baixo teor de gordura',
   ],
   ofWords: ['de', 'do', 'da'],
   unitComplements: { units: ['colher', 'colheres'], joiners: ['de'], kinds: ['sopa', 'cha', 'sobremesa', 'cafe'] },
   absorbs: 'after',
   qualifiers: 'after',
+  adjectives: [
+    'frita', 'fritas', 'doce', 'doces', 'salgado', 'salgados', 'misto', 'mistos', 'frio', 'frios',
+    'executivo', 'americano',
+  ],
 };

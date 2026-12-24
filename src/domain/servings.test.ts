@@ -16,11 +16,12 @@ import {
   mealServings,
   quantityServings,
 } from './servings';
+import type { ScoredFood } from './types';
 
 const index = getDefaultFoodIndex();
 
-const servings = (foodId: string, quantity: string) =>
-  quantityServings(index.get(foodId)!, quantity);
+const servings = (foodId: string, quantity?: string) =>
+  quantityServings(index.get(foodId) as ScoredFood, quantity);
 
 /** Itens de uma refeição escrita em texto livre. */
 const meal = (text: string, foods: FoodIndex = index) =>
@@ -95,7 +96,7 @@ describe('quantityServings', () => {
     for (const text of ['', 'grande', 'bem passado', '0', 'à vontade']) {
       expect(servings('arroz', text)).toBeUndefined();
     }
-    expect(quantityServings(index.get('arroz')!, undefined)).toBeUndefined();
+    expect(servings('arroz')).toBeUndefined();
   });
 
   it('vale igual nos seis idiomas', () => {

@@ -36,6 +36,7 @@ export const it: LanguageRules = {
     otto: '8', nove: '9', dieci: '10', mezzo: '', mezza: '',
   },
   units: [
+    'capsula', 'capsule', 'compressa', 'compresse', 'pastiglia', 'pastiglie',
     'pezzo', 'pezzi', 'pezzetto', 'pezzetti', 'fetta', 'fette', 'fettina', 'fettine', 'tazza', 'tazze',
     'tazzina', 'tazzine', 'bicchiere', 'bicchieri', 'calice', 'calici', 'boccale', 'boccali', 'pinta',
     'pinte', 'piatto', 'piatti', 'ciotola', 'ciotole', 'scodella', 'scodelle', 'cucchiaio', 'cucchiai',
@@ -46,6 +47,10 @@ export const it: LanguageRules = {
     'scatola', 'scatole', 'scatoletta', 'scatolette', 'trancio', 'tranci', 'spicchio', 'spicchi', 'foglia',
     'foglie', 'filo', 'goccio', 'goccia', 'gocce', 'zolletta', 'zollette', 'g', 'gr', 'grammi', 'grammo',
     'etto', 'etti', 'kg', 'ml', 'cl', 'l', 'litro', 'litri',
+  ],
+  withoutWords: ['senza'],
+  labelClaims: [
+    'senza zuccheri aggiunti', 'senza zucchero aggiunto', 'zero zuccheri', 'zero zucchero',
   ],
   ofWords: ['di', 'd', 'del', 'dell', 'della', 'dello', 'al', 'all', 'alla', 'allo', 'ai', 'agli', 'alle'],
   absorbs: 'after',

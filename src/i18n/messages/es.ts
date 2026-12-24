@@ -58,6 +58,7 @@ export const es: Messages = {
     } satisfies Record<Grade, string>,
     badge: (grade: Grade, label: string) => `Nota ${grade} — ${label}`,
     unclassified: 'Sin clasificar',
+    unscored: 'Sin nota',
     scale: (grade: Grade, label: string) => `Nota ${grade} en la escala de la A a la E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termómetro: ${score} de 100 puntos, nota ${grade}`,
@@ -85,8 +86,9 @@ export const es: Messages = {
     doces: 'Dulces y golosinas',
     lanches: 'Sándwiches, frituras y comida rápida',
     pratos: 'Platos y preparaciones',
-    gorduras_molhos: 'Aceites, grasas y salsas',
+    gorduras_molhos: 'Grasas, salsas y condimentos',
     alcool: 'Bebidas alcohólicas',
+    suplementos: 'Suplementos',
   } satisfies Record<FoodGroup, string>,
 
   nova: {
@@ -128,6 +130,7 @@ export const es: Messages = {
         examples: 'mayonesa, mantequilla, aceite de oliva',
       },
       alcool: { label: 'Bebida alcohólica', examples: 'cerveza, vino, cóctel' },
+      suplemento: { label: 'Suplemento', examples: 'creatina, colágeno, vitaminas' },
     } satisfies Record<ClassifyKey, { label: string; examples: string }>,
   },
 
@@ -588,6 +591,8 @@ export const es: Messages = {
       } satisfies Record<ScoreComponentKey, string>,
       servings:
         'Las cantidades cuentan, sin necesidad de pesar nada: **8 trozos de pizza** pesan más que uno. Sin cantidad, cada alimento vale una porción habitual. Las verduras del mismo plato suman como una ensalada, de hasta 2 porciones, y los condimentos como el ajo, la cebolla y el limón no cuentan como porción.',
+      supplements:
+        'Los suplementos como **creatina, colágeno y vitaminas** quedan en el diario, pero no tienen nota: no suben ni bajan el resultado.',
       letters: (thresholds: string, min: number) =>
         `Después, los puntos se convierten en una letra: ${thresholds} y E por debajo de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} a partir de ${min}`,

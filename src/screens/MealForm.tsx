@@ -5,7 +5,7 @@ import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
 import { FoodInput } from '../components/FoodInput';
-import { GradeBadge } from '../components/GradeBadge';
+import { FoodBadge, GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
@@ -13,7 +13,7 @@ import { useData } from '../data/DataProvider';
 import { uid } from '../data/db';
 import { classifyFood, deleteMeal, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
-import type { ClassifyOption } from '../domain/groups';
+import { isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
 import type { ParsedItem } from '../domain/parser';
 import { mealQuality } from '../domain/scoring';
@@ -337,7 +337,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
               const food = index.get(item.foodId);
               return (
                 <li key={item.key} className="item-row">
-                  <GradeBadge grade={food?.grade} />
+                  <FoodBadge food={food} />
                   <div className="item-row-main">
                     <span className="item-name">{item.name}</span>
                     {food ? (
@@ -346,6 +346,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
                           ? `${food.name} · `
                           : ''}
                         {t.groups[food.group]}
+                        {isScored(food) ? '' : ` · ${t.grades.unscored}`}
                       </span>
                     ) : (
                       <button

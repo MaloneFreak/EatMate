@@ -39,11 +39,17 @@ export const fr: LanguageRules = {
     neuf: '9', dix: '10', douze: '12', demi: '', demie: '',
   },
   units: [
+    'gelule', 'gelules', 'capsule', 'capsules', 'comprime', 'comprimes',
     ...withPlurals(['tranche', 'tasse', 'verre', 'bol', 'mug', 'assiette', 'cuillere', 'cuilleree',
       'canette', 'bouteille', 'brique', 'boite', 'pot', 'barquette', 'portion', 'poignee', 'pincee', 'part',
       'boule', 'tablette', 'carre', 'rondelle', 'quartier', 'feuille', 'grappe', 'sachet', 'paquet',
       'louche', 'gorgee', 'pinte', 'chope', 'flute', 'douzaine', 'bout', 'gramme', 'kilo', 'litre']),
     'morceau', 'morceaux', 'g', 'gr', 'kg', 'ml', 'cl', 'dl', 'l',
+  ],
+  withoutWords: ['sans', 'ni'],
+  labelClaims: [
+    'sans sucre ajoute', 'sans sucres ajoutes', 'zero sucre', 'zero sucres', 'allege en sucre', 'allegee en sucre', 'allege en sucres',
+    'allegee en sucres',
   ],
   ofWords: ['de', 'd', 'du', 'des', 'au', 'aux', 'a', 'la', 'l'],
   unitComplements: {

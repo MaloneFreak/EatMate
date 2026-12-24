@@ -1,4 +1,4 @@
-import type { FoodGroup, FoodTag, Grade, Nova } from './types';
+import type { Food, FoodGroup, FoodTag, Grade, Nova, ScoredFood } from './types';
 
 export interface FoodGroupInfo {
   group: FoodGroup;
@@ -25,12 +25,19 @@ export const FOOD_GROUPS: FoodGroupInfo[] = [
   { group: 'pratos', weight: 1 },
   { group: 'gorduras_molhos', weight: 0.5 },
   { group: 'alcool', weight: 1 },
+  // Aparecem no diário e na contagem por grupo, mas não entram na nota.
+  { group: 'suplementos', weight: 0 },
 ];
 
 const byGroup = new Map(FOOD_GROUPS.map((g) => [g.group, g]));
 
 export function groupWeight(group: FoodGroup): number {
   return byGroup.get(group)?.weight ?? 1;
+}
+
+/** O alimento tem nota (A–E)? Suplementos são reconhecidos, mas ficam fora de todas as contas. */
+export function isScored(food: Food): food is ScoredFood {
+  return food.group !== 'suplementos';
 }
 
 export function isFoodGroup(value: unknown): value is FoodGroup {
@@ -54,15 +61,17 @@ export type ClassifyKey =
   | 'prato_caseiro'
   | 'prato_pronto'
   | 'gordura'
-  | 'alcool';
+  | 'alcool'
+  | 'suplemento';
 
 /** Categorias oferecidas quando o usuário classifica um alimento que o app não reconheceu. */
 export interface ClassifyOption {
   /** Chave dos textos da categoria (`messages.classify.options`). */
   key: ClassifyKey;
   group: FoodGroup;
-  grade: Grade;
-  nova: Nova;
+  /** Suplementos não têm nota nem NOVA. */
+  grade?: Grade;
+  nova?: Nova;
   tags?: FoodTag[];
 }
 
@@ -170,5 +179,9 @@ export const CLASSIFY_OPTIONS: ClassifyOption[] = [
     group: 'alcool',
     grade: 'E',
     nova: 3,
+  },
+  {
+    key: 'suplemento',
+    group: 'suplementos',
   },
 ];

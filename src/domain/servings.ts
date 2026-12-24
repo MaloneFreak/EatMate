@@ -1,6 +1,7 @@
+import { isScored } from './groups';
 import { LANGUAGE_RULES } from './lang';
 import { normalize } from './text';
-import type { Food, FoodGroup } from './types';
+import type { Food, ScoredFood, ScoredGroup } from './types';
 
 /*
  * Porções: quanto cada item pesa na nota.
@@ -28,7 +29,14 @@ export const MAX_FV_SERVINGS = 2;
 export const MAX_SIDE_VEGETABLES = 2;
 
 /** Usados para temperar: não são porção de fruta ou verdura e têm meio peso nas médias. */
-export const SEASONING_IDS = new Set(['alho', 'cebola', 'cheiro_verde', 'limao']);
+export const SEASONING_IDS = new Set([
+  'alho',
+  'cebola',
+  'cheiro_verde',
+  'limao',
+  'sal',
+  'adocante',
+]);
 
 /** Cada verdura a mais no mesmo prato, sem quantidade. */
 const EXTRA_VEGETABLE = 0.25;
@@ -79,11 +87,12 @@ export const UNITS_PER_SERVING: Record<string, number> = {
   biscoito_recheado: 3,
   cookie: 2,
   brigadeiro: 2,
+  kani: 4,
   bala: 4,
 };
 
 /** Gramas (ou ml) de uma porção em cada grupo; 80 g de frutas e verduras é a referência da OMS. */
-const GRAMS_PER_SERVING: Record<FoodGroup, number> = {
+const GRAMS_PER_SERVING: Record<ScoredGroup, number> = {
   frutas: 80,
   verduras_legumes: 80,
   leguminosas: 100,
@@ -134,7 +143,7 @@ type Measure = 'slice' | 'piece' | 'bit' | 'spoon' | 'teaspoon';
 /** Quantas medidas caseiras formam uma porção: 2 fatias de pão, 3 colheres de legumes… */
 const MEASURES_PER_SERVING: Record<
   Measure,
-  { other: number } & Partial<Record<FoodGroup, number>>
+  { other: number } & Partial<Record<ScoredGroup, number>>
 > = {
   slice: {
     other: 1,
@@ -179,6 +188,9 @@ const UNIT_WORDS: [Unit, string][] = [
      tasse tassen tasschen glas glaser glaschen becher teller schussel schusseln schale schalen dosen buchse
      portionen handvoll riegel beutel tute kugel kugeln viertel achtel
      verre assiette canette boite barquette poignee boule grappe sachet louche chope flute
+     capsula capsulas comprimido comprimidos sache saches pastilla pastillas capsule capsules tablet tablets
+     pill pills softgel softgels kapsel kapseln tabletten gelule gelules comprime comprimes compressa
+     compresse pastiglia pastiglie
      tazza tazze tazzina tazzine bicchiere bicchieri calice calici boccale boccali piatto piatti ciotola
      ciotole scodella scodelle mestolo mestoli misurino misurini lattina lattine porzione porzioni manciata
      manciate pallina palline vasetto vasetti vaschetta vaschette pacchetto pacchetti busta buste bustina
@@ -330,7 +342,10 @@ export function isFruitOrVegetable(food: Food): boolean {
 const usualServings = (food: Food) => (MIX_IDS.has(food.id) ? MIX_SERVINGS : 1);
 
 /** Porções da quantidade digitada, ou `undefined` se ela não diz quanto foi ("grande"). */
-export function quantityServings(food: Food, quantity: string | undefined): number | undefined {
+export function quantityServings(
+  food: ScoredFood,
+  quantity: string | undefined,
+): number | undefined {
   const amount = quantity ? readAmount(quantity) : undefined;
   if (!amount) return undefined;
   const { value, unit } = amount;
@@ -354,7 +369,7 @@ export function quantityServings(food: Food, quantity: string | undefined): numb
 }
 
 /**
- * Porções de cada item de uma refeição (0 para itens não reconhecidos).
+ * Porções de cada item de uma refeição (0 para itens não reconhecidos e suplementos).
  *
  * Verduras e legumes sem quantidade são somados como um prato só, para "salada" e
  * "alface, tomate, cenoura e pepino" valerem quase o mesmo: a primeira vale uma
@@ -364,7 +379,7 @@ export function quantityServings(food: Food, quantity: string | undefined): numb
 export function mealServings(items: ServingItem[]): number[] {
   const sides: number[] = [];
   const servings = items.map(({ food, quantity }, i) => {
-    if (!food) return 0;
+    if (!food || !isScored(food)) return 0;
     if (isSeasoning(food)) return MIN_SERVINGS;
     // Água, café e chá: beber mais não dilui o resto da alimentação.
     if (food.group === 'bebidas') return 1;

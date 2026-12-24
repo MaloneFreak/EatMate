@@ -17,6 +17,12 @@ export interface LanguageRules {
   stopPhrases: string[];
   /** Números por extenso → como exibir na quantidade ("dois" → "2", "meia" → "meia"). */
   numberWords: Record<string, string>;
+  /** "sem", "without", "ohne"…: o alimento seguinte não foi comido ("hambúrguer sem queijo"). */
+  withoutWords: string[];
+  /** Promessas de rótulo com nome de alimento, que só descrevem o item: "zero açúcar", "sugar free". */
+  labelClaims?: string[];
+  /** Formas simples de um diminutivo: "saladinha" → "salada", "suquinho" → "suco". */
+  baseForms?: (word: string) => string[];
   /** Unidades de medida: "fatia", "xícara", "cup", "Scheibe"… */
   units: string[];
   /** Ligação entre quantidade/alimento e complemento: "de", "of", "di"… */
@@ -37,6 +43,12 @@ export interface LanguageRules {
   compounds?: boolean;
   /** Onde ficam os detalhes do alimento: "frango grelhado" (after) ou "grilled chicken" (before). */
   qualifiers: 'after' | 'before';
+  /**
+   * Nomes de alimento que também são adjetivos: colados em outro alimento, são só um
+   * detalhe dele ("banana frita" não é banana mais batata frita, "sweet popcorn" não
+   * soma um doce). Sozinhos ou depois de "com", continuam sendo alimentos.
+   */
+  adjectives?: string[];
 }
 
 /** Gera as formas singular/plural de unidades, para listar menos palavras. */

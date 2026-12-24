@@ -172,6 +172,24 @@ describe('computeScore', () => {
   });
 });
 
+describe('suplementos', () => {
+  const plate = 'arroz, feijão, frango, salada, banana';
+
+  it('não mudam a nota nem a variedade', () => {
+    const plain = computeScore(days([['almoco', plate]]));
+    const withSupplements = computeScore(
+      days([['almoco', `${plate}, creatina, 5 g de colágeno, 2 cápsulas de ômega 3`]]),
+    );
+    expect(withSupplements).toEqual(plain);
+    expect(mealQuality(items(`${plate}, creatina`))).toBe(mealQuality(items(plate)));
+  });
+
+  it('sozinhos não têm nota', () => {
+    expect(mealQuality(items('creatina'))).toBeNull();
+    expect(computeScore(days([['cafe_manha', 'creatina']]))).toBeNull();
+  });
+});
+
 describe('mealQuality', () => {
   it('considera as quantidades', () => {
     expect(mealQuality(items('arroz, feijão, 1 lata de refrigerante'))).toBe('B');

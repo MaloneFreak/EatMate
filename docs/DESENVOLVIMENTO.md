@@ -65,10 +65,12 @@ e2e/                   testes de ponta a ponta (Playwright), em português e em 
 
 ## Como a nota é calculada
 
-A base tem **296 alimentos** reconhecidos por mais de **2.200 nomes e apelidos** em português (e tabelas equivalentes nos outros idiomas). Cada alimento tem:
+A base tem **313 alimentos** reconhecidos por mais de **2.700 nomes e apelidos** em português (e tabelas equivalentes nos outros idiomas). Cada alimento tem:
 
 - uma **nota de A a E**, estimada a partir da lógica do [Nutri-Score](https://www.santepubliquefrance.fr/en/nutri-score) (açúcar, gordura saturada, sal e calorias pesam contra; fibras, proteínas, frutas, verduras e leguminosas pesam a favor);
 - o **grau de processamento** da classificação NOVA, usada no [Guia Alimentar para a População Brasileira](https://www.gov.br/saude/pt-br/assuntos/saude-brasil/publicacoes-para-promocao-a-saude/guia_alimentar_populacao_brasileira_2ed.pdf).
+
+**Suplementos** (creatina, colágeno, pré-treino, vitaminas…) são a exceção: o app os reconhece, mas eles não têm nota nem NOVA e ficam fora de todas as contas. Uma refeição só com suplemento não conta como refeição. Use `isScored` (`groups.ts`) antes de ler `grade` ou `nova`.
 
 | Critério                                                       | Peso |
 | -------------------------------------------------------------- | ---- |
@@ -82,7 +84,7 @@ Os três primeiros critérios usam **porções**, não o número de itens. As re
 
 - **Quantidade digitada vira porções aproximadas**, de 0,5 a 4 por item (até 2 para frutas e verduras): "2 fatias" de pizza são 1 porção; "200 g" de brócolis, 2 (o teto). Sem quantidade, ou se ela não diz quanto foi ("grande"), o item vale 1.
 - **Verduras sem quantidade na mesma refeição são um prato só:** a primeira vale 1 porção (1,25 para misturas, como "salada"), cada outra soma 0,25, até 2 no total.
-- **Temperos** (alho, cebola, cheiro-verde e limão) não são porção de fruta ou verdura e têm meio peso nas médias. **Água, café e chá** valem sempre 1: beber mais não dilui o resto.
+- **Temperos** (alho, cebola, cheiro-verde, limão, sal e adoçante) não são porção de fruta ou verdura e têm meio peso nas médias. **Água, café e chá** valem sempre 1: beber mais não dilui o resto.
 - **As medidas dos seis idiomas ficam numa tabela só**, porque a quantidade é salva como foi digitada e a pessoa pode trocar de idioma. Ao incluir uma unidade em `lang/`, inclua também em `servings.ts` (um teste avisa se faltar).
 
 Ao mudar o cálculo, aumente `SCORE_VERSION` em `scoring.ts`: os relatórios salvos não mudam sozinhos, mas aparecem como desatualizados, com o aviso de que o cálculo mudou.

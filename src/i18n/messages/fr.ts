@@ -55,6 +55,7 @@ export const fr: Messages = {
     },
     badge: (grade: Grade, label: string) => `Note ${grade} — ${label}`,
     unclassified: 'Non classé',
+    unscored: 'Sans note',
     scale: (grade: Grade, label: string) =>
       `Note ${grade} sur une échelle de A à E\u00a0: ${label}`,
     thermometer: (score: number, grade: Grade) =>
@@ -83,8 +84,9 @@ export const fr: Messages = {
     doces: 'Sucreries et friandises',
     lanches: 'Sandwichs, snacks salés et fast-food',
     pratos: 'Plats et préparations',
-    gorduras_molhos: 'Huiles, matières grasses et sauces',
+    gorduras_molhos: 'Matières grasses, sauces et condiments',
     alcool: 'Boissons alcoolisées',
+    suplementos: 'Compléments alimentaires',
   },
 
   nova: {
@@ -136,6 +138,7 @@ export const fr: Messages = {
         examples: 'mayonnaise, beurre, huile d’olive',
       },
       alcool: { label: 'Boisson alcoolisée', examples: 'bière, vin, cocktail' },
+      suplemento: { label: 'Complément alimentaire', examples: 'créatine, collagène, vitamines' },
     },
   },
 
@@ -602,6 +605,8 @@ export const fr: Messages = {
       },
       servings:
         'Les quantités comptent, sans rien peser\u00a0: **8 parts de pizza** pèsent plus qu’une seule. Sans quantité, chaque aliment vaut une portion habituelle. Les légumes d’une même assiette comptent ensemble, comme une salade, jusqu’à 2 portions, et les assaisonnements comme l’ail, l’oignon et le citron ne comptent pas comme une portion.',
+      supplements:
+        'Les compléments comme **la créatine, le collagène et les vitamines** restent dans le journal, mais n’ont pas de note\u00a0: ils n’améliorent pas le résultat et ne le font pas baisser.',
       letters: (thresholds: string, min: number) =>
         `Ensuite, les points sont convertis en lettre\u00a0: ${thresholds} et E en dessous de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} à partir de ${min}`,

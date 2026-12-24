@@ -3,7 +3,7 @@ import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { FoodIndex, FoodSuggestion } from '../domain/foodIndex';
 import { parseFoodText, splitTyping, type ParsedItem } from '../domain/parser';
 import { useI18n } from '../i18n/I18nProvider';
-import { GradeBadge } from './GradeBadge';
+import { FoodBadge } from './GradeBadge';
 
 interface FoodInputProps {
   index: FoodIndex;
@@ -144,7 +144,7 @@ export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
                 setByKeyboard(false);
               }}
             >
-              <GradeBadge grade={s.food.grade} />
+              <FoodBadge food={s.food} />
               <span className="suggestion-text">
                 <span className="suggestion-name">{s.text}</span>
                 <span className="suggestion-meta">
