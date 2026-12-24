@@ -35,7 +35,7 @@ Também dá para fazer isso pelo próprio app, em **Perfil → Instalar o app**.
 5. **Toque no termômetro** para ver o relatório completo: pontos positivos, pontos de atenção, frutas e verduras, ultraprocessados, regularidade das refeições e o diário de tudo o que você comeu. Use os botões para **copiar para uma IA**, **salvar em PDF** para o nutricionista ou **compartilhar** pelo WhatsApp.
 6. **Toda semana** o relatório fica guardado em **Relatórios**. Corrigiu algum dia depois? O relatório avisa que está desatualizado e você gera de novo com um toque.
 
-O app não conhece algum alimento? Ele pergunta uma vez em qual categoria ele entra e lembra para as próximas.
+Pode escrever com pressa: _"macarao"_ vira macarrão, o app mostra o que você escreveu, e um toque desfaz a troca. O app não conhece algum alimento? Ele pergunta uma vez em qual categoria ele entra e lembra para as próximas.
 
 ## 🌍 Idiomas
 
@@ -60,6 +60,8 @@ Cada alimento tem uma nota de **A** (melhor) a **E**, inspirada no [Nutri-Score]
 | Frutas, verduras e legumes (meta: 5 porções por dia) | 20%  |
 | Variedade de alimentos bons                          | 10%  |
 | Café da manhã, almoço e jantar com regularidade      | 10%  |
+
+As quantidades contam, sem precisar pesar nada: _"8 fatias de pizza"_ pesam mais que uma. Sem quantidade, cada item vale uma porção comum. Verduras do mesmo prato somam como uma salada (até 2 porções), e temperos como alho, cebola e limão não contam como porção.
 
 **A** a partir de 85 pontos, **B** a partir de 70, **C** a partir de 55, **D** a partir de 40 e **E** abaixo disso.
 

@@ -55,6 +55,7 @@ export const fr: Messages = {
     },
     badge: (grade: Grade, label: string) => `Note ${grade} — ${label}`,
     unclassified: 'Non classé',
+    unscored: 'Sans note',
     scale: (grade: Grade, label: string) =>
       `Note ${grade} sur une échelle de A à E\u00a0: ${label}`,
     thermometer: (score: number, grade: Grade) =>
@@ -83,8 +84,9 @@ export const fr: Messages = {
     doces: 'Sucreries et friandises',
     lanches: 'Sandwichs, snacks salés et fast-food',
     pratos: 'Plats et préparations',
-    gorduras_molhos: 'Huiles, matières grasses et sauces',
+    gorduras_molhos: 'Matières grasses, sauces et condiments',
     alcool: 'Boissons alcoolisées',
+    suplementos: 'Compléments alimentaires',
   },
 
   nova: {
@@ -136,6 +138,7 @@ export const fr: Messages = {
         examples: 'mayonnaise, beurre, huile d’olive',
       },
       alcool: { label: 'Boisson alcoolisée', examples: 'bière, vin, cocktail' },
+      suplemento: { label: 'Complément alimentaire', examples: 'créatine, collagène, vitamines' },
     },
   },
 
@@ -355,6 +358,9 @@ export const fr: Messages = {
     hint: 'Écrivez un aliment à la fois ou toute une phrase — EatMate sépare les aliments.',
     items: 'Aliments du repas',
     notRecognized: 'Non reconnu · classer',
+    typed: (typed) => `Vous avez écrit « ${typed} »`,
+    undoTypo: 'Ce n’est pas ça',
+    undoTypoOf: (typed) => `Ce n’est pas ça : revenir à « ${typed} »`,
     quantityPlaceholder: '+ quantité (ex.\u00a0: 2 tranches)',
     quantityOf: (name: string) => `Quantité de «\u00a0${name}\u00a0»`,
     removeItem: (name: string) => `Retirer ${name}`,
@@ -403,7 +409,7 @@ export const fr: Messages = {
     grade: (label: string) => `Note du jour\u00a0: ${label}`,
     noGrade: 'Sans note',
     items: (n: number) => plural(n, `${n} aliment`, `${n} aliments`),
-    fruitsAndVegetables: (n: number) => `${n} ${portionWord(n)} de fruits et légumes`,
+    fruitsAndVegetables: (n: number, f: Format) => `${portions(n, f)} de fruits et légumes`,
     ultraProcessed: (n: number) => `${n} ${plural(n, 'ultra-transformé', 'ultra-transformés')}`,
     unclassified: (n: number) => `${n} ${plural(n, 'non classé', 'non classés')}`,
     edit: (meal: string) => `Modifier votre ${meal.toLowerCase()}`,
@@ -533,6 +539,9 @@ export const fr: Messages = {
     notFoundText: 'Il a peut-être été supprimé.',
     staleNotice:
       'Vous avez modifié des enregistrements de cette période après la génération de ce rapport.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'Le calcul de la note a changé après la génération de ce rapport\u00a0: les quantités comptent désormais. Régénérez-le pour mettre la note à jour.',
   },
 
   profile: {
@@ -597,6 +606,10 @@ export const fr: Messages = {
         variedade: 'Variété des aliments',
         regularidade: 'Régularité du petit-déjeuner, du déjeuner et du dîner',
       },
+      servings:
+        'Les quantités comptent, sans rien peser\u00a0: **8 parts de pizza** pèsent plus qu’une seule. Sans quantité, chaque aliment vaut une portion habituelle. Les légumes d’une même assiette comptent ensemble, comme une salade, jusqu’à 2 portions, et les assaisonnements comme l’ail, l’oignon et le citron ne comptent pas comme une portion.',
+      supplements:
+        'Les compléments comme **la créatine, le collagène et les vitamines** restent dans le journal, mais n’ont pas de note\u00a0: ils n’améliorent pas le résultat et ne le font pas baisser.',
       letters: (thresholds: string, min: number) =>
         `Ensuite, les points sont convertis en lettre\u00a0: ${thresholds} et E en dessous de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} à partir de ${min}`,

@@ -141,6 +141,37 @@ describe('alimentos personalizados', () => {
   });
 });
 
+describe('suplementos personalizados', () => {
+  const suplemento = CLASSIFY_OPTIONS.find((o) => o.key === 'suplemento')!;
+
+  it('são salvos sem nota e voltam do backup', async () => {
+    const food = await classifyFood('Suplemento da farmácia', suplemento);
+    expect(food).toMatchObject({ group: 'suplementos', custom: true });
+    expect(food).not.toHaveProperty('grade');
+    expect(food).not.toHaveProperty('nova');
+
+    const { customFoods } = parseBackup(JSON.stringify(await exportBackup()));
+    expect(customFoods).toEqual([food]);
+  });
+
+  it('trocar para suplemento tira a nota que o alimento tinha', async () => {
+    await classifyFood(
+      'Cambuci',
+      CLASSIFY_OPTIONS.find((o) => o.key === 'fruta')!,
+    );
+    expect(await classifyFood('Cambuci', suplemento)).not.toHaveProperty('grade');
+  });
+
+  it('o backup ainda recusa os outros alimentos sem nota', () => {
+    const customFoods = [
+      { id: 'a', name: 'Sem nota', group: 'frutas' },
+      { id: 'b', name: 'Com nota', group: 'frutas', grade: 'A', nova: 1 },
+    ];
+    const parsed = parseBackup(JSON.stringify({ app: 'eatmate', meals: [], customFoods }));
+    expect(parsed.customFoods.map((f) => f.id)).toEqual(['b']);
+  });
+});
+
 describe('backup', () => {
   it('exporta e importa sem perder dados', async () => {
     await saveProfileName('Pedro');

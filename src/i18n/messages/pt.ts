@@ -56,6 +56,7 @@ export const pt = {
     } satisfies Record<Grade, string>,
     badge: (grade: Grade, label: string) => `Nota ${grade} — ${label}`,
     unclassified: 'Sem classificação',
+    unscored: 'Sem nota',
     scale: (grade: Grade, label: string) => `Nota ${grade} na escala de A a E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termômetro: ${score} de 100 pontos, nota ${grade}`,
@@ -83,8 +84,9 @@ export const pt = {
     doces: 'Doces e guloseimas',
     lanches: 'Lanches, salgados e fast food',
     pratos: 'Pratos e preparações',
-    gorduras_molhos: 'Óleos, gorduras e molhos',
+    gorduras_molhos: 'Gorduras, molhos e temperos',
     alcool: 'Bebidas alcoólicas',
+    suplementos: 'Suplementos',
   } satisfies Record<FoodGroup, string>,
 
   nova: {
@@ -120,6 +122,7 @@ export const pt = {
       },
       gordura: { label: 'Molho, óleo ou gordura', examples: 'maionese, manteiga, azeite' },
       alcool: { label: 'Bebida alcoólica', examples: 'cerveja, vinho, caipirinha' },
+      suplemento: { label: 'Suplemento', examples: 'creatina, colágeno, vitaminas' },
     } satisfies Record<ClassifyKey, { label: string; examples: string }>,
   },
 
@@ -336,6 +339,9 @@ export const pt = {
     hint: 'Escreva um alimento por vez ou a frase inteira — o EatMate separa os itens.',
     items: 'Itens da refeição',
     notRecognized: 'Não reconhecido · classificar',
+    typed: (typed: string) => `Você escreveu “${typed}”`,
+    undoTypo: 'Não é isso',
+    undoTypoOf: (typed: string) => `Não é isso: voltar para “${typed}”`,
     quantityPlaceholder: '+ quantidade (ex.: 2 fatias)',
     quantityOf: (name: string) => `Quantidade de ${name}`,
     removeItem: (name: string) => `Remover ${name}`,
@@ -384,8 +390,8 @@ export const pt = {
     grade: (label: string) => `Nota do dia: ${label}`,
     noGrade: 'Sem nota',
     items: (n: number) => plural(n, '1 item', `${n} itens`),
-    fruitsAndVegetables: (n: number) =>
-      `${n} ${n === 1 ? 'porção' : 'porções'} de frutas e verduras`,
+    fruitsAndVegetables: (n: number, f: Format) =>
+      `${f.decimal(n)} ${n > 0 && n < 1.95 ? 'porção' : 'porções'} de frutas e verduras`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocessado' : 'ultraprocessados'}`,
     unclassified: (n: number) => `${n} sem classificação`,
     edit: (meal: string) => `Editar ${meal}`,
@@ -513,6 +519,9 @@ export const pt = {
     notFound: 'Relatório não encontrado',
     notFoundText: 'Ele pode ter sido excluído.',
     staleNotice: 'Você alterou registros deste período depois que este relatório foi gerado.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'O cálculo da nota mudou depois que este relatório foi gerado: agora as quantidades contam. Gere novamente para atualizar a nota.',
   },
 
   profile: {
@@ -575,6 +584,10 @@ export const pt = {
         variedade: 'Variedade de alimentos',
         regularidade: 'Regularidade do café da manhã, almoço e jantar',
       } satisfies Record<ScoreComponentKey, string>,
+      servings:
+        'A quantidade conta, sem precisar pesar nada: **8 fatias de pizza** pesam mais que uma. Sem quantidade, cada item vale uma porção comum. Verduras do mesmo prato somam como uma salada, de até 2 porções, e temperos como alho, cebola e limão não contam como porção.',
+      supplements:
+        'Suplementos como **creatina, colágeno e vitaminas** ficam no diário, mas não têm nota: não melhoram nem pioram o resultado.',
       letters: (thresholds: string, min: number) =>
         `Depois, os pontos viram letra: ${thresholds} e E abaixo de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} a partir de ${min}`,

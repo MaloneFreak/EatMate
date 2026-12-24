@@ -62,6 +62,7 @@ const classifyOptions = {
   },
   gordura: { label: 'Soße, Öl oder Fett', examples: 'Mayonnaise, Butter, Olivenöl' },
   alcool: { label: 'Alkoholisches Getränk', examples: 'Bier, Wein, Sekt' },
+  suplemento: { label: 'Nahrungsergänzung', examples: 'Kreatin, Kollagen, Vitamine' },
 } satisfies Record<ClassifyKey, { label: string; examples: string }>;
 
 export const de: Messages = {
@@ -98,6 +99,7 @@ export const de: Messages = {
     } satisfies Record<Grade, string>,
     badge: (grade: Grade, label: string) => `Note ${grade} – ${label}`,
     unclassified: 'Nicht eingeordnet',
+    unscored: 'Ohne Note',
     scale: (grade: Grade, label: string) => `Note ${grade} auf der Skala von A bis E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Thermometer: ${score} von 100 Punkten, Note ${grade}`,
@@ -126,8 +128,9 @@ export const de: Messages = {
     doces: 'Süßes und Naschereien',
     lanches: 'Snacks, Imbiss und Fast Food',
     pratos: 'Gerichte und Zubereitungen',
-    gorduras_molhos: 'Öle, Fette und Soßen',
+    gorduras_molhos: 'Fette, Soßen und Gewürze',
     alcool: 'Alkoholische Getränke',
+    suplementos: 'Nahrungsergänzung',
   } satisfies Record<FoodGroup, string>,
 
   nova: {
@@ -357,6 +360,9 @@ export const de: Messages = {
     hint: 'Schreib ein Lebensmittel nach dem anderen oder gleich den ganzen Satz – EatMate trennt die einzelnen Lebensmittel.',
     items: 'Lebensmittel in dieser Mahlzeit',
     notRecognized: 'Nicht erkannt · einordnen',
+    typed: (typed) => `Du hast „${typed}“ geschrieben`,
+    undoTypo: 'Stimmt nicht',
+    undoTypoOf: (typed) => `Stimmt nicht: zurück zu „${typed}“`,
     quantityPlaceholder: '+ Menge (z. B. 2 Scheiben)',
     quantityOf: (name: string) => `Menge für ${name}`,
     removeItem: (name: string) => `${name} entfernen`,
@@ -405,7 +411,7 @@ export const de: Messages = {
     grade: (label: string) => `Tagesnote: ${label}`,
     noGrade: 'Keine Note',
     items: (n: number) => plural(n, '1 Lebensmittel', `${n} Lebensmittel`),
-    fruitsAndVegetables: (n: number) => `${n} ${n === 1 ? 'Portion' : 'Portionen'} Obst und Gemüse`,
+    fruitsAndVegetables: (n: number, f: Format) => `${portions(f.decimal(n))} Obst und Gemüse`,
     ultraProcessed: (n: number) => `${n} hochverarbeitet`,
     unclassified: (n: number) => `${n} nicht eingeordnet`,
     edit: (meal: string) => `${meal} bearbeiten`,
@@ -535,6 +541,9 @@ export const de: Messages = {
     notFoundText: 'Vielleicht wurde er gelöscht.',
     staleNotice:
       'Du hast Einträge aus diesem Zeitraum geändert, nachdem dieser Bericht erstellt wurde.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'Die Berechnung der Note hat sich geändert, nachdem dieser Bericht erstellt wurde: Jetzt zählen auch die Mengen. Erstelle ihn neu, um die Note zu aktualisieren.',
   },
 
   profile: {
@@ -599,6 +608,10 @@ export const de: Messages = {
         variedade: 'Abwechslung bei den Lebensmitteln',
         regularidade: 'Regelmäßigkeit von Frühstück, Mittag- und Abendessen',
       } satisfies Record<ScoreComponentKey, string>,
+      servings:
+        'Mengen zählen, ganz ohne Abwiegen: **8 Stück Pizza** wiegen mehr als eins. Ohne Menge zählt jedes Lebensmittel als eine übliche Portion. Gemüse auf demselben Teller zählt zusammen wie ein Salat, bis zu 2 Portionen, und Würzzutaten wie Knoblauch, Zwiebel und Zitrone zählen nicht als Portion.',
+      supplements:
+        'Nahrungsergänzung wie **Kreatin, Kollagen und Vitamine** bleibt im Tagebuch, hat aber keine Note: Sie verbessert oder verschlechtert das Ergebnis nicht.',
       letters: (thresholds: string, min: number) =>
         `Danach werden die Punkte zu einer Note: ${thresholds} und E unter ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} ab ${min}`,

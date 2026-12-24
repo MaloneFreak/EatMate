@@ -38,6 +38,7 @@ export const en: Messages = {
     },
     badge: (grade, label) => `Grade ${grade} — ${label}`,
     unclassified: 'Not classified',
+    unscored: 'Not graded',
     scale: (grade, label) => `Grade ${grade} on the A to E scale: ${label}`,
     thermometer: (score, grade) => `Thermometer: ${score} out of 100 points, grade ${grade}`,
   },
@@ -64,8 +65,9 @@ export const en: Messages = {
     doces: 'Sweets and treats',
     lanches: 'Snacks, savory pastries and fast food',
     pratos: 'Dishes and recipes',
-    gorduras_molhos: 'Oils, fats and sauces',
+    gorduras_molhos: 'Fats, sauces and seasonings',
     alcool: 'Alcoholic drinks',
+    suplementos: 'Supplements',
   },
 
   nova: {
@@ -100,6 +102,7 @@ export const en: Messages = {
       },
       gordura: { label: 'Sauce, oil or fat', examples: 'mayonnaise, butter, olive oil' },
       alcool: { label: 'Alcoholic drink', examples: 'beer, wine, cocktail' },
+      suplemento: { label: 'Supplement', examples: 'creatine, collagen, vitamins' },
     },
   },
 
@@ -307,6 +310,9 @@ export const en: Messages = {
     hint: 'Type one food at a time or a whole sentence — EatMate splits it into items.',
     items: 'Meal items',
     notRecognized: 'Not recognized · classify',
+    typed: (typed) => `You typed “${typed}”`,
+    undoTypo: 'Not that',
+    undoTypoOf: (typed) => `Not that: go back to “${typed}”`,
     quantityPlaceholder: '+ amount (e.g. 2 slices)',
     quantityOf: (name) => `Amount of ${name}`,
     removeItem: (name) => `Remove ${name}`,
@@ -354,7 +360,8 @@ export const en: Messages = {
     grade: (label) => `Day grade: ${label}`,
     noGrade: 'No grade',
     items: (n) => plural(n, '1 item', `${n} items`),
-    fruitsAndVegetables: (n) => `${n} ${n === 1 ? 'serving' : 'servings'} of fruits and vegetables`,
+    fruitsAndVegetables: (n, f) =>
+      `${f.decimal(n)} ${n === 1 ? 'serving' : 'servings'} of fruits and vegetables`,
     ultraProcessed: (n) => `${n} ultra-processed`,
     unclassified: (n) => `${n} not classified`,
     edit: (meal) => `Edit ${meal}`,
@@ -482,6 +489,9 @@ export const en: Messages = {
     notFound: 'Report not found',
     notFoundText: 'It may have been deleted.',
     staleNotice: 'You changed entries in this period after this report was generated.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'The way the score is calculated changed after this report was generated: amounts now count. Generate it again to update the score.',
   },
 
   profile: {
@@ -542,6 +552,10 @@ export const en: Messages = {
         variedade: 'Food variety',
         regularidade: 'Regular breakfast, lunch and dinner',
       },
+      servings:
+        "Amounts count, with no need to weigh anything: **8 slices of pizza** weigh more than one. Without an amount, each item counts as one usual serving. Vegetables on the same plate add up like a salad, up to 2 servings, and seasonings such as garlic, onion and lemon don't count as a serving.",
+      supplements:
+        "Supplements such as **creatine, collagen and vitamins** stay in your diary but have no grade: they don't raise or lower the result.",
       letters: (thresholds, min) =>
         `Then the points become a letter: ${thresholds}, and E below ${min}.`,
       threshold: (grade, min) => `${grade} from ${min}`,

@@ -2,7 +2,16 @@ import { isValidISODate } from '../domain/dates';
 import { isGrade, isNova } from '../domain/grades';
 import { isFoodGroup } from '../domain/groups';
 import { isMealType } from '../domain/meals';
-import type { AppSettings, CustomFood, FoodTag, Meal, Profile, SavedReport } from '../domain/types';
+import type {
+  AppSettings,
+  CustomFood,
+  FoodTag,
+  Grade,
+  Meal,
+  Nova,
+  Profile,
+  SavedReport,
+} from '../domain/types';
 import { db, uid } from './db';
 import { mirrorSaveFoods, mirrorSaveMeals, mirrorSaveProfile, readMirror } from './mirror';
 import { getProfile, getSettings, migrateReports, updateSettings } from './repo';
@@ -158,13 +167,15 @@ function sanitizeCustomFood(raw: unknown): CustomFood | undefined {
   const foodId = id(raw.id);
   const name = clip(raw.name);
   if (!foodId || !name) return undefined;
-  if (!isFoodGroup(raw.group) || !isGrade(raw.grade) || !isNova(raw.nova)) return undefined;
+  if (!isFoodGroup(raw.group)) return undefined;
+  // Suplementos não têm nota nem NOVA; os outros alimentos precisam das duas.
+  const scored = raw.group !== 'suplementos';
+  if (scored && (!isGrade(raw.grade) || !isNova(raw.nova))) return undefined;
   return {
     id: foodId,
     name,
     group: raw.group,
-    grade: raw.grade,
-    nova: raw.nova,
+    ...(scored ? { grade: raw.grade as Grade, nova: raw.nova as Nova } : {}),
     aliases: Array.isArray(raw.aliases)
       ? raw.aliases
           .slice(0, BACKUP_LIMITS.aliases)

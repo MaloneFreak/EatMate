@@ -36,6 +36,7 @@ export const it: LanguageRules = {
     otto: '8', nove: '9', dieci: '10', mezzo: '', mezza: '',
   },
   units: [
+    'capsula', 'capsule', 'compressa', 'compresse', 'pastiglia', 'pastiglie',
     'pezzo', 'pezzi', 'pezzetto', 'pezzetti', 'fetta', 'fette', 'fettina', 'fettine', 'tazza', 'tazze',
     'tazzina', 'tazzine', 'bicchiere', 'bicchieri', 'calice', 'calici', 'boccale', 'boccali', 'pinta',
     'pinte', 'piatto', 'piatti', 'ciotola', 'ciotole', 'scodella', 'scodelle', 'cucchiaio', 'cucchiai',
@@ -47,6 +48,29 @@ export const it: LanguageRules = {
     'foglie', 'filo', 'goccio', 'goccia', 'gocce', 'zolletta', 'zollette', 'g', 'gr', 'grammi', 'grammo',
     'etto', 'etti', 'kg', 'ml', 'cl', 'l', 'litro', 'litri',
   ],
+  withoutWords: ['senza'],
+  labelClaims: [
+    'senza zuccheri aggiunti', 'senza zucchero aggiunto', 'zero zuccheri', 'zero zucchero',
+  ],
+  sounds: [
+    [/tz/g, 'z'],
+    [/ch/g, 'k'], [/gh/g, 'g'], [/c?q/g, 'k'], [/c(?!c?[ei])/g, 'k'], [/gn/g, 'ni'], [/gli/g, 'li'],
+    [/^h|(?<=[^s])h/g, ''], [/[yj]/g, 'i'], [/x/g, 's'], [/w/g, 'v'],
+  ],
+  notTypos: (
+    'parte parti meglio morte morto morta consiglio conto maggio mente piazza piazze colpa presto ' +
+    'papa carta carte costa costo costi campagna campagne porto porti nato canzone canzoni miglior ' +
+    'santa coppia conte estate capelli avvocato persino composto grecia dando artista passati ' +
+    'passato passata bordo gravi cani cane macchine macchina distretto animale animali michele ' +
+    'cristiano martino martin stretto torre muore carino palla bomba ricetta catania colonna ' +
+    'corretto pista ridotto argentina cerimonia compagnie compagnia salva affetto amare amato ' +
+    'amici amico amica gamba gambe scale concetti banco portogallo tagliare campania tomba netto ' +
+    'quinta splendida alice barba coperta fontana match penna ginocchio giacca ladro monastero ' +
+    'conflitti accento marte sofia silvia abbraccio batte puzza colombo basilica margini mamma ' +
+    'padre madre fratello sorella nonna nonno marito moglie figlio figlia figli casa cucina lavoro ' +
+    'ufficio scuola festa vacanza spiaggia sala tavolo ' +
+    'perde persa vieni troppa troppo panni passate'
+  ).split(' '),
   ofWords: ['di', 'd', 'del', 'dell', 'della', 'dello', 'al', 'all', 'alla', 'allo', 'ai', 'agli', 'alle'],
   absorbs: 'after',
   qualifiers: 'after',

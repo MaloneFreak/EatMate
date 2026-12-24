@@ -35,7 +35,7 @@ You can also do it from inside the app, in **Profile → Install the app**.
 5. **Tap the thermometer** to open the full report: what went well, what to watch, fruits and vegetables, ultra-processed foods, meal regularity and a diary of everything you ate. Use the buttons to **copy it for an AI**, **save it as a PDF** for your dietitian or **share** it on WhatsApp.
 6. **Every week** the report is saved under **Reports**. Fixed a day afterwards? The report tells you it's out of date and you can generate it again with one tap.
 
-Doesn't recognize a food? It asks once which category it belongs to and remembers it for next time.
+Typos are fine: _"brocolli"_ becomes broccoli, EatMate shows what you typed, and one tap undoes it. Doesn't recognize a food? It asks once which category it belongs to and remembers it for next time.
 
 ## 🌍 Languages
 
@@ -60,6 +60,8 @@ Each food has a grade from **A** (best) to **E**, inspired by the [Nutri-Score](
 | Fruits and vegetables (goal: 5 servings a day)   | 20%    |
 | Variety of good-quality foods                    | 10%    |
 | Regular breakfast, lunch and dinner              | 10%    |
+
+Amounts count, with no need to weigh anything: _"8 slices of pizza"_ weigh more than one. Without an amount, each item counts as one usual serving. Vegetables on the same plate add up like a salad (up to 2 servings), and seasonings such as garlic, onion and lemon don't count as a serving.
 
 **A** from 85 points, **B** from 70, **C** from 55, **D** from 40 and **E** below that.
 

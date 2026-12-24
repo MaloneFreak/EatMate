@@ -132,6 +132,63 @@ describe('parseFoodText', () => {
   });
 });
 
+describe('palavras que não são outro alimento', () => {
+  const ids = (text: string, language: Language = 'pt') =>
+    parseFoodText(text, new FoodIndex([], language)).map((i) => i.foodId);
+
+  it('adjetivos com nome de alimento descrevem o item anterior', () => {
+    expect(parse('abobrinha frita')).toEqual([
+      { name: 'Abobrinha frita', foodId: 'abobrinha', quantity: undefined },
+    ]);
+    // "Banana frita" tem nota própria (fritura), e não soma uma batata frita.
+    expect(ids('banana frita')).toEqual(['mandioca_frita']);
+    expect(ids('purê de batata doce')).toEqual(['pure']);
+    expect(ids('pavo asado, almendras tostadas', 'es')).toEqual(['frango', 'castanhas']);
+    expect(ids('sweet popcorn', 'en')).toEqual(['pipoca']);
+    expect(ids('banana bread')).toEqual(['bolo']);
+    // Sozinhos, ou depois de "com" e "e", continuam sendo alimentos.
+    expect(ids('hambúrguer com fritas')).toEqual(['hamburguer', 'batata_frita']);
+    expect(ids('hambúrguer fritas refri')).toEqual(['hamburguer', 'batata_frita', 'refrigerante']);
+    expect(ids('café y tostadas', 'es')).toEqual(['cafe', 'torrada']);
+  });
+
+  it('o que vem depois de "sem" não foi comido', () => {
+    expect(names('hambúrguer sem queijo e suco')).toEqual(['Hambúrguer sem queijo', 'Suco']);
+    expect(ids('hambúrguer sem queijo e suco')).toEqual(['hamburguer', 'suco_natural']);
+    expect(ids('café sem açúcar nem leite')).toEqual(['cafe']);
+    expect(ids('burger without the cheese', 'en')).toEqual(['hamburguer']);
+    expect(ids('hamburguesa sin queso', 'es')).toEqual(['hamburguer']);
+    expect(ids('Salat ohne Käsesoße', 'de')).toEqual(['salada']);
+    expect(ids('burger sans fromage', 'fr')).toEqual(['hamburguer']);
+    expect(ids('panino senza formaggio', 'it')).toEqual(['sanduiche']);
+  });
+
+  it('promessas de rótulo não viram açúcar nem gordura', () => {
+    expect(names('iogurte zero açúcar com banana')).toEqual(['Iogurte zero açúcar', 'Banana']);
+    expect(ids('chocolate sem adição de açúcar')).toEqual(['chocolate']);
+    expect(ids('coca cola zero açúcar')).toEqual(['refrigerante_zero']);
+    expect(ids('sugar free cookies, no sugar added yogurt', 'en')).toEqual([
+      'biscoito_doce',
+      'iogurte',
+    ]);
+    expect(ids('yaourt sans sucre ajouté', 'fr')).toEqual(['iogurte']);
+    expect(ids('sugar-free soda', 'en')).toEqual(['refrigerante_zero']);
+  });
+
+  it('entende diminutivos sem confundir com nomes que terminam igual', () => {
+    expect(ids('arrozinho, feijãozinho, saladinha e um suquinho')).toEqual([
+      'arroz',
+      'feijao',
+      'salada',
+      'suco_natural',
+    ]);
+    expect(ids('2 pãezinhos com queijinho')).toEqual(['pao_frances', 'queijo']);
+    expect(ids('caldinho de feijão')).toEqual(['sopa']);
+    expect(ids('coxinha, sardinha, farinha')).toEqual(['coxinha', 'sardinha', 'farinha_mandioca']);
+    expect(ids('vizinho')).toEqual([undefined]);
+  });
+});
+
 describe('splitTyping', () => {
   it('isola o alimento que está sendo digitado', () => {
     expect(splitTyping('arroz, fei', 'pt')).toEqual({ done: 'arroz,', leading: '', query: 'fei' });

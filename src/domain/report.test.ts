@@ -39,6 +39,57 @@ describe('buildReport', () => {
     expect(texts.join(' ')).toMatch(/bebidas adoçadas/i);
   });
 
+  it('usa as mesmas porções de frutas e verduras na nota e no resumo', () => {
+    expect(report.fruitsAndVegetablesPerDay).toBeCloseTo(report.score!.facts.fvPerDay);
+  });
+
+  it('considera a quantidade digitada na nota do dia', () => {
+    const total = (quantity?: string) =>
+      buildReport({
+        meals: [
+          {
+            id: 'm1',
+            date: '2026-10-15',
+            type: 'almoco',
+            items: [
+              { id: 'a', name: 'Arroz', foodId: 'arroz' },
+              { id: 'b', name: 'Coca', foodId: 'refrigerante', ...(quantity ? { quantity } : {}) },
+            ],
+            createdAt: 0,
+            updatedAt: 0,
+          },
+        ],
+        index,
+        period,
+        profileName: '',
+      }).days.find((d) => d.date === '2026-10-15')!.score!;
+    expect(total('1 lata')).toBe(total());
+    expect(total('3 latas')).toBeLessThan(total());
+  });
+
+  it('temperos não contam como dia com verdura', () => {
+    const seasoned = buildReport({
+      meals: [
+        {
+          id: 'm1',
+          date: '2026-10-15',
+          type: 'almoco',
+          items: [
+            { id: 'a', name: 'Frango', foodId: 'frango' },
+            { id: 'b', name: 'Alho', foodId: 'alho' },
+          ],
+          createdAt: 0,
+          updatedAt: 0,
+        },
+      ],
+      index,
+      period,
+      profileName: '',
+    });
+    expect(seasoned.markers.find((m) => m.key === 'verduras')!.days).toBe(0);
+    expect(seasoned.fruitsAndVegetablesPerDay).toBe(0);
+  });
+
   it('lista os alimentos mais frequentes', () => {
     expect(report.topFoods[0]).toMatchObject({ name: 'Arroz', grade: 'A' });
   });
@@ -80,6 +131,33 @@ describe('buildReport', () => {
     expect(insightText({ key: 'incomplete', n: 1, of: 7 }, pt.t, pt.f)).toMatch(
       /registrou 1 dia de 7/,
     );
+  });
+
+  it('suplementos aparecem na contagem por grupo, mas não entram em mais nada', () => {
+    const log = (id: string, date: string, foods: string[]): Meal => ({
+      id,
+      date,
+      type: 'cafe_manha',
+      items: foods.map((foodId, i) => ({ id: `${id}${i}`, name: foodId, foodId })),
+      createdAt: 0,
+      updatedAt: 0,
+    });
+    const build = (meals: Meal[]) => buildReport({ meals, index, period, profileName: 'Pedro' });
+    const plain = build([log('a', '2026-10-13', ['banana', 'aveia'])]);
+    const report = build([
+      log('a', '2026-10-13', ['banana', 'aveia', 'creatina']),
+      // Dia só com suplemento: não é um dia com refeição.
+      log('b', '2026-10-14', ['creatina']),
+    ]);
+    expect(report.score).toEqual(plain.score);
+    expect(report.registeredDays).toBe(1);
+    expect(report.unclassified).toEqual([]);
+    expect(report.classifiedCount).toBe(2);
+    expect(report.topFoods).toEqual(plain.topFoods);
+    expect(report.gradeDistribution).toEqual(plain.gradeDistribution);
+    expect(report.novaDistribution).toEqual(plain.novaDistribution);
+    expect(report.mealRegularity).toEqual(plain.mealRegularity);
+    expect(report.groups.find((g) => g.group === 'suplementos')).toMatchObject({ count: 2 });
   });
 
   it('funciona sem nenhum registro', () => {

@@ -23,7 +23,11 @@ export function ClassifySheet({ name, onClose, onSelect }: ClassifySheetProps) {
         {CLASSIFY_OPTIONS.map((option) => (
           <li key={option.key}>
             <button type="button" className="option" onClick={() => onSelect(option)}>
-              <GradeBadge grade={option.grade} />
+              {option.grade ? (
+                <GradeBadge grade={option.grade} />
+              ) : (
+                <GradeBadge empty="–" label={t.grades.unscored} />
+              )}
               <span className="grow">
                 <span className="option-title">{t.classify.options[option.key].label}</span>
                 <span className="option-subtitle">{t.classify.options[option.key].examples}</span>

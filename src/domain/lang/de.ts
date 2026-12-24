@@ -45,6 +45,7 @@ export const de: LanguageRules = {
     halber: '', halbes: '', eineinhalb: '1,5', anderthalb: '1,5',
   },
   units: [
+    'kapsel', 'kapseln', 'tablette', 'tabletten',
     'stuck', 'stucke', 'stuckchen', 'scheibe', 'scheiben', 'scheibchen', 'tasse', 'tassen', 'tasschen', 'glas',
     'glaser', 'glaschen', 'becher', 'teller', 'schussel', 'schusseln', 'schale', 'schalen', 'loffel', 'essloffel',
     'el', 'teeloffel', 'kaffeeloffel', 'tl', 'dose', 'dosen', 'buchse', 'flasche', 'flaschen', 'portion',
@@ -52,6 +53,26 @@ export const de: LanguageRules = {
     'kugeln', 'kanne', 'karaffe', 'krug', 'mass', 'schoppen', 'viertel', 'achtel', 'prise', 'schuss', 'schluck',
     'zehe', 'stk', 'g', 'gramm', 'kg', 'ml', 'cl', 'dl', 'l', 'liter',
   ],
+  withoutWords: ['ohne'],
+  sounds: [
+    [/gn/g, 'nj'], [/nais/, 'nes'],
+    [/([aou])e/g, '$1'], [/ie/g, 'i'], [/ph|v/g, 'f'], [/ck/g, 'k'], [/c(?!h)/g, 'k'], [/tz/g, 'z'],
+    [/y/g, 'i'], [/dt$|d$/, 't'], [/([aeiou])h(?![aeiou])/g, '$1'],
+  ],
+  notTypos: (
+    'kommt leben berlin sagen sagte wegen gehen ganze ganzen alten alte alter altes lieber zeigen ' +
+    'mehrere konnten kirche kirchen mitte weise reihe monat monate runde rund martin china schule ' +
+    'schulen schuler gruppe gruppen kollege kollegen kollegin sender party cool kalte kalt warme ' +
+    'krank kranke reichen karriere bieten herz herzen dritten vierten waffen polen brief briefe ' +
+    'schrieb schweden schweiz schweizer breite breit stadten stadt besseren bessere langer lange ' +
+    'kochen gekocht schmerzen speziell spezielle stern wechsel mission flucht munster mainz hafen ' +
+    'hammer klasse klassen rauchen enden blaue blauen riesen tante onkel mutter vater bruder ' +
+    'schwester schwestern freund freunde freundin kasse stuhl zimmer kuche arbeit buro madels frau ' +
+    'mann kinder kind wieder leere leer klavier schreien trauer brunnen partie partien platte ' +
+    'platten geladen eingeladen gelegen basel bonn hamburg philipp stephan robin thomas manuel ' +
+    'feiern feier urlaub reise strand haus zuhause garten tisch ' +
+    'toastschinken salatgurke salatgurken bierschinken bierwurst biersalami magen spitze schwere schwerer dunkel tropfen lacht muster'
+  ).split(' '),
   ofWords: ['von'],
   absorbs: 'none',
   compounds: true,

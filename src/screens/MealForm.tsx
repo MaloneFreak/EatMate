@@ -5,7 +5,7 @@ import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
 import { FoodInput } from '../components/FoodInput';
-import { GradeBadge } from '../components/GradeBadge';
+import { FoodBadge, GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
@@ -13,11 +13,10 @@ import { useData } from '../data/DataProvider';
 import { uid } from '../data/db';
 import { classifyFood, deleteMeal, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
-import { GRADE_POINTS } from '../domain/grades';
-import { groupWeight, type ClassifyOption } from '../domain/groups';
+import { isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
-import type { ParsedItem } from '../domain/parser';
-import { averageGradeLetter } from '../domain/scoring';
+import { parseFoodText, type ParsedItem } from '../domain/parser';
+import { mealQuality } from '../domain/scoring';
 import type { Meal, MealType } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useGoBack } from '../lib/navigation';
@@ -28,6 +27,8 @@ interface DraftItem {
   name: string;
   quantity: string;
   foodId?: string;
+  /** O que foi digitado, quando o app corrigiu a escrita. Só para desfazer: não é salvo. */
+  typed?: string;
 }
 
 interface Draft {
@@ -119,9 +120,28 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           name: i.name,
           quantity: i.quantity ?? '',
           foodId: i.foodId,
+          typed: i.typed,
         })),
       ],
     }));
+
+  /** Volta ao que a pessoa escreveu, para ela mesma classificar. */
+  const undoTypo = ({ key, typed, quantity }: DraftItem) => {
+    if (!typed) return;
+    const items = parseFoodText(typed, index, { fixTypos: false });
+    const original: DraftItem[] = (items.length ? items : [{ name: typed }]).map(
+      (item: ParsedItem, i) => ({
+        key: i ? uid() : key,
+        name: item.name,
+        quantity,
+        foodId: item.foodId,
+      }),
+    );
+    setDraft((d) => ({
+      ...d,
+      items: d.items.flatMap((item) => (item.key === key ? original : [item])),
+    }));
+  };
 
   const updateItem = (key: string, patch: Partial<DraftItem>) =>
     setDraft((d) => ({
@@ -158,18 +178,11 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
       .map(([foodId, { name }]) => ({ foodId, name }));
   }, [meals, draft.type, draft.items, index]);
 
-  const quality = useMemo(() => {
-    let weight = 0;
-    let points = 0;
-    for (const item of draft.items) {
-      const food = index.get(item.foodId);
-      if (!food) continue;
-      const w = groupWeight(food.group);
-      weight += w;
-      points += w * GRADE_POINTS[food.grade];
-    }
-    return weight ? averageGradeLetter(points / weight) : null;
-  }, [draft.items, index]);
+  const quality = useMemo(
+    () =>
+      mealQuality(draft.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity }))),
+    [draft.items, index],
+  );
 
   const onClassify = async (option: ClassifyOption) => {
     if (!classifying) return;
@@ -345,7 +358,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
               const food = index.get(item.foodId);
               return (
                 <li key={item.key} className="item-row">
-                  <GradeBadge grade={food?.grade} />
+                  <FoodBadge food={food} />
                   <div className="item-row-main">
                     <span className="item-name">{item.name}</span>
                     {food ? (
@@ -354,6 +367,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
                           ? `${food.name} · `
                           : ''}
                         {t.groups[food.group]}
+                        {isScored(food) ? '' : ` · ${t.grades.unscored}`}
                       </span>
                     ) : (
                       <button
@@ -363,6 +377,19 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
                       >
                         {m.notRecognized}
                       </button>
+                    )}
+                    {item.typed && (
+                      <span className="item-typed">
+                        <span>{m.typed(item.typed)}</span>
+                        <button
+                          type="button"
+                          className="link-btn"
+                          aria-label={m.undoTypoOf(item.typed)}
+                          onClick={() => undoTypo(item)}
+                        >
+                          {m.undoTypo}
+                        </button>
+                      </span>
                     )}
                     <input
                       className="input input-sm item-quantity"

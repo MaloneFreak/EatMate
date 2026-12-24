@@ -3,7 +3,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
-import { GradeBadge } from '../components/GradeBadge';
+import { FoodBadge } from '../components/GradeBadge';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { PageHeader } from '../components/PageHeader';
 import { Rich } from '../components/Rich';
@@ -259,7 +259,7 @@ export function ProfileScreen() {
           <ul className="item-list">
             {customFoods.map((food) => (
               <li key={food.id} className="item-row">
-                <GradeBadge grade={food.grade} />
+                <FoodBadge food={food} />
                 <span className="item-row-main">
                   <span className="item-name">{food.name}</span>
                   <span className="item-meta">{t.groups[food.group]}</span>
@@ -300,6 +300,12 @@ export function ProfileScreen() {
               </li>
             ))}
           </ul>
+          <p>
+            <Rich text={p.method.servings} />
+          </p>
+          <p>
+            <Rich text={p.method.supplements} />
+          </p>
           <p>
             {p.method.letters(
               GRADE_THRESHOLDS.slice(0, 4)
