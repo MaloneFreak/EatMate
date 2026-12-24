@@ -1,4 +1,4 @@
-import { Info, Trash2, X } from 'lucide-react';
+import { Info, Plus, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ClassifySheet } from '../components/ClassifySheet';
@@ -16,9 +16,11 @@ import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
 import { isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
 import { parseFoodText, type ParsedItem } from '../domain/parser';
+import { describeItems, repeatItems, repeatOptions, repeatTime } from '../domain/repeat';
 import { mealQuality } from '../domain/scoring';
 import type { Meal, MealType } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { dayTitle } from '../lib/days';
 import { useGoBack } from '../lib/navigation';
 
 interface DraftItem {
@@ -43,7 +45,7 @@ interface Draft {
 export function MealFormScreen() {
   const { id } = useParams();
   const [params] = useSearchParams();
-  const { meals, loading } = useData();
+  const { meals, index, loading } = useData();
   const { t } = useI18n();
 
   if (id) {
@@ -66,17 +68,30 @@ export function MealFormScreen() {
   const dateParam = params.get('data');
   const date = dateParam && isValidISODate(dateParam) && dateParam <= today ? dateParam : today;
   const typeParam = params.get('refeicao');
-  const time = date === today ? nowTime() : '';
+  const repeatId = params.get('repetir');
+  if (repeatId && loading) return null;
+  const repeated = meals.find((m) => m.id === repeatId);
+  const now = nowTime();
+  const time = date !== today ? '' : repeated ? repeatTime(repeated, now) : now;
   const initial: Draft = {
     date,
     time,
-    type: isMealType(typeParam) ? typeParam : suggestMealType(time || nowTime()),
-    items: [],
+    type: repeated?.type ?? (isMealType(typeParam) ? typeParam : suggestMealType(time || now)),
+    items: repeated ? toDraftItems(repeatItems(repeated, index)) : [],
     notes: '',
   };
   // A chave muda só quando a URL muda (ex.: outro dia ou outra refeição), nunca no meio da digitação.
   return <MealForm key={params.toString()} initial={initial} editing={false} />;
 }
+
+const toDraftItems = (items: ParsedItem[]): DraftItem[] =>
+  items.map(({ name, quantity = '', foodId, typed }) => ({
+    key: uid(),
+    name,
+    quantity,
+    foodId,
+    typed,
+  }));
 
 function fromMeal(meal: Meal): Draft {
   return {
@@ -99,7 +114,8 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   const { meals, index, usage } = useData();
   const toast = useToast();
   const confirm = useConfirm();
-  const { t, f } = useI18n();
+  const i18n = useI18n();
+  const { t, f } = i18n;
   const m = t.mealForm;
   const goBack = useGoBack('/');
   const [draft, setDraft] = useState<Draft>(initial);
@@ -111,19 +127,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
   const addItems = (items: ParsedItem[]) =>
-    setDraft((d) => ({
-      ...d,
-      items: [
-        ...d.items,
-        ...items.map((i) => ({
-          key: uid(),
-          name: i.name,
-          quantity: i.quantity ?? '',
-          foodId: i.foodId,
-          typed: i.typed,
-        })),
-      ],
-    }));
+    setDraft((d) => ({ ...d, items: [...d.items, ...toDraftItems(items)] }));
 
   /** Volta ao que a pessoa escreveu, para ela mesma classificar. */
   const undoTypo = ({ key, typed, quantity }: DraftItem) => {
@@ -177,6 +181,12 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
       .slice(0, 8)
       .map(([foodId, { name }]) => ({ foodId, name }));
   }, [meals, draft.type, draft.items, index]);
+
+  // Com a lista ainda vazia, oferece repetir uma refeição inteira.
+  const repeatable = useMemo(
+    () => (draft.items.length ? [] : repeatOptions(meals, draft.type, draft.date)),
+    [meals, draft.items.length, draft.type, draft.date],
+  );
 
   const quality = useMemo(
     () =>
@@ -420,6 +430,26 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           <p className="meal-quality">
             <GradeBadge grade={quality} /> {m.quality}
           </p>
+        )}
+
+        {repeatable.length > 0 && (
+          <div className="stack-sm">
+            <span className="small muted">{m.repeat}</span>
+            {repeatable.map((meal) => (
+              <button
+                key={meal.id}
+                type="button"
+                className="repeat-option"
+                onClick={() => addItems(repeatItems(meal, index))}
+              >
+                <span className="grow">
+                  <span className="repeat-option-date">{dayTitle(meal.date, i18n)}</span>
+                  <span className="repeat-option-items">{describeItems(meal)}</span>
+                </span>
+                <Plus size={18} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         )}
 
         {frequent.length > 0 && (

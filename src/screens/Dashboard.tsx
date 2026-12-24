@@ -6,8 +6,10 @@ import {
   Flame,
   Lightbulb,
   Plus,
+  Repeat2,
   Utensils,
 } from 'lucide-react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { LockedThermometer } from '../components/LockedThermometer';
 import { MealIcon } from '../components/MealIcon';
@@ -17,12 +19,14 @@ import { Thermometer } from '../components/Thermometer';
 import { Rich } from '../components/Rich';
 import { useToast } from '../components/Toast';
 import { useData } from '../data/DataProvider';
-import { updateSettings } from '../data/repo';
+import { deleteMeal, saveMeal, updateSettings } from '../data/repo';
 import { daysSinceBackup, isBackupReminderDue } from '../domain/backupReminder';
-import { todayISO } from '../domain/dates';
-import { MEAL_TYPES } from '../domain/meals';
+import { MEAL_TYPES, suggestMealType } from '../domain/meals';
+import { describeItems, repeatForNow, repeatItems, repeatTime } from '../domain/repeat';
 import type { Meal } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { dayTitle } from '../lib/days';
+import { useNow } from '../lib/useNow';
 import { saveBackup } from '../lib/saveBackup';
 import { canShareFiles } from '../lib/share';
 import { currentStreak, mealsInLastDays } from '../lib/stats';
@@ -33,7 +37,7 @@ export function DashboardScreen() {
   const { profile, meals, dates } = useData();
   const { t, f } = useI18n();
   const d = t.dashboard;
-  const today = todayISO();
+  const { today, now } = useNow();
   const todayMeals = meals.filter((m) => m.date === today);
   const firstName = profile?.name.split(' ')[0] ?? '';
 
@@ -53,6 +57,8 @@ export function DashboardScreen() {
           <span className="cta-subtitle">{d.ctaSubtitle}</span>
         </span>
       </Link>
+
+      <RepeatCard today={today} now={now} />
 
       <ThermometerCard />
 
@@ -86,6 +92,72 @@ export function DashboardScreen() {
         <p>{tipOfTheDay(t.tips, today)}</p>
       </section>
     </div>
+  );
+}
+
+/** "Café da manhã: o mesmo de novo?" Registra com um toque, e o aviso permite desfazer. */
+function RepeatCard({ today, now }: { today: string; now: string }) {
+  const { meals, index } = useData();
+  const i18n = useI18n();
+  const { t } = i18n;
+  const toast = useToast();
+  // Depois de repetir, o cartão some até o horário da próxima refeição (ou até a pessoa voltar
+  // a esta tela): se já mostrasse outra, um toque duplo registraria as duas.
+  const [usedIn, setUsedIn] = useState('');
+  const d = t.dashboard;
+  const slot = `${today} ${suggestMealType(now)}`;
+  const meal = usedIn === slot ? undefined : repeatForNow(meals, today, now);
+  if (!meal) return null;
+
+  const undo = async (id: string) => {
+    try {
+      await deleteMeal(id);
+      setUsedIn('');
+      toast(d.repeatUndone, 'info');
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.deleteError, 'error');
+    }
+  };
+  const repeat = async () => {
+    setUsedIn(slot);
+    try {
+      const saved = await saveMeal({
+        date: today,
+        time: repeatTime(meal, now),
+        type: meal.type,
+        items: repeatItems(meal, index),
+      });
+      toast(t.mealForm.saved(t.mealTypes[meal.type]), 'success', {
+        label: t.common.undo,
+        onClick: () => void undo(saved.id),
+      });
+    } catch (error) {
+      console.error(error);
+      setUsedIn('');
+      toast(t.mealForm.saveError, 'error');
+    }
+  };
+
+  return (
+    <section className="card repeat-card" aria-labelledby="repeat-title">
+      <div className="row">
+        <MealIcon type={meal.type} size={20} />
+        <h2 id="repeat-title">{d.repeatTitle(t.mealTypes[meal.type])}</h2>
+      </div>
+      <p className="repeat-card-items">
+        <span className="muted">{dayTitle(meal.date, i18n)} · </span>
+        {describeItems(meal)}
+      </p>
+      <div className="backup-actions">
+        <button type="button" className="btn btn-primary" onClick={() => void repeat()}>
+          <Repeat2 size={18} aria-hidden="true" /> {d.repeat}
+        </button>
+        <Link to={`/registrar?repetir=${meal.id}`} className="btn btn-ghost">
+          {d.repeatEdit}
+        </Link>
+      </div>
+    </section>
   );
 }
 

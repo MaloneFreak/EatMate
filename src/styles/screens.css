@@ -277,6 +277,29 @@
   gap: 8px;
 }
 
+/* "Café da manhã: o mesmo de novo?" */
+.repeat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.repeat-card svg {
+  flex: none;
+}
+
+.repeat-card .row > svg {
+  color: var(--primary);
+}
+
+.repeat-card-items {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
 /* ============================================================
    Registrar refeição
    ============================================================ */
@@ -388,6 +411,11 @@
   gap: 14px;
 }
 
+/* "5.2 servings of fruit and vegetables" não cabe em uma linha no celular pequeno. */
+.day-summary .badge {
+  white-space: normal;
+}
+
 .meal-card {
   display: flex;
   flex-direction: column;
@@ -421,6 +449,45 @@
   font-size: 0.9rem;
   color: var(--text-muted);
   font-style: italic;
+}
+
+/* Refeição inteira para repetir, no formulário */
+.repeat-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.repeat-option svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.repeat-option-date {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.repeat-option-items {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 700;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.meal-card-repeat {
+  align-self: flex-start;
 }
 
 .missing-meal {

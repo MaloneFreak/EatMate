@@ -6,11 +6,11 @@ import { GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
 import { PageHeader } from '../components/PageHeader';
 import { useData } from '../data/DataProvider';
-import { addDays, parseISODate, todayISO } from '../domain/dates';
+import { parseISODate } from '../domain/dates';
 import { MEAL_TYPES } from '../domain/meals';
 import { normalize } from '../domain/text';
-import { useI18n, type I18n } from '../i18n/I18nProvider';
-import { groupMealsByDay, type DaySummary } from '../lib/days';
+import { useI18n } from '../i18n/I18nProvider';
+import { dayTitle, groupMealsByDay, type DaySummary } from '../lib/days';
 
 export function HistoryScreen() {
   const { meals, index } = useData();
@@ -89,13 +89,6 @@ export function HistoryScreen() {
       ))}
     </div>
   );
-}
-
-function dayTitle(date: string, { t, f }: I18n): string {
-  const today = todayISO();
-  if (date === today) return t.common.today;
-  if (date === addDays(today, -1)) return t.common.yesterday;
-  return f.dayMonth(date);
 }
 
 function DayCard({ day }: { day: DaySummary }) {

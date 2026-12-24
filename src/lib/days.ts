@@ -1,7 +1,17 @@
+import { addDays, todayISO } from '../domain/dates';
 import type { FoodIndex } from '../domain/foodIndex';
 import { computeScore, scoreMeals } from '../domain/scoring';
 import { fruitAndVegetableServings } from '../domain/servings';
 import type { Meal, ScoreResult } from '../domain/types';
+import type { I18n } from '../i18n/I18nProvider';
+
+/** "Hoje", "Ontem" ou "18 de outubro". */
+export function dayTitle(date: string, { t, f }: I18n): string {
+  const today = todayISO();
+  if (date === today) return t.common.today;
+  if (date === addDays(today, -1)) return t.common.yesterday;
+  return f.dayMonth(date);
+}
 
 /** Nota de um conjunto de refeições (por exemplo, as de um dia). */
 export function scoreForMeals(meals: Meal[], index: FoodIndex): ScoreResult | null {

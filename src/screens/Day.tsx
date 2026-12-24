@@ -1,4 +1,4 @@
-import { CalendarX, Pencil, Plus, Trash2 } from 'lucide-react';
+import { CalendarX, Pencil, Plus, Repeat2, Trash2 } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
@@ -152,6 +152,15 @@ export function DayScreen() {
                   ))}
                 </ul>
                 {meal.notes && <p className="meal-card-notes">“{meal.notes}”</p>}
+                {date !== todayISO() && (
+                  <Link
+                    to={`/registrar?repetir=${meal.id}`}
+                    className="link-btn small meal-card-repeat"
+                    aria-label={d.repeatTodayOf(t.mealTypes[meal.type])}
+                  >
+                    <Repeat2 size={16} aria-hidden="true" /> {d.repeatToday}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

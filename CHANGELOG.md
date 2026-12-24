@@ -2,6 +2,17 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Novidades
+
+- **Repetir uma refeição com um toque:** a tela inicial oferece o que você costuma comer naquele horário ("Café da manhã: o mesmo de novo?"). Toque em **Repetir** e está registrado, com as mesmas quantidades. Se foi sem querer, o aviso tem **Desfazer**. Se algo mudou, toque em **Mudar algo** antes de salvar.
+- **Repetir também no formulário e no Histórico:** ao registrar, escolha uma das suas refeições de costume e ajuste o que quiser. No **Histórico**, toda refeição de outro dia tem o botão **Repetir hoje**.
+
+### Correções
+
+- **A tela inicial acompanha o relógio.** Antes, com o app aberto de um dia para o outro, "Hoje" continuava mostrando o dia anterior.
+
 ## [1.4.0] - 2026-12-24
 
 ### Novidades
