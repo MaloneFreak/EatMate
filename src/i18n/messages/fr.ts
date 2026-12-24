@@ -403,7 +403,7 @@ export const fr: Messages = {
     grade: (label: string) => `Note du jour\u00a0: ${label}`,
     noGrade: 'Sans note',
     items: (n: number) => plural(n, `${n} aliment`, `${n} aliments`),
-    fruitsAndVegetables: (n: number) => `${n} ${portionWord(n)} de fruits et légumes`,
+    fruitsAndVegetables: (n: number, f: Format) => `${portions(n, f)} de fruits et légumes`,
     ultraProcessed: (n: number) => `${n} ${plural(n, 'ultra-transformé', 'ultra-transformés')}`,
     unclassified: (n: number) => `${n} ${plural(n, 'non classé', 'non classés')}`,
     edit: (meal: string) => `Modifier votre ${meal.toLowerCase()}`,
@@ -533,6 +533,9 @@ export const fr: Messages = {
     notFoundText: 'Il a peut-être été supprimé.',
     staleNotice:
       'Vous avez modifié des enregistrements de cette période après la génération de ce rapport.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'Le calcul de la note a changé après la génération de ce rapport\u00a0: les quantités comptent désormais. Régénérez-le pour mettre la note à jour.',
   },
 
   profile: {
@@ -597,6 +600,8 @@ export const fr: Messages = {
         variedade: 'Variété des aliments',
         regularidade: 'Régularité du petit-déjeuner, du déjeuner et du dîner',
       },
+      servings:
+        'Les quantités comptent, sans rien peser\u00a0: **8 parts de pizza** pèsent plus qu’une seule. Sans quantité, chaque aliment vaut une portion habituelle. Les légumes d’une même assiette comptent ensemble, comme une salade, jusqu’à 2 portions, et les assaisonnements comme l’ail, l’oignon et le citron ne comptent pas comme une portion.',
       letters: (thresholds: string, min: number) =>
         `Ensuite, les points sont convertis en lettre\u00a0: ${thresholds} et E en dessous de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} à partir de ${min}`,

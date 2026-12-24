@@ -388,8 +388,8 @@ export const it: Messages = {
     grade: (label: string) => `Valutazione del giorno: ${label}`,
     noGrade: 'Nessuna valutazione',
     items: (n: number) => plural(n, '1 alimento', `${n} alimenti`),
-    fruitsAndVegetables: (n: number) =>
-      `${n} ${n === 1 ? 'porzione' : 'porzioni'} di frutta e verdura`,
+    fruitsAndVegetables: (n: number, f: Format) =>
+      `${f.decimal(n)} ${n === 1 ? 'porzione' : 'porzioni'} di frutta e verdura`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocessato' : 'ultraprocessati'}`,
     unclassified: (n: number) => `${n} ${n === 1 ? 'non classificato' : 'non classificati'}`,
     edit: (meal: string) => `Modifica ${meal}`,
@@ -519,6 +519,9 @@ export const it: Messages = {
     notFoundText: 'Potrebbe essere stato eliminato.',
     staleNotice:
       'Hai modificato delle registrazioni di questo periodo dopo che il report è stato generato.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'Il calcolo della valutazione è cambiato dopo che questo report è stato generato: ora le quantità contano. Rigeneralo per aggiornare la valutazione.',
   },
 
   profile: {
@@ -581,6 +584,8 @@ export const it: Messages = {
         variedade: 'Varietà degli alimenti',
         regularidade: 'Regolarità di colazione, pranzo e cena',
       },
+      servings:
+        "Le quantità contano, senza bisogno di pesare nulla: **8 fette di pizza** pesano più di una. Senza quantità, ogni alimento vale una porzione abituale. Le verdure dello stesso piatto si sommano come un'insalata, fino a 2 porzioni, e i condimenti come aglio, cipolla e limone non contano come porzione.",
       letters: (thresholds: string, min: number) =>
         `Poi i punti diventano una lettera: ${thresholds} ed E sotto i ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} da ${min} in su`,

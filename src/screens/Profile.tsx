@@ -301,6 +301,9 @@ export function ProfileScreen() {
             ))}
           </ul>
           <p>
+            <Rich text={p.method.servings} />
+          </p>
+          <p>
             {p.method.letters(
               GRADE_THRESHOLDS.slice(0, 4)
                 .map((th) => p.method.threshold(th.grade, th.min))

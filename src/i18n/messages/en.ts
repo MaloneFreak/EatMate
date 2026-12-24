@@ -354,7 +354,8 @@ export const en: Messages = {
     grade: (label) => `Day grade: ${label}`,
     noGrade: 'No grade',
     items: (n) => plural(n, '1 item', `${n} items`),
-    fruitsAndVegetables: (n) => `${n} ${n === 1 ? 'serving' : 'servings'} of fruits and vegetables`,
+    fruitsAndVegetables: (n, f) =>
+      `${f.decimal(n)} ${n === 1 ? 'serving' : 'servings'} of fruits and vegetables`,
     ultraProcessed: (n) => `${n} ultra-processed`,
     unclassified: (n) => `${n} not classified`,
     edit: (meal) => `Edit ${meal}`,
@@ -482,6 +483,9 @@ export const en: Messages = {
     notFound: 'Report not found',
     notFoundText: 'It may have been deleted.',
     staleNotice: 'You changed entries in this period after this report was generated.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'The way the score is calculated changed after this report was generated: amounts now count. Generate it again to update the score.',
   },
 
   profile: {
@@ -542,6 +546,8 @@ export const en: Messages = {
         variedade: 'Food variety',
         regularidade: 'Regular breakfast, lunch and dinner',
       },
+      servings:
+        "Amounts count, with no need to weigh anything: **8 slices of pizza** weigh more than one. Without an amount, each item counts as one usual serving. Vegetables on the same plate add up like a salad, up to 2 servings, and seasonings such as garlic, onion and lemon don't count as a serving.",
       letters: (thresholds, min) =>
         `Then the points become a letter: ${thresholds}, and E below ${min}.`,
       threshold: (grade, min) => `${grade} from ${min}`,

@@ -2,6 +2,15 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Melhorias
+
+- **A nota ficou mais justa: agora as quantidades contam.** "8 fatias de pizza" pesam mais que uma, e "6 latas" de refrigerante pesam mais que uma lata. Continua sem precisar pesar nem contar calorias: sem quantidade, cada item vale uma porção comum. Funciona nos seis idiomas, com medidas caseiras ("2 fatias", "3 colheres de sopa"), contagens ("10 uvas", "meio abacate"), peso e volume ("200 g", "600 ml").
+- **O mesmo prato tem quase a mesma nota, escrito com mais ou menos detalhe.** Antes, trocar "salada" por "alface, tomate, cebola, cenoura e pepino" podia somar 17 pontos no dia. Agora as verduras do mesmo prato somam como uma salada, de até 2 porções.
+- **Alho, cebola, cheiro-verde e limão não contam mais como porção de fruta ou verdura.**
+- **As notas podem mudar um pouco**, inclusive as de dias que já passaram. Os relatórios salvos continuam como estavam e aparecem como desatualizados: toque em **Gerar novamente** para usar o cálculo novo.
+
 ## [1.3.0] - 2026-11-19
 
 ### Novidades

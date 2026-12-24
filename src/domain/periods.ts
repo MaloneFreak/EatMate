@@ -69,6 +69,8 @@ function hash(text: string): string {
   return (h >>> 0).toString(36);
 }
 
+const SCORE_PREFIX = `v${SCORE_VERSION}-`;
+
 /**
  * "Impressão digital" dos registros de um período. Se mudar depois que um
  * relatório foi gerado (refeição editada, incluída ou excluída), o relatório
@@ -89,5 +91,8 @@ export function periodFingerprint(meals: Meal[], index: FoodIndex, period: Perio
       return [item.name, item.quantity ?? '', classification];
     }),
   ]);
-  return `v${SCORE_VERSION}-${relevant.length}-${hash(JSON.stringify(payload))}`;
+  return `${SCORE_PREFIX}${relevant.length}-${hash(JSON.stringify(payload))}`;
 }
+
+/** O relatório foi gerado com uma versão anterior do cálculo da nota. */
+export const hasOldScore = (fingerprint: string) => !fingerprint.startsWith(SCORE_PREFIX);

@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { FoodIndex } from './foodIndex';
 import { gradeFromScore } from './grades';
 import { parseFoodText } from './parser';
-import { computeScore, varietyTarget, type ScoreDay } from './scoring';
+import { computeScore, mealQuality, varietyTarget, type ScoreDay } from './scoring';
 import type { MealType } from './types';
 
 const index = new FoodIndex();
+
+const items = (text: string) =>
+  parseFoodText(text, index).map(({ foodId, quantity }) => ({
+    food: index.get(foodId),
+    quantity,
+  }));
 
 /** Monta dias de teste a partir de texto: [[tipo, "arroz, feijão"], ...] por dia. */
 function days(...spec: [MealType, string][][]): ScoreDay[] {
@@ -13,7 +19,7 @@ function days(...spec: [MealType, string][][]): ScoreDay[] {
     date: `2026-10-${String(10 + i).padStart(2, '0')}`,
     meals: meals.map(([type, text]) => ({
       type,
-      items: parseFoodText(text, index).map((item) => ({ food: index.get(item.foodId) })),
+      items: items(text),
     })),
   }));
 }
@@ -122,10 +128,58 @@ describe('computeScore', () => {
     expect(quality('refrigerante, água')).toBe(33);
   });
 
+  describe('porções', () => {
+    const lunch = (text: string) =>
+      computeScore(
+        days([
+          ['cafe_manha', 'pão com ovo e café'],
+          ['almoco', `arroz, feijão, frango, ${text}`],
+          ['jantar', 'sopa'],
+        ]),
+      )!;
+
+    it('o mesmo prato tem quase a mesma nota, escrito com mais ou menos detalhe', () => {
+      const short = lunch('salada').total;
+      const detailed = lunch('alface, tomate, cebola, cenoura, pepino').total;
+      expect(detailed).toBeGreaterThanOrEqual(short);
+      expect(detailed - short).toBeLessThanOrEqual(4);
+    });
+
+    it('quanto mais ultraprocessado, menor a nota', () => {
+      const [one, two, six] = ['1 lata', '2 latas', '6 latas'].map(
+        (quantity) => lunch(`salada, ${quantity} de refrigerante`).total,
+      );
+      expect(two).toBeLessThan(one!);
+      expect(six).toBeLessThan(two!);
+    });
+
+    it('temperos não contam para a meta de frutas e verduras', () => {
+      expect(lunch('alho, cebola, salsinha').facts.fvPerDay).toBe(0);
+    });
+
+    it('beber mais água não melhora uma alimentação ruim', () => {
+      const junk = (water: string) =>
+        computeScore(days([['almoco', `x-burguer, batata frita, refrigerante, ${water}`]]))!.total;
+      expect(junk('8 copos de água')).toBe(junk('água'));
+    });
+  });
+
   it('meta de variedade cresce com os dias', () => {
     expect(varietyTarget(1)).toBe(8);
     expect(varietyTarget(3)).toBe(12);
     expect(varietyTarget(7)).toBe(20);
     expect(varietyTarget(30)).toBe(20);
+  });
+});
+
+describe('mealQuality', () => {
+  it('considera as quantidades', () => {
+    expect(mealQuality(items('arroz, feijão, 1 lata de refrigerante'))).toBe('B');
+    expect(mealQuality(items('arroz, feijão, 4 latas de refrigerante'))).toBe('D');
+  });
+
+  it('retorna null sem alimentos reconhecidos', () => {
+    expect(mealQuality([])).toBeNull();
+    expect(mealQuality(items('xpto'))).toBeNull();
   });
 });

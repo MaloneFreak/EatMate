@@ -405,7 +405,7 @@ export const de: Messages = {
     grade: (label: string) => `Tagesnote: ${label}`,
     noGrade: 'Keine Note',
     items: (n: number) => plural(n, '1 Lebensmittel', `${n} Lebensmittel`),
-    fruitsAndVegetables: (n: number) => `${n} ${n === 1 ? 'Portion' : 'Portionen'} Obst und Gemüse`,
+    fruitsAndVegetables: (n: number, f: Format) => `${portions(f.decimal(n))} Obst und Gemüse`,
     ultraProcessed: (n: number) => `${n} hochverarbeitet`,
     unclassified: (n: number) => `${n} nicht eingeordnet`,
     edit: (meal: string) => `${meal} bearbeiten`,
@@ -535,6 +535,9 @@ export const de: Messages = {
     notFoundText: 'Vielleicht wurde er gelöscht.',
     staleNotice:
       'Du hast Einträge aus diesem Zeitraum geändert, nachdem dieser Bericht erstellt wurde.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'Die Berechnung der Note hat sich geändert, nachdem dieser Bericht erstellt wurde: Jetzt zählen auch die Mengen. Erstelle ihn neu, um die Note zu aktualisieren.',
   },
 
   profile: {
@@ -599,6 +602,8 @@ export const de: Messages = {
         variedade: 'Abwechslung bei den Lebensmitteln',
         regularidade: 'Regelmäßigkeit von Frühstück, Mittag- und Abendessen',
       } satisfies Record<ScoreComponentKey, string>,
+      servings:
+        'Mengen zählen, ganz ohne Abwiegen: **8 Stück Pizza** wiegen mehr als eins. Ohne Menge zählt jedes Lebensmittel als eine übliche Portion. Gemüse auf demselben Teller zählt zusammen wie ein Salat, bis zu 2 Portionen, und Würzzutaten wie Knoblauch, Zwiebel und Zitrone zählen nicht als Portion.',
       letters: (thresholds: string, min: number) =>
         `Danach werden die Punkte zu einer Note: ${thresholds} und E unter ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} ab ${min}`,

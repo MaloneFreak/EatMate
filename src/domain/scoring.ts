@@ -1,7 +1,8 @@
 import { GRADE_POINTS, NOVA_POINTS, gradeFromScore } from './grades';
 import { groupWeight } from './groups';
 import { MAIN_MEALS } from './meals';
-import type { Food, Grade, MealType, ScoreComponent, ScoreResult } from './types';
+import { isFruitOrVegetable, mealServings, type ServingItem } from './servings';
+import type { Grade, MealType, ScoreComponent, ScoreResult } from './types';
 
 /*
  * Como a nota é calculada (0 a 100 pontos):
@@ -14,11 +15,18 @@ import type { Food, Grade, MealType, ScoreComponent, ScoreResult } from './types
  * 4. Variedade (10%) — quantidade de alimentos diferentes de boa qualidade.
  * 5. Regularidade (10%) — café da manhã, almoço e jantar registrados.
  *
+ * Nos critérios 1 a 3, cada item pesa pelas porções (quantidade digitada, com piso e
+ * teto; ver servings.ts), e não pelo número de linhas do registro.
+ *
  * Só os dias com registro entram na conta. A nota final vira uma letra:
  * A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40 e E abaixo disso.
  */
 
-export const SCORE_VERSION = 1;
+/**
+ * Versão do cálculo (2: a nota considera as porções). Ao mudar, os relatórios salvos
+ * aparecem como desatualizados até a pessoa gerar de novo.
+ */
+export const SCORE_VERSION = 2;
 
 export const FV_TARGET_PER_DAY = 5;
 
@@ -32,13 +40,9 @@ export const SCORE_WEIGHTS = {
   regularidade: 0.1,
 } as const;
 
-export interface ScoreItem {
-  food?: Food;
-}
-
 export interface ScoreMeal {
   type: MealType;
-  items: ScoreItem[];
+  items: ServingItem[];
 }
 
 export interface ScoreDay {
@@ -51,10 +55,6 @@ export function varietyTarget(days: number): number {
   return Math.min(20, 8 + 2 * Math.max(0, days - 1));
 }
 
-export function isFruitOrVegetable(food: Food): boolean {
-  return food.group === 'frutas' || food.group === 'verduras_legumes';
-}
-
 /** Letra equivalente a uma média de pontos de alimentos (A=100 … E=0). */
 export function averageGradeLetter(points: number): Grade {
   if (points >= 87.5) return 'A';
@@ -64,31 +64,55 @@ export function averageGradeLetter(points: number): Grade {
   return 'E';
 }
 
+/** Peso de cada item de uma refeição nas médias: o do grupo vezes as porções. */
+function itemWeights(items: ServingItem[]): number[] {
+  const servings = mealServings(items);
+  return items.map(({ food }, i) => (food ? groupWeight(food.group) * servings[i]! : 0));
+}
+
+/** Letra da média das notas dos alimentos de uma refeição. */
+export function mealQuality(items: ServingItem[]): Grade | null {
+  const weights = itemWeights(items);
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  if (!total) return null;
+  const points = items.reduce(
+    (sum, { food }, i) => sum + (food ? weights[i]! * GRADE_POINTS[food.grade] : 0),
+    0,
+  );
+  return averageGradeLetter(points / total);
+}
+
 export function computeScore(days: ScoreDay[]): ScoreResult | null {
   const registered = days.filter((d) => d.meals.length > 0);
   if (!registered.length) return null;
-  const foods = registered
-    .flatMap((d) => d.meals.flatMap((m) => m.items))
-    .flatMap((i) => (i.food ? [i.food] : []));
-  if (!foods.length) return null;
+  const entries = registered
+    .flatMap((d) => d.meals)
+    .flatMap(({ items }) => {
+      const servings = mealServings(items);
+      return items.flatMap(({ food }, i) => (food ? [{ food, servings: servings[i]! }] : []));
+    });
+  if (!entries.length) return null;
+  const foods = entries.map((e) => e.food);
 
   let weightSum = 0;
   let gradeSum = 0;
   let novaSum = 0;
   let inNatura = 0;
   let ultra = 0;
-  for (const food of foods) {
-    const w = groupWeight(food.group);
+  let fvServings = 0;
+  for (const { food, servings } of entries) {
+    const w = groupWeight(food.group) * servings;
     weightSum += w;
     gradeSum += w * GRADE_POINTS[food.grade];
     novaSum += w * NOVA_POINTS[food.nova];
     if (food.nova === 1) inNatura++;
     if (food.nova === 4) ultra++;
+    if (isFruitOrVegetable(food)) fvServings += servings;
   }
   const quality = gradeSum / weightSum;
   const processing = novaSum / weightSum;
 
-  const fvPerDay = foods.filter(isFruitOrVegetable).length / registered.length;
+  const fvPerDay = fvServings / registered.length;
   const fvScore = Math.min(100, (fvPerDay / FV_TARGET_PER_DAY) * 100);
 
   const distinct = new Set(foods.filter((f) => GOOD_GRADES.has(f.grade)).map((f) => f.id)).size;

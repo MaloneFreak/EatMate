@@ -9,6 +9,7 @@ import { ReportView } from '../components/ReportView';
 import { useToast } from '../components/Toast';
 import { useData } from '../data/DataProvider';
 import { deleteReport, isReportStale, regenerateReport } from '../data/repo';
+import { hasOldScore } from '../domain/periods';
 import { useI18n } from '../i18n/I18nProvider';
 import { reportTitle } from '../lib/reportTitle';
 
@@ -92,7 +93,7 @@ export function SavedReportScreen() {
           <div className="notice notice-warning">
             <TriangleAlert size={18} aria-hidden="true" />
             <span className="grow stack-sm">
-              <span>{r.staleNotice}</span>
+              <span>{hasOldScore(report.fingerprint) ? r.scoreNotice : r.staleNotice}</span>
               <button
                 type="button"
                 className="btn btn-sm btn-primary"

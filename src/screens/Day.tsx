@@ -98,7 +98,9 @@ export function DayScreen() {
               </p>
               <div className="chips">
                 <span className="badge">{d.items(summary.itemsCount)}</span>
-                <span className="badge">{d.fruitsAndVegetables(summary.fruitsAndVegetables)}</span>
+                <span className="badge">
+                  {d.fruitsAndVegetables(summary.fruitsAndVegetables, f)}
+                </span>
                 {summary.ultraProcessed > 0 && (
                   <span className="badge badge-warning">
                     {d.ultraProcessed(summary.ultraProcessed)}

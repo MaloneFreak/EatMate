@@ -3,6 +3,7 @@ import { FoodIndex } from './foodIndex';
 import {
   completedWeeksWithData,
   currentPeriod,
+  hasOldScore,
   periodFingerprint,
   registeredDates,
   weekOf,
@@ -67,6 +68,12 @@ describe('períodos', () => {
 describe('periodFingerprint', () => {
   const index = new FoodIndex();
   const period = { start: '2026-10-01', end: '2026-10-07' };
+
+  it('reconhece relatórios feitos com um cálculo antigo da nota', () => {
+    const current = periodFingerprint([meal('2026-10-02')], index, period);
+    expect(hasOldScore(current)).toBe(false);
+    expect(hasOldScore(current.replace(/^v\d+-/, 'v1-'))).toBe(true);
+  });
 
   it('muda quando um registro do período muda', () => {
     const base = [meal('2026-10-02')];

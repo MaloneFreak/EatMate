@@ -5,13 +5,8 @@ import { FOOD_GROUPS } from './groups';
 import { buildInsights } from './insights';
 import { MAIN_MEALS, MEAL_TYPES, sortMeals } from './meals';
 import { inPeriod, type Period } from './periods';
-import {
-  computeScore,
-  isFruitOrVegetable,
-  varietyTarget,
-  type ScoreDay,
-  type ScoreMeal,
-} from './scoring';
+import { computeScore, varietyTarget, type ScoreDay, type ScoreMeal } from './scoring';
+import { fruitAndVegetableServings, isSeasoning } from './servings';
 import { normalize } from './text';
 import type {
   Food,
@@ -39,8 +34,8 @@ export const REPORT_VERSION = 2;
  */
 export const MARKERS: MarkerDef[] = [
   { key: 'feijao', kind: 'bom', test: (f) => f.group === 'leguminosas' },
-  { key: 'frutas', kind: 'bom', test: (f) => f.group === 'frutas' },
-  { key: 'verduras', kind: 'bom', test: (f) => f.group === 'verduras_legumes' },
+  { key: 'frutas', kind: 'bom', test: (f) => f.group === 'frutas' && !isSeasoning(f) },
+  { key: 'verduras', kind: 'bom', test: (f) => f.group === 'verduras_legumes' && !isSeasoning(f) },
   { key: 'embutidos', kind: 'evitar', test: (f) => !!f.tags?.includes('embutido') },
   { key: 'adocadas', kind: 'evitar', test: (f) => !!f.tags?.includes('adocada') },
   { key: 'salgadinhos', kind: 'evitar', test: (f) => !!f.tags?.includes('salgadinho') },
@@ -67,7 +62,7 @@ function toScoreDays(meals: Meal[], index: FoodIndex, dates: string[]): ScoreDay
     date,
     meals: (byDate.get(date) ?? []).map((m): ScoreMeal => ({
       type: m.type,
-      items: m.items.map((i) => ({ food: index.get(i.foodId) })),
+      items: m.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity })),
     })),
   }));
 }
@@ -165,7 +160,9 @@ export function buildReport({ meals, index, period, profileName }: BuildReportIn
     .slice(0, 10);
 
   const fruitsAndVegetablesPerDay = registeredDays
-    ? classified.filter((e) => isFruitOrVegetable(e.food)).length / registeredDays
+    ? scoreDays
+        .flatMap((d) => d.meals)
+        .reduce((sum, m) => sum + fruitAndVegetableServings(m.items), 0) / registeredDays
     : 0;
   const ultraProcessedShare = classified.length ? novaDistribution[4] / classified.length : 0;
   const distinctFoods = new Set(classified.map((e) => e.food.id)).size;

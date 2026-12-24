@@ -61,6 +61,8 @@ Each food has a grade from **A** (best) to **E**, inspired by the [Nutri-Score](
 | Variety of good-quality foods                    | 10%    |
 | Regular breakfast, lunch and dinner              | 10%    |
 
+Amounts count, with no need to weigh anything: _"8 slices of pizza"_ weigh more than one. Without an amount, each item counts as one usual serving. Vegetables on the same plate add up like a salad (up to 2 servings), and seasonings such as garlic, onion and lemon don't count as a serving.
+
 **A** from 85 points, **B** from 70, **C** from 55, **D** from 40 and **E** below that.
 
 > ⚠️ The grades are estimates to help you notice patterns. EatMate does not replace advice from a dietitian.

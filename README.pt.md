@@ -61,6 +61,8 @@ Cada alimento tem uma nota de **A** (melhor) a **E**, inspirada no [Nutri-Score]
 | Variedade de alimentos bons                          | 10%  |
 | Café da manhã, almoço e jantar com regularidade      | 10%  |
 
+As quantidades contam, sem precisar pesar nada: _"8 fatias de pizza"_ pesam mais que uma. Sem quantidade, cada item vale uma porção comum. Verduras do mesmo prato somam como uma salada (até 2 porções), e temperos como alho, cebola e limão não contam como porção.
+
 **A** a partir de 85 pontos, **B** a partir de 70, **C** a partir de 55, **D** a partir de 40 e **E** abaixo disso.
 
 > ⚠️ As notas são estimativas para ajudar você a perceber padrões. O EatMate não substitui a orientação de um(a) nutricionista.

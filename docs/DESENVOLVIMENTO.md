@@ -31,6 +31,7 @@ src/
 │   ├── foodNames/         nomes e apelidos dos alimentos em en, es, de, fr e it, e os nomes internacionais
 │   ├── lang/              regras de cada idioma para entender o texto (plural, números, unidades…)
 │   ├── parser.ts          entende o texto digitado ("2 fatias de pão…", "a cup of coffee…")
+│   ├── servings.ts        quantidade digitada → porções (quanto cada item pesa na nota)
 │   ├── scoring.ts         nota de 0 a 100 e letra A–E
 │   ├── report.ts          monta o relatório (marcadores, grupos, diário…)
 │   ├── insights.ts        pontos positivos e de atenção (como chaves; o texto vem das mensagens)
@@ -76,6 +77,15 @@ A base tem **296 alimentos** reconhecidos por mais de **2.200 nomes e apelidos**
 | Frutas, verduras e legumes (meta: 5 porções por dia)           | 20%  |
 | Variedade de alimentos de boa qualidade                        | 10%  |
 | Regularidade do café da manhã, almoço e jantar                 | 10%  |
+
+Os três primeiros critérios usam **porções**, não o número de itens. As regras ficam em [`src/domain/servings.ts`](../src/domain/servings.ts):
+
+- **Quantidade digitada vira porções aproximadas**, de 0,5 a 4 por item (até 2 para frutas e verduras): "2 fatias" de pizza são 1 porção; "200 g" de brócolis, 2 (o teto). Sem quantidade, ou se ela não diz quanto foi ("grande"), o item vale 1.
+- **Verduras sem quantidade na mesma refeição são um prato só:** a primeira vale 1 porção (1,25 para misturas, como "salada"), cada outra soma 0,25, até 2 no total.
+- **Temperos** (alho, cebola, cheiro-verde e limão) não são porção de fruta ou verdura e têm meio peso nas médias. **Água, café e chá** valem sempre 1: beber mais não dilui o resto.
+- **As medidas dos seis idiomas ficam numa tabela só**, porque a quantidade é salva como foi digitada e a pessoa pode trocar de idioma. Ao incluir uma unidade em `lang/`, inclua também em `servings.ts` (um teste avisa se faltar).
+
+Ao mudar o cálculo, aumente `SCORE_VERSION` em `scoring.ts`: os relatórios salvos não mudam sozinhos, mas aparecem como desatualizados, com o aviso de que o cálculo mudou.
 
 Letras: **A** ≥ 85, **B** ≥ 70, **C** ≥ 55, **D** ≥ 40 e **E** abaixo disso. O relatório também traz os **marcadores de consumo** do formulário do SISVAN (Ministério da Saúde). O código está em [`src/domain/scoring.ts`](../src/domain/scoring.ts).
 

@@ -1,6 +1,10 @@
 import type { FoodIndex } from '../domain/foodIndex';
-import { computeScore, isFruitOrVegetable } from '../domain/scoring';
+import { computeScore } from '../domain/scoring';
+import { fruitAndVegetableServings, type ServingItem } from '../domain/servings';
 import type { Meal, ScoreResult } from '../domain/types';
+
+const servingItems = (meal: Meal, index: FoodIndex): ServingItem[] =>
+  meal.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity }));
 
 /** Nota de um conjunto de refeições (por exemplo, as de um dia). */
 export function scoreForMeals(meals: Meal[], index: FoodIndex): ScoreResult | null {
@@ -9,7 +13,7 @@ export function scoreForMeals(meals: Meal[], index: FoodIndex): ScoreResult | nu
       date: meals[0]?.date ?? '',
       meals: meals.map((m) => ({
         type: m.type,
-        items: m.items.map((i) => ({ food: index.get(i.foodId) })),
+        items: servingItems(m, index),
       })),
     },
   ]);
@@ -20,6 +24,7 @@ export interface DaySummary {
   meals: Meal[];
   itemsCount: number;
   score: ScoreResult | null;
+  /** Porções de frutas, verduras e legumes. */
   fruitsAndVegetables: number;
   ultraProcessed: number;
   unclassified: number;
@@ -36,7 +41,10 @@ export function summarizeDay(date: string, meals: Meal[], index: FoodIndex): Day
     meals,
     itemsCount: items.length,
     score: scoreForMeals(meals, index),
-    fruitsAndVegetables: foods.filter(isFruitOrVegetable).length,
+    fruitsAndVegetables: meals.reduce(
+      (sum, m) => sum + fruitAndVegetableServings(servingItems(m, index)),
+      0,
+    ),
     ultraProcessed: foods.filter((f) => f.nova === 4).length,
     unclassified: items.length - foods.length,
   };

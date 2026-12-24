@@ -384,8 +384,8 @@ export const pt = {
     grade: (label: string) => `Nota do dia: ${label}`,
     noGrade: 'Sem nota',
     items: (n: number) => plural(n, '1 item', `${n} itens`),
-    fruitsAndVegetables: (n: number) =>
-      `${n} ${n === 1 ? 'porção' : 'porções'} de frutas e verduras`,
+    fruitsAndVegetables: (n: number, f: Format) =>
+      `${f.decimal(n)} ${n > 0 && n < 1.95 ? 'porção' : 'porções'} de frutas e verduras`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocessado' : 'ultraprocessados'}`,
     unclassified: (n: number) => `${n} sem classificação`,
     edit: (meal: string) => `Editar ${meal}`,
@@ -513,6 +513,9 @@ export const pt = {
     notFound: 'Relatório não encontrado',
     notFoundText: 'Ele pode ter sido excluído.',
     staleNotice: 'Você alterou registros deste período depois que este relatório foi gerado.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'O cálculo da nota mudou depois que este relatório foi gerado: agora as quantidades contam. Gere novamente para atualizar a nota.',
   },
 
   profile: {
@@ -575,6 +578,8 @@ export const pt = {
         variedade: 'Variedade de alimentos',
         regularidade: 'Regularidade do café da manhã, almoço e jantar',
       } satisfies Record<ScoreComponentKey, string>,
+      servings:
+        'A quantidade conta, sem precisar pesar nada: **8 fatias de pizza** pesam mais que uma. Sem quantidade, cada item vale uma porção comum. Verduras do mesmo prato somam como uma salada, de até 2 porções, e temperos como alho, cebola e limão não contam como porção.',
       letters: (thresholds: string, min: number) =>
         `Depois, os pontos viram letra: ${thresholds} e E abaixo de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} a partir de ${min}`,

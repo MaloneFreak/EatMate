@@ -391,8 +391,8 @@ export const es: Messages = {
     grade: (label: string) => `Nota del día: ${label}`,
     noGrade: 'Sin nota',
     items: (n: number) => plural(n, '1 alimento', `${n} alimentos`),
-    fruitsAndVegetables: (n: number) =>
-      `${n} ${n === 1 ? 'porción' : 'porciones'} de frutas y verduras`,
+    fruitsAndVegetables: (n: number, f: Format) =>
+      `${f.decimal(n)} ${n === 1 ? 'porción' : 'porciones'} de frutas y verduras`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocesado' : 'ultraprocesados'}`,
     unclassified: (n: number) => `${n} sin clasificar`,
     edit: (meal: string) => `Editar ${meal}`,
@@ -520,6 +520,9 @@ export const es: Messages = {
     notFound: 'Informe no encontrado',
     notFoundText: 'Puede que se haya eliminado.',
     staleNotice: 'Cambiaste registros de este período después de que se generara este informe.',
+    /** O relatório foi gerado com uma versão antiga do cálculo da nota. */
+    scoreNotice:
+      'El cálculo de la nota cambió después de que se generara este informe: ahora las cantidades cuentan. Vuelve a generarlo para actualizar la nota.',
   },
 
   profile: {
@@ -583,6 +586,8 @@ export const es: Messages = {
         variedade: 'Variedad de alimentos',
         regularidade: 'Regularidad del desayuno, el almuerzo y la cena',
       } satisfies Record<ScoreComponentKey, string>,
+      servings:
+        'Las cantidades cuentan, sin necesidad de pesar nada: **8 trozos de pizza** pesan más que uno. Sin cantidad, cada alimento vale una porción habitual. Las verduras del mismo plato suman como una ensalada, de hasta 2 porciones, y los condimentos como el ajo, la cebolla y el limón no cuentan como porción.',
       letters: (thresholds: string, min: number) =>
         `Después, los puntos se convierten en una letra: ${thresholds} y E por debajo de ${min}.`,
       threshold: (grade: Grade, min: number) => `${grade} a partir de ${min}`,

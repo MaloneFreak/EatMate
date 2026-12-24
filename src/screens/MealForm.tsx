@@ -13,11 +13,10 @@ import { useData } from '../data/DataProvider';
 import { uid } from '../data/db';
 import { classifyFood, deleteMeal, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
-import { GRADE_POINTS } from '../domain/grades';
-import { groupWeight, type ClassifyOption } from '../domain/groups';
+import type { ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
 import type { ParsedItem } from '../domain/parser';
-import { averageGradeLetter } from '../domain/scoring';
+import { mealQuality } from '../domain/scoring';
 import type { Meal, MealType } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { useGoBack } from '../lib/navigation';
@@ -158,18 +157,11 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
       .map(([foodId, { name }]) => ({ foodId, name }));
   }, [meals, draft.type, draft.items, index]);
 
-  const quality = useMemo(() => {
-    let weight = 0;
-    let points = 0;
-    for (const item of draft.items) {
-      const food = index.get(item.foodId);
-      if (!food) continue;
-      const w = groupWeight(food.group);
-      weight += w;
-      points += w * GRADE_POINTS[food.grade];
-    }
-    return weight ? averageGradeLetter(points / weight) : null;
-  }, [draft.items, index]);
+  const quality = useMemo(
+    () =>
+      mealQuality(draft.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity }))),
+    [draft.items, index],
+  );
 
   const onClassify = async (option: ClassifyOption) => {
     if (!classifying) return;
