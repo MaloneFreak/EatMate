@@ -35,7 +35,7 @@ You can also do it from inside the app, in **Profile → Install the app**.
 5. **Tap the thermometer** to open the full report: what went well, what to watch, fruits and vegetables, ultra-processed foods, meal regularity and a diary of everything you ate. Use the buttons to **copy it for an AI**, **save it as a PDF** for your dietitian or **share** it on WhatsApp.
 6. **Every week** the report is saved under **Reports**. Fixed a day afterwards? The report tells you it's out of date and you can generate it again with one tap.
 
-Doesn't recognize a food? It asks once which category it belongs to and remembers it for next time.
+Typos are fine: _"brocolli"_ becomes broccoli, EatMate shows what you typed, and one tap undoes it. Doesn't recognize a food? It asks once which category it belongs to and remembers it for next time.
 
 ## 🌍 Languages
 
