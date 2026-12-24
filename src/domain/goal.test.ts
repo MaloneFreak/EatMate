@@ -57,6 +57,11 @@ describe('andamento da meta', () => {
     expect(statuses(goal('doces'), [...meals, meal(0, 'Brigadeiro')])[3]).toBe('nao');
   });
 
+  it('adoçar o café não é comer um doce, escrito de um jeito ou de outro', () => {
+    const meals = [meal(2, 'Café com leite, Açúcar'), meal(1, 'Café com açúcar, Mel')];
+    expect(statuses(goal('doces', 5, 2), meals).slice(0, 2)).toEqual(['feito', 'feito']);
+  });
+
   it('frutas e verduras: soma as porções do dia, com o mesmo arredondamento da tela', () => {
     const meals = [meal(1, 'Banana, Maçã', 'cafe_manha'), meal(1, 'Laranja, Mamão', 'ceia')];
     const week = goalWeek(goal('frutas_verduras', 5, 1, 4), meals, index, TODAY);

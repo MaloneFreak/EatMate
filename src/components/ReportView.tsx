@@ -3,12 +3,14 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useData } from '../data/DataProvider';
 import { insightText } from '../domain/exportText';
 import { GRADES, gradeFromScore } from '../domain/grades';
+import type { SwapPlan } from '../domain/swaps';
 import type { Grade, MarkerResult, Nova, ReportData } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { GradeBadge } from './GradeBadge';
 import { MealIcon } from './MealIcon';
 import { ScoreDelta } from './ScoreDelta';
 import { ScoreScale } from './ScoreScale';
+import { SwapsCard } from './Swaps';
 import { Thermometer } from './Thermometer';
 
 interface ReportViewProps {
@@ -16,6 +18,8 @@ interface ReportViewProps {
   title: string;
   badge?: ReactNode;
   generatedAt?: number;
+  /** Só no relatório atual e no exemplo: num relatório antigo, a sugestão já passou. */
+  swaps?: SwapPlan | null;
   /** Conteúdo extra logo abaixo do resumo (avisos e ações). */
   children?: ReactNode;
 }
@@ -37,7 +41,7 @@ const NOVA_TEXT: Record<Nova, string> = {
 };
 
 /** Relatório completo: usado no relatório atual, nos relatórios salvos e no exemplo. */
-export function ReportView({ data, title, badge, generatedAt, children }: ReportViewProps) {
+export function ReportView({ data, title, badge, generatedAt, swaps, children }: ReportViewProps) {
   const { t } = useI18n();
   return (
     <article className="report stack" aria-label={title}>
@@ -45,6 +49,7 @@ export function ReportView({ data, title, badge, generatedAt, children }: Report
       {children}
       <ReportStats data={data} />
       <Highlights data={data} />
+      {swaps && <SwapsCard plan={swaps} />}
       {data.score && <ScoreBreakdown data={data} />}
       <Markers data={data} />
       {data.classifiedCount > 0 && <Distributions data={data} />}
@@ -58,7 +63,12 @@ export function ReportView({ data, title, badge, generatedAt, children }: Report
   );
 }
 
-function ReportHero({ data, title, badge, generatedAt }: Omit<ReportViewProps, 'children'>) {
+function ReportHero({
+  data,
+  title,
+  badge,
+  generatedAt,
+}: Omit<ReportViewProps, 'children' | 'swaps'>) {
   const { t, f } = useI18n();
   const score = data.score;
   return (

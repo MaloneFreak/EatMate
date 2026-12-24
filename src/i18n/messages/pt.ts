@@ -530,7 +530,7 @@ export const pt = {
     /** O que tira o dia da meta: um teste garante que o app conta mesmo cada exemplo. */
     examples: {
       adocadas: 'Refrigerante, suco de caixinha, achocolatado, cappuccino e energético.',
-      doces: 'Chocolate, bolo, sorvete, biscoito doce, geleia, açúcar e mel.',
+      doces: 'Chocolate, bolo, sorvete, biscoito doce, brigadeiro e geleia.',
       embutidos: 'Hambúrguer, linguiça, salsicha, bacon, presunto e salame.',
       salgadinhos: 'Salgadinho, biscoito salgado e macarrão instantâneo.',
     } satisfies Record<AvoidGoalKey, string>,
@@ -574,6 +574,19 @@ export const pt = {
     removed: 'Meta removida.',
     none: 'Você ainda não escolheu uma meta.',
     summary: (goal: string, target: number) => `${goal}, em ${days(target)} da semana`,
+  },
+
+  swaps: {
+    title: 'Trocas que ajudam',
+    text: 'O que mais se repetiu nestes 7 dias. Os pontos são da primeira opção, trocando todas as vezes.',
+    times: (n: number) => times(n),
+    gain: (n: number) => `+${n} pontos`,
+    swapFor: 'Troque por',
+    all: (from: number, to: number) =>
+      `Com todas elas, a nota iria de **${from}** para **${to}**. São ideias: fique com as que fazem sentido para você.`,
+    today: 'Troca do dia',
+    todayText: 'Os pontos são na nota dos 7 dias, trocando todas as vezes.',
+    seeAll: 'Ver as trocas',
   },
 
   reports: {

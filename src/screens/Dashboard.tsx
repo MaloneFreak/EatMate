@@ -17,6 +17,7 @@ import { LockedThermometer } from '../components/LockedThermometer';
 import { MealIcon } from '../components/MealIcon';
 import { ScoreDelta } from '../components/ScoreDelta';
 import { ScoreScale } from '../components/ScoreScale';
+import { SwapItem } from '../components/Swaps';
 import { Thermometer } from '../components/Thermometer';
 import { Rich } from '../components/Rich';
 import { useToast } from '../components/Toast';
@@ -27,6 +28,7 @@ import type { Clock } from '../domain/dates';
 import { MEAL_TYPES, suggestMealType } from '../domain/meals';
 import { describeItems, repeatForNow, repeatItems, repeatTime } from '../domain/repeat';
 import { FV_TARGET_PER_DAY } from '../domain/scoring';
+import { swapOfTheDay } from '../domain/swaps';
 import { useI18n } from '../i18n/I18nProvider';
 import { dayTitle, summarizeDay } from '../lib/days';
 import { useNow } from '../lib/useNow';
@@ -35,6 +37,7 @@ import { canShareFiles } from '../lib/share';
 import { currentStreak, mealsInLastDays } from '../lib/stats';
 import { tipOfTheDay } from '../lib/tips';
 import { useCurrentReport } from '../lib/useCurrentReport';
+import { useSwaps } from '../lib/useSwaps';
 
 export function DashboardScreen() {
   const { profile, meals, dates } = useData();
@@ -89,13 +92,7 @@ export function DashboardScreen() {
         </div>
       </div>
 
-      <section className="card tip-card">
-        <div className="row">
-          <Lightbulb size={20} className="tip-icon" aria-hidden="true" />
-          <h2>{d.tip}</h2>
-        </div>
-        <p>{tipOfTheDay(t.tips, today)}</p>
-      </section>
+      <TipCard today={today} />
     </div>
   );
 }
@@ -271,6 +268,31 @@ function TodayCard({ clock }: { clock: Clock }) {
           );
         })}
       </ul>
+    </section>
+  );
+}
+
+/** Uma dica por dia; dia sim, dia não, uma troca tirada do que a pessoa repetiu na semana. */
+function TipCard({ today }: { today: string }) {
+  const { t } = useI18n();
+  const swap = swapOfTheDay(useSwaps(), today);
+  return (
+    <section className="card tip-card" aria-labelledby="tip-title">
+      <div className="row">
+        <Lightbulb size={20} className="tip-icon" aria-hidden="true" />
+        <h2 id="tip-title">{swap ? t.swaps.today : t.dashboard.tip}</h2>
+      </div>
+      {swap ? (
+        <>
+          <SwapItem swap={swap} />
+          <p className="muted small">{t.swaps.todayText}</p>
+          <Link to="/relatorio#trocas" className="link-btn small">
+            {t.swaps.seeAll} <ChevronRight size={16} aria-hidden="true" />
+          </Link>
+        </>
+      ) : (
+        <p>{tipOfTheDay(t.tips, today)}</p>
+      )}
     </section>
   );
 }

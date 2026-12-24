@@ -548,7 +548,7 @@ export const de: Messages = {
     },
     examples: {
       adocadas: 'Cola, Limonade, Kakao, Eistee und Energydrink.',
-      doces: 'Schokolade, Kuchen, Eis, Kekse, Marmelade, Zucker und Honig.',
+      doces: 'Schokolade, Kuchen, Eis, Kekse, Bonbons und Marmelade.',
       embutidos: 'Burger, Bratwurst, Würstchen, Speck, Schinken und Salami.',
       salgadinhos: 'Chips, Cracker und Instantnudeln.',
     },
@@ -590,6 +590,19 @@ export const de: Messages = {
     removed: 'Ziel entfernt.',
     none: 'Du hast noch kein Ziel gewählt.',
     summary: (goal, target) => `${goal}, an ${daysDative(target)} pro Woche`,
+  },
+
+  swaps: {
+    title: 'Tauschideen, die helfen',
+    text: 'Was in diesen 7 Tagen am häufigsten vorkam. Die Punkte gelten für die erste Option, wenn du jedes Mal tauschst.',
+    times: (n) => `${n}-mal`,
+    gain: (n) => `+${n} Punkte`,
+    swapFor: 'Tausche gegen',
+    all: (from, to) =>
+      `Mit allen zusammen stiege die Note von **${from}** auf **${to}**. Das sind Ideen: Nimm die, die zu dir passen.`,
+    today: 'Tausch des Tages',
+    todayText: 'Die Punkte gelten für die 7-Tage-Note, wenn du jedes Mal tauschst.',
+    seeAll: 'Tauschideen ansehen',
   },
 
   reports: {

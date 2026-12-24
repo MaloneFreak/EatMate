@@ -497,7 +497,7 @@ export const en: Messages = {
     },
     examples: {
       adocadas: 'Soda, boxed juice, chocolate milk, sweet tea and energy drinks.',
-      doces: 'Chocolate, cake, ice cream, cookies, jam, sugar and honey.',
+      doces: 'Chocolate, cake, ice cream, cookies, candy and jam.',
       embutidos: 'Burgers, sausages, hot dogs, bacon, ham and salami.',
       salgadinhos: 'Chips, crackers and instant noodles.',
     },
@@ -538,6 +538,19 @@ export const en: Messages = {
     removed: 'Goal removed.',
     none: 'You haven’t picked a goal yet.',
     summary: (goal, target) => `${goal}, ${days(target)} a week`,
+  },
+
+  swaps: {
+    title: 'Swaps that help',
+    text: 'What came up most in these 7 days. The points are for the first option, if you swap it every time.',
+    times: (n) => plural(n, 'once', `${n} times`),
+    gain: (n) => `+${n} points`,
+    swapFor: 'Swap for',
+    all: (from, to) =>
+      `With all of them, your score would go from **${from}** to **${to}**. These are ideas: keep the ones that make sense for you.`,
+    today: 'Swap of the day',
+    todayText: 'The points are on your 7-day score, if you swap it every time.',
+    seeAll: 'See the swaps',
   },
 
   reports: {

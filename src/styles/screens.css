@@ -810,3 +810,51 @@
   justify-content: center;
   padding: 8px 0;
 }
+
+/* ============================================================
+   Trocas que ajudam
+   ============================================================ */
+
+.swaps-card {
+  scroll-margin-top: 16px;
+}
+
+.swap-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.swap-list > li + li {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.swap,
+.swap-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.swap-times {
+  white-space: nowrap;
+}
+
+.swap-options ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.swap-options li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swap-options li:first-child {
+  font-weight: 800;
+}

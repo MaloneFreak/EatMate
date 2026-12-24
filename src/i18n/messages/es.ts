@@ -534,7 +534,7 @@ export const es: Messages = {
     },
     examples: {
       adocadas: 'Refresco, zumo envasado, leche con cacao, té helado y bebida energética.',
-      doces: 'Chocolate, tarta, helado, galletas, mermelada, azúcar y miel.',
+      doces: 'Chocolate, tarta, helado, galletas, caramelos y mermelada.',
       embutidos: 'Hamburguesa, salchicha, chorizo, beicon, jamón y salami.',
       salgadinhos: 'Snacks de bolsa, galletas saladas y fideos instantáneos.',
     },
@@ -576,6 +576,19 @@ export const es: Messages = {
     removed: 'Meta quitada.',
     none: 'Todavía no has elegido una meta.',
     summary: (goal, target) => `${goal}, ${days(target)} a la semana`,
+  },
+
+  swaps: {
+    title: 'Cambios que ayudan',
+    text: 'Lo que más se repitió en estos 7 días. Los puntos son de la primera opción, si la cambias siempre.',
+    times: (n) => times(n),
+    gain: (n) => `+${n} puntos`,
+    swapFor: 'Cámbialo por',
+    all: (from, to) =>
+      `Con todos ellos, la nota pasaría de **${from}** a **${to}**. Son ideas: quédate con las que tengan sentido para ti.`,
+    today: 'Cambio del día',
+    todayText: 'Los puntos son en la nota de los 7 días, si lo cambias siempre.',
+    seeAll: 'Ver los cambios',
   },
 
   reports: {

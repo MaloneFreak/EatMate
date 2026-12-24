@@ -10,6 +10,13 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
   - São sete objetivos: frutas e verduras, feijão, café da manhã, e dias sem bebidas adoçadas, doces, embutidos ou salgadinhos. Ao escolher, você vê como foram os seus últimos 7 dias, e o app sugere um passo possível, não o ideal de uma vez.
   - A semana começa no dia em que você escolhe e depois recomeça sozinha. O andamento sai das refeições registradas: corrigir um dia corrige a meta também.
   - É opcional. O convite aparece depois de 3 dias de registros e some com **Agora não**. Dá para escolher, mudar ou remover a meta em **Perfil**.
+- **Trocas que ajudam:** o relatório atual mostra até três trocas a partir do que você mais repetiu na semana, como refrigerante por água ou biscoito recheado por fruta. Cada uma vem com alternativas e com os pontos que renderia na sua nota, calculados com os seus próprios registros.
+  - O que apareceu só uma vez não gera sugestão, e o que você já costuma comer aparece primeiro entre as alternativas.
+  - Na tela inicial, dia sim, dia não, a dica do dia dá lugar a uma dessas trocas.
+
+### Correções
+
+- **Açúcar e mel não contam mais como doce no relatório.** Antes, "café com leite e açúcar" contava como um dia com doces, mas "café com açúcar" não. Agora nenhum dos dois conta. A nota não muda.
 
 ## [1.5.0] - 2026-12-24
 

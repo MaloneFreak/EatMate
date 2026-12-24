@@ -37,6 +37,7 @@ src/
 │   ├── evolution.ts       a nota do termômetro em cada dia, para o gráfico de evolução
 │   ├── goal.ts            meta da semana: objetivos, andamento e sugestão
 │   ├── repeat.ts          quais refeições oferecer para repetir
+│   ├── swaps.ts           trocas que ajudam: alternativas de cada alimento e o ganho na nota
 │   ├── report.ts          monta o relatório (marcadores, grupos, diário…)
 │   ├── insights.ts        pontos positivos e de atenção (como chaves; o texto vem das mensagens)
 │   ├── periods.ts         semanas, relatórios automáticos, "desatualizado"

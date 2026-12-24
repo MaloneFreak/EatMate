@@ -9,11 +9,13 @@ import { useData } from '../data/DataProvider';
 import { isReportStale, saveReportForPeriod } from '../data/repo';
 import { useI18n } from '../i18n/I18nProvider';
 import { useCurrentReport } from '../lib/useCurrentReport';
+import { useSwaps } from '../lib/useSwaps';
 
 /** Relatório "ao vivo" dos últimos 7 dias (aberto ao tocar no termômetro). */
 export function CurrentReportScreen() {
   const { unlocked, registeredDays, period, report } = useCurrentReport();
   const { reports, meals, index } = useData();
+  const swaps = useSwaps();
   const toast = useToast();
   const { t } = useI18n();
   const c = t.currentReport;
@@ -46,6 +48,7 @@ export function CurrentReportScreen() {
       <PageHeader title={c.header} back="/" />
       <ReportView
         data={report}
+        swaps={swaps}
         title={c.title}
         badge={<span className="badge badge-live">{c.live}</span>}
       >

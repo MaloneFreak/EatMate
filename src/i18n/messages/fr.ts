@@ -546,7 +546,7 @@ export const fr: Messages = {
     },
     examples: {
       adocadas: 'Soda, jus en brique, lait chocolaté, thé glacé et boisson énergisante.',
-      doces: 'Chocolat, gâteau, glace, biscuits, confiture, sucre et miel.',
+      doces: 'Chocolat, gâteau, glace, biscuits, bonbons et confiture.',
       embutidos: 'Hamburger, saucisse, lardons, jambon, bacon et salami.',
       salgadinhos: 'Chips, biscuits salés et nouilles instantanées.',
     },
@@ -587,6 +587,20 @@ export const fr: Messages = {
     removed: 'Objectif supprimé.',
     none: 'Vous n’avez pas encore choisi d’objectif.',
     summary: (goal, days) => `${goal}, ${dayCount(days)} par semaine`,
+  },
+
+  swaps: {
+    title: 'Des échanges qui aident',
+    text: 'Ce qui est revenu le plus souvent ces 7 jours. Les points correspondent à la première option, si vous la choisissez à chaque fois.',
+    times: (n) => `${n} fois`,
+    gain: (n) => `+${n} points`,
+    swapFor: 'À remplacer par',
+    all: (from, to) =>
+      `Avec tous ces échanges, la note passerait de **${from}** à **${to}**. Ce sont des idées\u00a0: gardez celles qui vous conviennent.`,
+    today: 'L’échange du jour',
+    todayText:
+      'Les points portent sur la note des 7 jours, si vous faites l’échange à chaque fois.',
+    seeAll: 'Voir les échanges',
   },
 
   reports: {
