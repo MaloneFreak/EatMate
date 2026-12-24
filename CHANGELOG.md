@@ -2,6 +2,15 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Novidades
+
+- **Meta da semana:** escolha um objetivo simples e em quantos dias quer cumpri-lo, como "4 porções de frutas e verduras por dia, em 5 dias" ou "sem bebidas adoçadas, em 4 dias". A tela inicial mostra os 7 dias da meta, o que falta hoje e como foi a semana anterior.
+  - São sete objetivos: frutas e verduras, feijão, café da manhã, e dias sem bebidas adoçadas, doces, embutidos ou salgadinhos. Ao escolher, você vê como foram os seus últimos 7 dias, e o app sugere um passo possível, não o ideal de uma vez.
+  - A semana começa no dia em que você escolhe e depois recomeça sozinha. O andamento sai das refeições registradas: corrigir um dia corrige a meta também.
+  - É opcional. O convite aparece depois de 3 dias de registros e some com **Agora não**. Dá para escolher, mudar ou remover a meta em **Perfil**.
+
 ## [1.5.0] - 2026-12-24
 
 ### Novidades

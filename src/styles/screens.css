@@ -705,3 +705,108 @@
     gap: 14px;
   }
 }
+
+/* ============================================================
+   Meta da semana
+   ============================================================ */
+
+.goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.goal-card .card-title {
+  margin-bottom: 0;
+}
+
+.goal-card .row > svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.goal-card .link-btn {
+  align-self: flex-start;
+}
+
+.goal-reached {
+  color: var(--success);
+}
+
+.goal-days {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.goal-days li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.goal-dot {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.goal-dot.feito {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.goal-dot.aberto {
+  border: 2px dashed var(--primary);
+}
+
+.goal-dot.nao {
+  background: var(--surface-2);
+}
+
+.goal-weekday {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.goal-days .today .goal-weekday {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.goal-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  outline: none;
+}
+
+.goal-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+.number-choice {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.number-choice .chip {
+  justify-content: center;
+  padding: 8px 0;
+}

@@ -256,6 +256,21 @@ export interface SavedReport {
 /** Com que frequência a tela inicial lembra de fazer backup. */
 export type BackupReminder = 'off' | 'daily' | 'weekly';
 
+/** O que dá para escolher como meta da semana: algo para incluir ou algo para evitar. */
+export type GoalKey =
+  'frutas_verduras' | 'feijao' | 'cafe_manha' | 'adocadas' | 'doces' | 'embutidos' | 'salgadinhos';
+
+/** Meta da semana: em quantos dos 7 dias a pessoa quer cumprir o objetivo. */
+export interface WeeklyGoal {
+  key: GoalKey;
+  /** 1 a 7. */
+  days: number;
+  /** Só em `frutas_verduras`: porções por dia. */
+  servings?: number;
+  /** Dia da escolha. A semana da meta tem 7 dias a partir dele e recomeça sozinha. */
+  since: string;
+}
+
 export interface AppSettings {
   /** Primeiro dia da "Semana 1" dos relatórios automáticos. */
   weekAnchor?: string;
@@ -266,4 +281,7 @@ export interface AppSettings {
   backupReminder?: BackupReminder;
   /** Quando a pessoa tocou em "Agora não" no lembrete de backup. */
   backupReminderSnoozedAt?: number;
+  goal?: WeeklyGoal;
+  /** A pessoa dispensou o convite para escolher uma meta (ou removeu a dela). */
+  goalInviteDismissed?: boolean;
 }

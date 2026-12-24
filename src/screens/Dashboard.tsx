@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { GoalCard } from '../components/GoalCard';
 import { GradeBadge } from '../components/GradeBadge';
 import { LockedThermometer } from '../components/LockedThermometer';
 import { MealIcon } from '../components/MealIcon';
@@ -63,6 +64,8 @@ export function DashboardScreen() {
       <RepeatCard today={today} now={now} />
 
       <ThermometerCard />
+
+      <GoalCard today={today} />
 
       <TodayCard clock={clock} />
 
