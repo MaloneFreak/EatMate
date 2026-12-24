@@ -394,10 +394,14 @@ export const pt = {
     registerHere: 'Registrar refeição neste dia',
     summary: 'Resumo do dia',
     grade: (label: string) => `Nota do dia: ${label}`,
+    gradeSoFar: (label: string) => `Nota até agora: ${label}`,
+    soFarNote: 'O dia ainda não acabou: só contam as refeições até agora.',
     noGrade: 'Sem nota',
     items: (n: number) => plural(n, '1 item', `${n} itens`),
     fruitsAndVegetables: (n: number, f: Format) =>
       `${f.decimal(n)} ${n > 0 && n < 1.95 ? 'porção' : 'porções'} de frutas e verduras`,
+    fruitsAndVegetablesGoal: (n: number, goal: number, f: Format) =>
+      `${f.decimal(n)} de ${goal} porções de frutas e verduras`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocessado' : 'ultraprocessados'}`,
     unclassified: (n: number) => `${n} sem classificação`,
     edit: (meal: string) => `Editar ${meal}`,

@@ -8,11 +8,12 @@ import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import { useData } from '../data/DataProvider';
 import { deleteDay, deleteMeal } from '../data/repo';
-import { isValidISODate, todayISO } from '../domain/dates';
+import { isValidISODate } from '../domain/dates';
 import { MAIN_MEALS } from '../domain/meals';
 import type { Meal } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { summarizeDay } from '../lib/days';
+import { useNow } from '../lib/useNow';
 
 export function DayScreen() {
   const { date = '' } = useParams();
@@ -21,6 +22,7 @@ export function DayScreen() {
   const confirm = useConfirm();
   const toast = useToast();
   const { t, f } = useI18n();
+  const clock = useNow();
   const d = t.day;
 
   if (!isValidISODate(date)) {
@@ -33,8 +35,9 @@ export function DayScreen() {
   }
 
   const dayMeals = meals.filter((m) => m.date === date);
-  const summary = summarizeDay(date, dayMeals, index);
-  const title = date === todayISO() ? t.common.today : f.long(date);
+  const summary = summarizeDay(date, dayMeals, index, clock);
+  const grade = summary.inProgress ? d.gradeSoFar : d.grade;
+  const title = date === clock.today ? t.common.today : f.long(date);
   const missingMain = MAIN_MEALS.filter((type) => !dayMeals.some((m) => m.type === type));
 
   const removeMeal = async (meal: Meal) => {
@@ -71,7 +74,7 @@ export function DayScreen() {
     <div className="stack">
       <PageHeader
         title={title}
-        subtitle={date === todayISO() ? f.long(date) : f.full(date)}
+        subtitle={date === clock.today ? f.long(date) : f.full(date)}
         back="/historico"
       />
 
@@ -92,7 +95,7 @@ export function DayScreen() {
             <div className="grow stack-sm">
               <p>
                 <strong>
-                  {summary.score ? d.grade(t.grades.labels[summary.score.grade]) : d.noGrade}
+                  {summary.score ? grade(t.grades.labels[summary.score.grade]) : d.noGrade}
                 </strong>
                 {summary.score && <span className="muted"> · {summary.score.total}/100</span>}
               </p>
@@ -110,6 +113,7 @@ export function DayScreen() {
                   <span className="badge">{d.unclassified(summary.unclassified)}</span>
                 )}
               </div>
+              {summary.score && summary.inProgress && <p className="muted small">{d.soFarNote}</p>}
             </div>
           </section>
 
@@ -152,7 +156,7 @@ export function DayScreen() {
                   ))}
                 </ul>
                 {meal.notes && <p className="meal-card-notes">“{meal.notes}”</p>}
-                {date !== todayISO() && (
+                {date !== clock.today && (
                   <Link
                     to={`/registrar?repetir=${meal.id}`}
                     className="link-btn small meal-card-repeat"

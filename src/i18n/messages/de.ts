@@ -415,9 +415,13 @@ export const de: Messages = {
     registerHere: 'Mahlzeit für diesen Tag eintragen',
     summary: 'Tagesübersicht',
     grade: (label: string) => `Tagesnote: ${label}`,
+    gradeSoFar: (label) => `Note bisher: ${label}`,
+    soFarNote: 'Der Tag ist noch nicht vorbei: Es zählen nur die Mahlzeiten bis jetzt.',
     noGrade: 'Keine Note',
     items: (n: number) => plural(n, '1 Lebensmittel', `${n} Lebensmittel`),
     fruitsAndVegetables: (n: number, f: Format) => `${portions(f.decimal(n))} Obst und Gemüse`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} von ${goal} Portionen Obst und Gemüse`,
     ultraProcessed: (n: number) => `${n} hochverarbeitet`,
     unclassified: (n: number) => `${n} nicht eingeordnet`,
     edit: (meal: string) => `${meal} bearbeiten`,

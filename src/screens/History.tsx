@@ -11,13 +11,15 @@ import { MEAL_TYPES } from '../domain/meals';
 import { normalize } from '../domain/text';
 import { useI18n } from '../i18n/I18nProvider';
 import { dayTitle, groupMealsByDay, type DaySummary } from '../lib/days';
+import { useNow } from '../lib/useNow';
 
 export function HistoryScreen() {
   const { meals, index } = useData();
   const { t, f } = useI18n();
   const h = t.history;
   const [query, setQuery] = useState('');
-  const days = useMemo(() => groupMealsByDay(meals, index), [meals, index]);
+  const clock = useNow();
+  const days = useMemo(() => groupMealsByDay(meals, index, clock), [meals, index, clock]);
 
   const filtered = useMemo(() => {
     const q = normalize(query);

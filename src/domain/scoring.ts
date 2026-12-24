@@ -1,7 +1,8 @@
 import { GRADE_POINTS, NOVA_POINTS, gradeFromScore } from './grades';
+import type { Clock } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { groupWeight, isScored } from './groups';
-import { MAIN_MEALS } from './meals';
+import { MAIN_MEALS, mainMealsSoFar } from './meals';
 import { isFruitOrVegetable, mealServings, type ServingItem } from './servings';
 import type { Grade, Meal, MealType, ScoreComponent, ScoreResult } from './types';
 
@@ -20,6 +21,9 @@ import type { Grade, Meal, MealType, ScoreComponent, ScoreResult } from './types
  * teto; ver servings.ts), e não pelo número de linhas do registro.
  *
  * Suplementos (creatina, colágeno, vitaminas…) não têm nota e ficam fora da conta.
+ * Num dia que ainda não acabou, as metas 3 a 5 acompanham as refeições principais que já
+ * passaram (`ScoreDay.dueMeals`): depois do café da manhã, valem um terço.
+ *
  * Só os dias com registro entram na conta. A nota final vira uma letra:
  * A ≥ 85, B ≥ 70, C ≥ 55, D ≥ 40 e E abaixo disso.
  */
@@ -50,6 +54,8 @@ export interface ScoreMeal {
 export interface ScoreDay {
   date: string;
   meals: ScoreMeal[];
+  /** Num dia em andamento, as refeições principais que já passaram; sem isto, as três. */
+  dueMeals?: MealType[];
 }
 
 /**
@@ -63,6 +69,14 @@ export function scoreMeals(meals: Meal[], index: FoodIndex): ScoreMeal[] {
       items: meal.items.map((i) => ({ food: index.get(i.foodId), quantity: i.quantity })),
     }))
     .filter(({ items }) => !items.length || items.some(({ food }) => !food || isScored(food)));
+}
+
+/** Um dia pronto para o cálculo. Com `clock`, hoje só cobra as refeições que já passaram. */
+export function scoreDay(date: string, meals: Meal[], index: FoodIndex, clock?: Clock): ScoreDay {
+  const ready = scoreMeals(meals, index);
+  if (date !== clock?.today) return { date, meals: ready };
+  const registered = ready.map((m) => m.type);
+  return { date, meals: ready, dueMeals: mainMealsSoFar(registered, clock.now) };
 }
 
 /** Meta de variedade: 8 alimentos em 1 dia, crescendo até 20 em uma semana. */
@@ -132,17 +146,25 @@ export function computeScore(days: ScoreDay[]): ScoreResult | null {
   const quality = gradeSum / weightSum;
   const processing = novaSum / weightSum;
 
+  // Quanto do período já passou (1 em dias completos; no mínimo, até o café da manhã).
+  const elapsed =
+    registered.reduce(
+      (sum, { dueMeals = MAIN_MEALS }) => sum + Math.max(1, dueMeals.length) / MAIN_MEALS.length,
+      0,
+    ) / registered.length;
+
   const fvPerDay = fvServings / registered.length;
-  const fvScore = Math.min(100, (fvPerDay / FV_TARGET_PER_DAY) * 100);
+  const fvScore = Math.min(100, (fvPerDay / (FV_TARGET_PER_DAY * elapsed)) * 100);
 
   const distinct = new Set(foods.filter((f) => GOOD_GRADES.has(f.grade)).map((f) => f.id)).size;
   const target = varietyTarget(registered.length);
-  const varietyScore = Math.min(100, (distinct / target) * 100);
+  const varietyScore = Math.min(100, (distinct / (target * elapsed)) * 100);
 
   const mainMealsShare =
-    registered.reduce((sum, day) => {
-      const types = new Set(day.meals.map((m) => m.type));
-      return sum + MAIN_MEALS.filter((t) => types.has(t)).length / MAIN_MEALS.length;
+    registered.reduce((sum, { meals, dueMeals = MAIN_MEALS }) => {
+      const types = new Set(meals.map((m) => m.type));
+      if (!dueMeals.length) return sum + 1;
+      return sum + dueMeals.filter((t) => types.has(t)).length / dueMeals.length;
     }, 0) / registered.length;
   const regularityScore = mainMealsShare * 100;
 

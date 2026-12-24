@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Clock } from './dates';
 import { buildDemoMeals } from './demo';
 import { insightText, reportToAIPrompt, reportToMarkdown } from './exportText';
 import { FoodIndex } from './foodIndex';
@@ -41,6 +42,24 @@ describe('buildReport', () => {
 
   it('usa as mesmas porções de frutas e verduras na nota e no resumo', () => {
     expect(report.fruitsAndVegetablesPerDay).toBeCloseTo(report.score!.facts.fvPerDay);
+  });
+
+  it('no relatório ao vivo, a nota de hoje só cobra as refeições que já passaram', () => {
+    const morning = meals.filter((m) => m.date !== period.end || m.type === 'cafe_manha');
+    const build = (clock?: Clock) =>
+      buildReport({
+        meals: morning,
+        index,
+        period,
+        profileName: 'Pedro',
+        ...(clock ? { clock } : {}),
+      });
+    const live = build({ today: period.end, now: '08:30' });
+    const full = build();
+    expect(live.days[6]!.score!).toBeGreaterThan(full.days[6]!.score!);
+    expect(live.days.slice(0, 6)).toEqual(full.days.slice(0, 6));
+    // A nota dos 7 dias não muda.
+    expect(live.score).toEqual(full.score);
   });
 
   it('considera a quantidade digitada na nota do dia', () => {

@@ -401,10 +401,14 @@ export const es: Messages = {
     registerHere: 'Registrar comida en este día',
     summary: 'Resumen del día',
     grade: (label: string) => `Nota del día: ${label}`,
+    gradeSoFar: (label) => `Nota hasta ahora: ${label}`,
+    soFarNote: 'El día aún no ha terminado: solo cuentan las comidas hasta ahora.',
     noGrade: 'Sin nota',
     items: (n: number) => plural(n, '1 alimento', `${n} alimentos`),
     fruitsAndVegetables: (n: number, f: Format) =>
       `${f.decimal(n)} ${n === 1 ? 'porción' : 'porciones'} de frutas y verduras`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} de ${goal} porciones de frutas y verduras`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocesado' : 'ultraprocesados'}`,
     unclassified: (n: number) => `${n} sin clasificar`,
     edit: (meal: string) => `Editar ${meal}`,

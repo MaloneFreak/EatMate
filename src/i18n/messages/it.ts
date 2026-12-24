@@ -398,10 +398,14 @@ export const it: Messages = {
     registerHere: 'Registra un pasto in questo giorno',
     summary: 'Riepilogo del giorno',
     grade: (label: string) => `Valutazione del giorno: ${label}`,
+    gradeSoFar: (label) => `Valutazione finora: ${label}`,
+    soFarNote: 'La giornata non è ancora finita: contano solo i pasti fino a ora.',
     noGrade: 'Nessuna valutazione',
     items: (n: number) => plural(n, '1 alimento', `${n} alimenti`),
     fruitsAndVegetables: (n: number, f: Format) =>
       `${f.decimal(n)} ${n === 1 ? 'porzione' : 'porzioni'} di frutta e verdura`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} porzioni su ${goal} di frutta e verdura`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocessato' : 'ultraprocessati'}`,
     unclassified: (n: number) => `${n} ${n === 1 ? 'non classificato' : 'non classificati'}`,
     edit: (meal: string) => `Modifica ${meal}`,

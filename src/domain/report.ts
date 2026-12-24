@@ -1,11 +1,11 @@
-import { addDays, dateRange } from './dates';
+import { addDays, dateRange, type Clock } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { GRADES } from './grades';
 import { FOOD_GROUPS, isScored } from './groups';
 import { buildInsights } from './insights';
 import { MAIN_MEALS, MEAL_TYPES, sortMeals } from './meals';
 import { inPeriod, type Period } from './periods';
-import { computeScore, scoreMeals, varietyTarget, type ScoreDay } from './scoring';
+import { computeScore, scoreDay, varietyTarget, type ScoreDay } from './scoring';
 import { fruitAndVegetableServings, isSeasoning } from './servings';
 import { normalize } from './text';
 import type {
@@ -49,6 +49,8 @@ export interface BuildReportInput {
   index: FoodIndex;
   period: Period;
   profileName: string;
+  /** No relatório ao vivo, a nota de hoje só cobra as refeições que já passaram. */
+  clock?: Clock;
 }
 
 interface Entry {
@@ -59,10 +61,7 @@ interface Entry {
 
 function toScoreDays(meals: Meal[], index: FoodIndex, dates: string[]): ScoreDay[] {
   const byDate = groupByDate(meals);
-  return dates.map((date) => ({
-    date,
-    meals: scoreMeals(byDate.get(date) ?? [], index),
-  }));
+  return dates.map((date) => scoreDay(date, byDate.get(date) ?? [], index));
 }
 
 function groupByDate(meals: Meal[]): Map<string, Meal[]> {
@@ -75,16 +74,24 @@ function groupByDate(meals: Meal[]): Map<string, Meal[]> {
   return map;
 }
 
-export function buildReport({ meals, index, period, profileName }: BuildReportInput): ReportData {
+export function buildReport({
+  meals,
+  index,
+  period,
+  profileName,
+  clock,
+}: BuildReportInput): ReportData {
   const dates = dateRange(period.start, period.end);
   const periodMeals = sortMeals(meals.filter((m) => inPeriod(m.date, period)));
   const byDate = groupByDate(periodMeals);
   const scoreDays = toScoreDays(periodMeals, index, dates);
   const score = computeScore(scoreDays);
 
-  const days: ReportDay[] = dates.map((date, i) => {
+  const days: ReportDay[] = dates.map((date) => {
     const dayMeals = byDate.get(date) ?? [];
-    const dayScore = dayMeals.length ? computeScore([scoreDays[i]!]) : null;
+    const dayScore = dayMeals.length
+      ? computeScore([scoreDay(date, dayMeals, index, clock)])
+      : null;
     return {
       date,
       mealsCount: dayMeals.length,

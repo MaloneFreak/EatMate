@@ -364,10 +364,14 @@ export const en: Messages = {
     registerHere: 'Log a meal on this day',
     summary: 'Day summary',
     grade: (label) => `Day grade: ${label}`,
+    gradeSoFar: (label) => `Grade so far: ${label}`,
+    soFarNote: 'The day isn’t over yet: only meals up to now count.',
     noGrade: 'No grade',
     items: (n) => plural(n, '1 item', `${n} items`),
     fruitsAndVegetables: (n, f) =>
       `${f.decimal(n)} ${n === 1 ? 'serving' : 'servings'} of fruits and vegetables`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} of ${goal} servings of fruits and vegetables`,
     ultraProcessed: (n) => `${n} ultra-processed`,
     unclassified: (n) => `${n} not classified`,
     edit: (meal) => `Edit ${meal}`,

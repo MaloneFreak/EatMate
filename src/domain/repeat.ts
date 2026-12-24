@@ -1,4 +1,4 @@
-import { diffDays } from './dates';
+import { diffDays, toMinutes } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { MEAL_TYPES, suggestMealType } from './meals';
 import { normalize } from './text';
@@ -76,9 +76,4 @@ export function repeatTime(meal: Meal, now: string): string {
 /** "Café com leite, Pão francês (2 fatias)" */
 export function describeItems(meal: Meal): string {
   return meal.items.map((i) => (i.quantity ? `${i.name} (${i.quantity})` : i.name)).join(', ');
-}
-
-function toMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return (h ?? 0) * 60 + (m ?? 0);
 }

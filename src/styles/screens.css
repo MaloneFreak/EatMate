@@ -173,6 +173,14 @@
   background: var(--primary);
 }
 
+/* "Nota até agora: Boa · 78/100" */
+.today-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .today-grid {
   list-style: none;
   display: grid;

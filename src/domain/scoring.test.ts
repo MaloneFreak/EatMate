@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FoodIndex } from './foodIndex';
 import { gradeFromScore } from './grades';
 import { parseFoodText } from './parser';
+import { mainMealsSoFar } from './meals';
 import { computeScore, mealQuality, varietyTarget, type ScoreDay } from './scoring';
 import type { MealType } from './types';
 
@@ -199,5 +200,47 @@ describe('mealQuality', () => {
   it('retorna null sem alimentos reconhecidos', () => {
     expect(mealQuality([])).toBeNull();
     expect(mealQuality(items('xpto'))).toBeNull();
+  });
+});
+
+describe('nota do dia em andamento', () => {
+  const today = '2026-10-10';
+  const day = (entries: [MealType, string][], now: string, date = today) =>
+    computeScore([
+      {
+        ...days(entries)[0]!,
+        ...(date === today
+          ? {
+              dueMeals: mainMealsSoFar(
+                entries.map(([type]) => type),
+                now,
+              ),
+            }
+          : {}),
+      },
+    ])!;
+  const breakfast: [MealType, string] = ['cafe_manha', 'café com leite, pão integral, mamão'];
+  const lunch: [MealType, string] = ['almoco', 'arroz, feijão, frango, salada'];
+  const dinner: [MealType, string] = ['jantar', 'sopa, torrada'];
+
+  it('um bom café da manhã não perde pontos pelo que ainda não aconteceu', () => {
+    expect(day([breakfast], '08:00').grade).toBe('A');
+    expect(day([breakfast], '08:00', '2026-10-09').grade).toBe('C');
+  });
+
+  it('um café da manhã ruim continua com nota ruim', () => {
+    expect(day([['cafe_manha', 'achocolatado, bolacha recheada']], '08:00').grade).toBe('E');
+  });
+
+  it('com o jantar registrado, é a mesma nota do dia completo', () => {
+    const meals = [breakfast, lunch, dinner];
+    expect(day(meals, '20:00')).toEqual(day(meals, '20:00', '2026-10-09'));
+  });
+
+  it('a refeição esquecida só pesa quando a hora dela passa', () => {
+    const regularity = (now: string) =>
+      day([breakfast], now).components.find((c) => c.key === 'regularidade')!.score;
+    expect(regularity('14:00')).toBe(100);
+    expect(regularity('19:00')).toBe(50);
   });
 });
