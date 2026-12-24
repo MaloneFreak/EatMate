@@ -2,6 +2,20 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.5.0] - 2026-12-24
+
+### Novidades
+
+- **Repetir uma refeição com um toque:** a tela inicial oferece o que você costuma comer naquele horário ("Café da manhã: o mesmo de novo?"). Toque em **Repetir** e está registrado, com as mesmas quantidades. Se foi sem querer, o aviso tem **Desfazer**. Se algo mudou, toque em **Mudar algo** antes de salvar.
+- **Repetir também no formulário e no Histórico:** ao registrar, escolha uma das suas refeições de costume e ajuste o que quiser. No **Histórico**, toda refeição de outro dia tem o botão **Repetir hoje**.
+- **A nota do dia aparece na tela inicial**, no cartão "Hoje", com as porções de frutas e verduras que você já comeu.
+- **A nota de hoje agora é justa desde o café da manhã.** Antes, a tela do dia cobrava logo cedo as 5 porções de frutas e verduras e as três refeições do dia inteiro, e um bom café da manhã podia ficar com C. Agora ela mostra a **nota até agora**, que só conta as refeições que já passaram. As notas dos outros dias, dos 7 dias e dos relatórios salvos não mudam.
+- **Gráfico de evolução em Relatórios:** veja como a sua nota mudou no último mês, em 3 meses ou desde o começo. Toque ou arraste o dedo na linha para ver a nota de cada data. Ele aparece logo depois da primeira semana de registros.
+
+### Correções
+
+- **A tela inicial acompanha o relógio.** Antes, com o app aberto de um dia para o outro, "Hoje" continuava mostrando o dia anterior.
+
 ## [1.4.0] - 2026-12-24
 
 ### Novidades
@@ -98,6 +112,7 @@ Primeira versão do EatMate. 🎉
 - **Privacidade:** sem cadastro e sem servidor — os dados ficam só no seu aparelho. Backup e restauração para trocar de celular.
 - Tema claro e escuro, alimentos personalizados e um relatório de exemplo para ver como tudo funciona antes dos 7 dias.
 
+[1.5.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.5.0
 [1.4.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.4.0
 [1.3.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.3.0
 [1.2.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.2.0

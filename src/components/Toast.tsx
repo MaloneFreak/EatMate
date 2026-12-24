@@ -15,9 +15,16 @@ interface ToastItem {
   id: number;
   message: string;
   tone: Tone;
+  action?: ToastAction;
 }
 
-type ShowToast = (message: string, tone?: Tone) => void;
+/** Botão dentro do aviso, por exemplo "Desfazer". */
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
+type ShowToast = (message: string, tone?: Tone, action?: ToastAction) => void;
 
 const ToastContext = createContext<ShowToast>(() => {});
 
@@ -25,11 +32,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextId = useRef(1);
 
-  const show = useCallback<ShowToast>((message, tone = 'success') => {
-    const id = nextId.current++;
-    setToasts((list) => [...list.slice(-2), { id, message, tone }]);
-    window.setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 3200);
-  }, []);
+  const dismiss = useCallback(
+    (id: number) => setToasts((list) => list.filter((t) => t.id !== id)),
+    [],
+  );
+  const show = useCallback<ShowToast>(
+    (message, tone = 'success', action) => {
+      const id = nextId.current++;
+      setToasts((list) => [...list.slice(-2), { id, message, tone, action }]);
+      // Com um botão, o aviso fica mais tempo: é preciso ler e decidir.
+      window.setTimeout(() => dismiss(id), action ? 8000 : 3200);
+    },
+    [dismiss],
+  );
 
   const value = useMemo(() => show, [show]);
   return (
@@ -42,7 +57,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div key={toast.id} className={`toast${toast.tone === 'error' ? ' toast-error' : ''}`}>
               <Icon className="toast-icon" size={20} aria-hidden="true" />
-              <span>{toast.message}</span>
+              <span className="grow">{toast.message}</span>
+              {toast.action && (
+                <button
+                  type="button"
+                  className="toast-action"
+                  onClick={() => {
+                    dismiss(toast.id);
+                    toast.action?.onClick();
+                  }}
+                >
+                  {toast.action.label}
+                </button>
+              )}
             </div>
           );
         })}

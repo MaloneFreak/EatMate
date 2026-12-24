@@ -14,6 +14,7 @@ export const en: Messages = {
     remove: 'Remove',
     today: 'Today',
     yesterday: 'Yesterday',
+    undo: 'Undo',
     loading: 'Loading',
     backupFile: 'Backup file',
     days,
@@ -274,6 +275,10 @@ export const en: Messages = {
     registeredDays: 'days logged',
     meals7: 'meals in 7 days',
     tip: 'Tip of the day',
+    repeatTitle: (meal) => `${meal}: same again?`,
+    repeat: 'Repeat',
+    repeatEdit: 'Edit first',
+    repeatUndone: 'Entry removed.',
     backupTitle: 'Time for a backup',
     backupNever:
       "You haven't made a backup yet. Save a copy of your entries to Google Drive, iCloud or wherever you like.",
@@ -318,6 +323,7 @@ export const en: Messages = {
     removeItem: (name) => `Remove ${name}`,
     empty: 'No foods added yet.',
     quality: 'Average quality of this meal',
+    repeat: 'Repeat a meal:',
     frequent: 'You often eat:',
     notes: 'Notes (optional)',
     notesPlaceholder: 'E.g. ate out, was very hungry…',
@@ -358,14 +364,20 @@ export const en: Messages = {
     registerHere: 'Log a meal on this day',
     summary: 'Day summary',
     grade: (label) => `Day grade: ${label}`,
+    gradeSoFar: (label) => `Grade so far: ${label}`,
+    soFarNote: 'The day isn’t over yet: only meals up to now count.',
     noGrade: 'No grade',
     items: (n) => plural(n, '1 item', `${n} items`),
     fruitsAndVegetables: (n, f) =>
       `${f.decimal(n)} ${n === 1 ? 'serving' : 'servings'} of fruits and vegetables`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} of ${goal} servings of fruits and vegetables`,
     ultraProcessed: (n) => `${n} ultra-processed`,
     unclassified: (n) => `${n} not classified`,
     edit: (meal) => `Edit ${meal}`,
     delete: (meal) => `Delete ${meal}`,
+    repeatToday: 'Repeat today',
+    repeatTodayOf: (meal) => `Repeat today: ${meal}`,
     missingLabel: 'Main meals not logged',
     missing: (meal) => `${meal} not logged`,
     addHere: 'Add a meal on this day',
@@ -451,6 +463,20 @@ export const en: Messages = {
     notice:
       'This is an example with a made-up week. Your real report shows up after 7 days of logging.',
     register: 'Log a meal',
+  },
+
+  evolution: {
+    title: 'Grade over time',
+    range: 'Chart period',
+    month: '1 month',
+    quarter: '3 months',
+    all: 'All',
+    pick: 'Grade over time: pick a day',
+    change: (points, date) =>
+      points === 0
+        ? `Same as ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'point' : 'points'} since ${date}`,
+    explain: 'Each point is the grade for the 7 days up to that date, same as the thermometer.',
   },
 
   reports: {

@@ -31,6 +31,7 @@ export const fr: Messages = {
     remove: 'Retirer',
     today: 'Aujourd’hui',
     yesterday: 'Hier',
+    undo: 'Annuler',
     loading: 'Chargement',
     backupFile: 'Fichier de sauvegarde',
     days: dayCount,
@@ -321,6 +322,10 @@ export const fr: Messages = {
     registeredDays: 'jours enregistrés',
     meals7: 'repas en 7 jours',
     tip: 'Conseil du jour',
+    repeatTitle: (meal) => `${meal}\u00a0: la même chose\u00a0?`,
+    repeat: 'Reprendre',
+    repeatEdit: 'Modifier d’abord',
+    repeatUndone: 'Enregistrement annulé.',
     backupTitle: 'C’est l’heure de la sauvegarde',
     backupNever:
       'Vous n’avez encore fait aucune sauvegarde. Enregistrez une copie de vos entrées dans Google Drive, iCloud ou ailleurs.',
@@ -366,6 +371,7 @@ export const fr: Messages = {
     removeItem: (name: string) => `Retirer ${name}`,
     empty: 'Aucun aliment ajouté pour l’instant.',
     quality: 'Qualité moyenne de ce repas',
+    repeat: 'Reprendre un repas\u00a0:',
     frequent: 'Vous mangez souvent\u00a0:',
     notes: 'Remarques (facultatif)',
     notesPlaceholder: 'Ex.\u00a0: mangé à l’extérieur, j’avais très faim…',
@@ -407,13 +413,18 @@ export const fr: Messages = {
     registerHere: 'Ajouter un repas ce jour-là',
     summary: 'Résumé de la journée',
     grade: (label: string) => `Note du jour\u00a0: ${label}`,
+    gradeSoFar: (label) => `Note pour l’instant\u00a0: ${label}`,
+    soFarNote: 'La journée n’est pas finie\u00a0: seuls les repas déjà passés comptent.',
     noGrade: 'Sans note',
     items: (n: number) => plural(n, `${n} aliment`, `${n} aliments`),
     fruitsAndVegetables: (n: number, f: Format) => `${portions(n, f)} de fruits et légumes`,
+    fruitsAndVegetablesGoal: (n, goal, f) => `${portions(n, f)} de fruits et légumes sur ${goal}`,
     ultraProcessed: (n: number) => `${n} ${plural(n, 'ultra-transformé', 'ultra-transformés')}`,
     unclassified: (n: number) => `${n} ${plural(n, 'non classé', 'non classés')}`,
     edit: (meal: string) => `Modifier votre ${meal.toLowerCase()}`,
     delete: (meal: string) => `Supprimer votre ${meal.toLowerCase()}`,
+    repeatToday: 'Reprendre aujourd’hui',
+    repeatTodayOf: (meal) => `Reprendre aujourd’hui\u00a0: ${meal}`,
     missingLabel: 'Repas principaux non enregistrés',
     missing: (meal: string) => `${meal}\u00a0: aucun enregistrement`,
     addHere: 'Ajouter un repas ce jour-là',
@@ -500,6 +511,20 @@ export const fr: Messages = {
     notice:
       'Voici un exemple basé sur une semaine inventée. Votre vrai rapport apparaîtra après 7 jours d’enregistrement.',
     register: 'Ajouter un repas',
+  },
+
+  evolution: {
+    title: 'Évolution de la note',
+    range: 'Période du graphique',
+    month: '1 mois',
+    quarter: '3 mois',
+    all: 'Tout',
+    pick: 'Évolution de la note\u00a0: choisissez un jour',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Comme le ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${plural(Math.abs(points), 'point', 'points')} depuis le ${date}`,
+    explain: 'Chaque point est la note des 7 jours jusqu’à cette date, comme sur le thermomètre.',
   },
 
   reports: {

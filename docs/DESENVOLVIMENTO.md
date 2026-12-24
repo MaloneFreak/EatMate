@@ -34,6 +34,8 @@ src/
 │   ├── typos.ts           palavras parecidas, pelas letras e pelo som ("macarao", "linguissa")
 │   ├── servings.ts        quantidade digitada → porções (quanto cada item pesa na nota)
 │   ├── scoring.ts         nota de 0 a 100 e letra A–E
+│   ├── evolution.ts       a nota do termômetro em cada dia, para o gráfico de evolução
+│   ├── repeat.ts          quais refeições oferecer para repetir
 │   ├── report.ts          monta o relatório (marcadores, grupos, diário…)
 │   ├── insights.ts        pontos positivos e de atenção (como chaves; o texto vem das mensagens)
 │   ├── periods.ts         semanas, relatórios automáticos, "desatualizado"
@@ -88,6 +90,8 @@ Os três primeiros critérios usam **porções**, não o número de itens. As re
 - **Verduras sem quantidade na mesma refeição são um prato só:** a primeira vale 1 porção (1,25 para misturas, como "salada"), cada outra soma 0,25, até 2 no total.
 - **Temperos** (alho, cebola, cheiro-verde, limão, sal e adoçante) não são porção de fruta ou verdura e têm meio peso nas médias. **Água, café e chá** valem sempre 1: beber mais não dilui o resto.
 - **As medidas dos seis idiomas ficam numa tabela só**, porque a quantidade é salva como foi digitada e a pessoa pode trocar de idioma. Ao incluir uma unidade em `lang/`, inclua também em `servings.ts` (um teste avisa se faltar).
+
+**A nota de hoje é parcial.** Enquanto o dia não acaba, as metas de frutas e verduras, variedade e regularidade valem um terço por refeição principal que já passou (`mainMealsSoFar`, em `meals.ts`); com o jantar registrado, a conta é a do dia completo. Isso vale para a tela inicial, o dia, o histórico e as notas por dia do relatório ao vivo. A nota dos 7 dias e os relatórios salvos usam sempre dias completos.
 
 Ao mudar o cálculo, aumente `SCORE_VERSION` em `scoring.ts`: os relatórios salvos não mudam sozinhos, mas aparecem como desatualizados, com o aviso de que o cálculo mudou.
 

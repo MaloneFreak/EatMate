@@ -75,6 +75,7 @@ export const de: Messages = {
     remove: 'Entfernen',
     today: 'Heute',
     yesterday: 'Gestern',
+    undo: 'Rückgängig',
     loading: 'Wird geladen',
     backupFile: 'Backup-Datei',
     days,
@@ -324,6 +325,10 @@ export const de: Messages = {
     registeredDays: 'erfasste Tage',
     meals7: 'Mahlzeiten in 7 Tagen',
     tip: 'Tipp des Tages',
+    repeatTitle: (meal) => `${meal}: wieder dasselbe?`,
+    repeat: 'Wiederholen',
+    repeatEdit: 'Etwas ändern',
+    repeatUndone: 'Eintrag entfernt.',
     backupTitle: 'Zeit für ein Backup',
     backupNever:
       'Du hast noch kein Backup gemacht. Sichere deine Einträge in Google Drive, iCloud oder wo du möchtest.',
@@ -368,6 +373,7 @@ export const de: Messages = {
     removeItem: (name: string) => `${name} entfernen`,
     empty: 'Noch keine Lebensmittel hinzugefügt.',
     quality: 'Durchschnittliche Qualität dieser Mahlzeit',
+    repeat: 'Mahlzeit wiederholen:',
     frequent: 'Das isst du oft:',
     notes: 'Notizen (optional)',
     notesPlaceholder: 'z. B. auswärts gegessen, war sehr hungrig …',
@@ -409,13 +415,19 @@ export const de: Messages = {
     registerHere: 'Mahlzeit für diesen Tag eintragen',
     summary: 'Tagesübersicht',
     grade: (label: string) => `Tagesnote: ${label}`,
+    gradeSoFar: (label) => `Note bisher: ${label}`,
+    soFarNote: 'Der Tag ist noch nicht vorbei: Es zählen nur die Mahlzeiten bis jetzt.',
     noGrade: 'Keine Note',
     items: (n: number) => plural(n, '1 Lebensmittel', `${n} Lebensmittel`),
     fruitsAndVegetables: (n: number, f: Format) => `${portions(f.decimal(n))} Obst und Gemüse`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} von ${goal} Portionen Obst und Gemüse`,
     ultraProcessed: (n: number) => `${n} hochverarbeitet`,
     unclassified: (n: number) => `${n} nicht eingeordnet`,
     edit: (meal: string) => `${meal} bearbeiten`,
     delete: (meal: string) => `${meal} löschen`,
+    repeatToday: 'Heute wiederholen',
+    repeatTodayOf: (meal) => `Heute wiederholen: ${meal}`,
     missingLabel: 'Hauptmahlzeiten ohne Eintrag',
     missing: (meal: string) => `${meal} nicht eingetragen`,
     addHere: 'Mahlzeit zu diesem Tag hinzufügen',
@@ -502,6 +514,20 @@ export const de: Messages = {
     notice:
       'Das ist ein Beispiel mit einer ausgedachten Woche. Dein echter Bericht erscheint nach 7 Tagen mit Einträgen.',
     register: 'Eine Mahlzeit eintragen',
+  },
+
+  evolution: {
+    title: 'Verlauf der Note',
+    range: 'Zeitraum des Diagramms',
+    month: '1 Monat',
+    quarter: '3 Monate',
+    all: 'Alles',
+    pick: 'Verlauf der Note: Tag auswählen',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Wie am ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'Punkt' : 'Punkte'} seit ${date}`,
+    explain: 'Jeder Punkt ist die Note der 7 Tage bis zu diesem Datum, wie beim Thermometer.',
   },
 
   reports: {

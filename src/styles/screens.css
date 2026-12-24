@@ -173,6 +173,14 @@
   background: var(--primary);
 }
 
+/* "Nota até agora: Boa · 78/100" */
+.today-score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
 .today-grid {
   list-style: none;
   display: grid;
@@ -275,6 +283,129 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* "Café da manhã: o mesmo de novo?" */
+.repeat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.repeat-card svg {
+  flex: none;
+}
+
+.repeat-card .row > svg {
+  color: var(--primary);
+}
+
+.repeat-card-items {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   Evolução da nota
+   ============================================================ */
+
+.evolution {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.evolution-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.evolution-chart {
+  display: grid;
+  grid-template: 168px auto / 22px minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 6px;
+}
+
+.evolution-axis {
+  position: relative;
+}
+
+.evolution-band {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+/* A área de toque passa um pouco da linha; a rolagem vertical continua funcionando. */
+.evolution-plot {
+  position: relative;
+  /* Espaço para o ponto não ser cortado no último dia. */
+  margin-right: 7px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.evolution-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.evolution-grid,
+.evolution-line {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.evolution-grid {
+  stroke: var(--border);
+  stroke-width: 1px;
+}
+
+.evolution-line {
+  stroke: var(--text);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.evolution-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--text-faint);
+  pointer-events: none;
+}
+
+.evolution-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.evolution-dates {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
 }
 
 /* ============================================================
@@ -388,6 +519,11 @@
   gap: 14px;
 }
 
+/* "5.2 servings of fruit and vegetables" não cabe em uma linha no celular pequeno. */
+.day-summary .badge {
+  white-space: normal;
+}
+
 .meal-card {
   display: flex;
   flex-direction: column;
@@ -421,6 +557,45 @@
   font-size: 0.9rem;
   color: var(--text-muted);
   font-style: italic;
+}
+
+/* Refeição inteira para repetir, no formulário */
+.repeat-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.repeat-option svg {
+  flex: none;
+  color: var(--primary);
+}
+
+.repeat-option-date {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.repeat-option-items {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 700;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.meal-card-repeat {
+  align-self: flex-start;
 }
 
 .missing-meal {

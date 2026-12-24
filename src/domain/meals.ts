@@ -1,3 +1,4 @@
+import { toMinutes } from './dates';
 import type { Meal, MealType } from './types';
 
 export interface MealTypeInfo {
@@ -31,8 +32,7 @@ export function isMealType(value: unknown): value is MealType {
 
 /** Sugere a refeição de acordo com o horário ("HH:mm"). */
 export function suggestMealType(time: string): MealType {
-  const [h, m] = time.split(':').map(Number);
-  const minutes = (h ?? 0) * 60 + (m ?? 0);
+  const minutes = toMinutes(time);
   // Madrugada (antes das 4h) conta como ceia.
   if (minutes < MEAL_TYPES[0]!.startsAt) return 'ceia';
   let current: MealType = 'cafe_manha';
@@ -40,6 +40,22 @@ export function suggestMealType(time: string): MealType {
     if (minutes >= info.startsAt) current = info.type;
   }
   return current;
+}
+
+/**
+ * Refeições principais que já passaram num dia em andamento: as registradas, as anteriores a
+ * alguma registrada e as que ficaram para trás quando chegou a hora da principal seguinte.
+ */
+export function mainMealsSoFar(registered: MealType[], now: string): MealType[] {
+  const minutes = toMinutes(now);
+  const startsAt = (type: MealType) => byType.get(type)!.startsAt;
+  // Uma ceia de madrugada não quer dizer que o dia já passou.
+  const done = registered.filter((type) => type !== 'ceia' || minutes >= startsAt('jantar'));
+  const last = Math.max(-1, ...done.map(mealOrder));
+  return MAIN_MEALS.filter((type, i) => {
+    const next = MAIN_MEALS[i + 1];
+    return mealOrder(type) <= last || (next !== undefined && minutes >= startsAt(next));
+  });
 }
 
 /** Ordena refeições por data, tipo e horário. */
@@ -51,4 +67,15 @@ export function sortMeals(meals: Meal[]): Meal[] {
       (a.time ?? '').localeCompare(b.time ?? '') ||
       a.createdAt - b.createdAt,
   );
+}
+
+/** Refeições de cada data, na ordem em que vieram. */
+export function groupByDate(meals: Meal[]): Map<string, Meal[]> {
+  const map = new Map<string, Meal[]>();
+  for (const meal of meals) {
+    const list = map.get(meal.date);
+    if (list) list.push(meal);
+    else map.set(meal.date, [meal]);
+  }
+  return map;
 }

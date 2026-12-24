@@ -34,6 +34,7 @@ export const es: Messages = {
     remove: 'Quitar',
     today: 'Hoy',
     yesterday: 'Ayer',
+    undo: 'Deshacer',
     loading: 'Cargando',
     backupFile: 'Archivo de copia de seguridad',
     days,
@@ -310,6 +311,10 @@ export const es: Messages = {
     registeredDays: 'días registrados',
     meals7: 'comidas en 7 días',
     tip: 'Consejo del día',
+    repeatTitle: (meal) => `${meal}: ¿lo mismo otra vez?`,
+    repeat: 'Repetir',
+    repeatEdit: 'Cambiar algo',
+    repeatUndone: 'Registro deshecho.',
     backupTitle: 'Hora de hacer una copia de seguridad',
     backupNever:
       'Todavía no has hecho ninguna copia de seguridad. Guarda una copia de tus registros en Google Drive, en iCloud o donde prefieras.',
@@ -354,6 +359,7 @@ export const es: Messages = {
     removeItem: (name: string) => `Quitar ${name}`,
     empty: 'Aún no has añadido ningún alimento.',
     quality: 'Calidad media de esta comida',
+    repeat: 'Repetir una comida:',
     frequent: 'Sueles comer:',
     notes: 'Notas (opcional)',
     notesPlaceholder: 'Ej.: comí fuera, tenía mucha hambre…',
@@ -395,14 +401,20 @@ export const es: Messages = {
     registerHere: 'Registrar comida en este día',
     summary: 'Resumen del día',
     grade: (label: string) => `Nota del día: ${label}`,
+    gradeSoFar: (label) => `Nota hasta ahora: ${label}`,
+    soFarNote: 'El día aún no ha terminado: solo cuentan las comidas hasta ahora.',
     noGrade: 'Sin nota',
     items: (n: number) => plural(n, '1 alimento', `${n} alimentos`),
     fruitsAndVegetables: (n: number, f: Format) =>
       `${f.decimal(n)} ${n === 1 ? 'porción' : 'porciones'} de frutas y verduras`,
+    fruitsAndVegetablesGoal: (n, goal, f) =>
+      `${f.decimal(n)} de ${goal} porciones de frutas y verduras`,
     ultraProcessed: (n: number) => `${n} ${n === 1 ? 'ultraprocesado' : 'ultraprocesados'}`,
     unclassified: (n: number) => `${n} sin clasificar`,
     edit: (meal: string) => `Editar ${meal}`,
     delete: (meal: string) => `Eliminar ${meal}`,
+    repeatToday: 'Repetir hoy',
+    repeatTodayOf: (meal) => `Repetir hoy: ${meal}`,
     missingLabel: 'Comidas principales sin registrar',
     missing: (meal: string) => `${meal} sin registrar`,
     addHere: 'Añadir comida en este día',
@@ -488,6 +500,20 @@ export const es: Messages = {
     notice:
       'Este es un ejemplo con una semana inventada. Tu informe real aparecerá después de 7 días de registros.',
     register: 'Registrar una comida',
+  },
+
+  evolution: {
+    title: 'Evolución de la nota',
+    range: 'Período del gráfico',
+    month: '1 mes',
+    quarter: '3 meses',
+    all: 'Todo',
+    pick: 'Evolución de la nota: elige un día',
+    change: (points: number, date: string) =>
+      points === 0
+        ? `Igual que el ${date}`
+        : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'punto' : 'puntos'} desde el ${date}`,
+    explain: 'Cada punto es la nota de los 7 días hasta esa fecha, la misma del termómetro.',
   },
 
   reports: {

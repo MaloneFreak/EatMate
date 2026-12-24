@@ -15,6 +15,19 @@ export function nowTime(now: Date = new Date()): string {
   return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 
+/** A data e a hora de agora, no fuso do aparelho. */
+export interface Clock {
+  today: string;
+  /** "HH:mm" */
+  now: string;
+}
+
+/** Minutos desde a meia-noite. */
+export function toMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number);
+  return (h ?? 0) * 60 + (m ?? 0);
+}
+
 export function parseISODate(iso: string): Date {
   const [y, m, d] = iso.split('-').map(Number);
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1, 12, 0, 0, 0);
