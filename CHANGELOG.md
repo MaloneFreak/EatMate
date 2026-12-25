@@ -2,6 +2,12 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Correções
+
+- **Nomes das refeições inteiros:** em celulares, nomes como "Almoço" e "Breakfast" quebravam no meio da palavra no quadro **Hoje**. Agora ocupam a largura toda do quadro. Na tela de registrar, o mesmo foi corrigido para os nomes longos em alemão e inglês.
+
 ## [1.8.0] - 2026-12-25
 
 ### Novidades

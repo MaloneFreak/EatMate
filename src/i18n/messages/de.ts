@@ -109,9 +109,9 @@ export const de: Messages = {
   // Hífen opcional (\u00ad): os nomes longos quebram na junção da palavra composta.
   mealTypes: {
     cafe_manha: 'Frühstück',
-    lanche_manha: 'Vormittags\u00adsnack',
+    lanche_manha: 'Vor\u00admittags\u00adsnack',
     almoco: 'Mittagessen',
-    cafe_tarde: 'Nachmittags\u00adsnack',
+    cafe_tarde: 'Nach\u00admittags\u00adsnack',
     jantar: 'Abendessen',
     ceia: 'Spätsnack',
   } satisfies Record<MealType, string>,
