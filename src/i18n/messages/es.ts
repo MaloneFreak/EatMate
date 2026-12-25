@@ -336,6 +336,18 @@ export const es: Messages = {
       'Entendí que no comiste eso, así que no hay nada que añadir. Escribe solo lo que comiste.',
   },
 
+  favorites: {
+    title: 'Favoritos:',
+    edit: 'Editar',
+    editLabel: 'Editar favoritos',
+    showAll: (n) => `Ver todos (${n})`,
+    star: (name) => `Favorito: ${name}`,
+    added: (name) => `${name} está en tus favoritos. La próxima vez, basta un toque.`,
+    hint: 'Toca la estrella de lo que siempre comes. La próxima vez podrás añadirlo con un toque.',
+    sheetTitle: 'Tus favoritos',
+    sheetText: 'Toca la estrella para quitar un alimento de la lista.',
+  },
+
   mealForm: {
     newTitle: 'Registrar comida',
     editTitle: 'Editar comida',

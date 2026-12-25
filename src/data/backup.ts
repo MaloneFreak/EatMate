@@ -1,4 +1,5 @@
 import { isValidISODate } from '../domain/dates';
+import { withFavorite } from '../domain/favorites';
 import { parseGoal } from '../domain/goal';
 import { isGrade, isNova } from '../domain/grades';
 import { isFoodGroup } from '../domain/groups';
@@ -6,6 +7,7 @@ import { isMealType } from '../domain/meals';
 import type {
   AppSettings,
   CustomFood,
+  Favorite,
   FoodTag,
   Grade,
   Meal,
@@ -42,6 +44,7 @@ export const BACKUP_LIMITS = {
   aliases: 50,
   reports: 5_000,
   dismissedPeriods: 5_000,
+  favorites: 200,
   /** Identificadores (o app usa UUIDs, com 36 caracteres). */
   id: 100,
   /** Nome do perfil. */
@@ -189,6 +192,14 @@ function sanitizeCustomFood(raw: unknown): CustomFood | undefined {
   };
 }
 
+function sanitizeFavorites(raw: unknown): Favorite[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, BACKUP_LIMITS.favorites).reduce<Favorite[]>((list, item) => {
+    const name = isObject(item) ? clip(item.name) : undefined;
+    return name ? withFavorite(list, { name, foodId: id(item.foodId) }, true) : list;
+  }, []);
+}
+
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStringArray = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 /** Destaques: texto pronto (relatórios antigos, versão 1) ou chave da mensagem (versão 2). */
@@ -310,6 +321,7 @@ export function parseBackup(text: string): BackupFile {
       ? { name: profileName, createdAt: num(data.profile.createdAt) ?? Date.now() }
       : undefined;
   const goal = isObject(data.settings) ? parseGoal(data.settings.goal) : undefined;
+  const favorites = isObject(data.settings) ? sanitizeFavorites(data.settings.favorites) : [];
   const settings = isObject(data.settings)
     ? {
         ...(isDate(data.settings.weekAnchor)
@@ -321,6 +333,7 @@ export function parseBackup(text: string): BackupFile {
               .filter((p): p is string => typeof p === 'string' && p.length <= BACKUP_LIMITS.id)
           : [],
         ...(goal ? { goal } : {}),
+        ...(favorites.length ? { favorites } : {}),
       }
     : undefined;
   return {
@@ -377,6 +390,15 @@ async function importIntoDb(backup: BackupFile): Promise<void> {
     await updateSettings({
       weekAnchor: current.weekAnchor ?? backup.settings?.weekAnchor,
       ...(current.goal || !backup.settings?.goal ? {} : { goal: backup.settings.goal }),
+      // Soma as duas listas: nada do que a pessoa marcou se perde.
+      ...(backup.settings?.favorites
+        ? {
+            favorites: backup.settings.favorites.reduce(
+              (list, item) => withFavorite(list, item, true),
+              current.favorites ?? [],
+            ),
+          }
+        : {}),
       dismissedPeriods: [
         ...new Set([...current.dismissedPeriods, ...(backup.settings?.dismissedPeriods ?? [])]),
       ],

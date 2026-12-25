@@ -241,6 +241,24 @@ test('salvar volta para o início mesmo quando o app abriu direto no formulário
   await expect(page.getByRole('heading', { name: 'Olá, Pedro!' })).toBeVisible();
 });
 
+test('um registro aberto logo depois de salvar outro continua aberto', async ({ page }) => {
+  await onboard(page);
+  const input = page.getByRole('combobox', { name: 'O que você comeu?' });
+  const open = page.getByRole('link', { name: /Registrar refeição/ }).first();
+  await open.click();
+  await input.fill('banana');
+  await input.press('Enter');
+  await page.getByRole('button', { name: 'Salvar refeição' }).click();
+  await page.getByRole('heading', { name: 'Olá, Pedro!' }).waitFor();
+
+  await open.click();
+  await input.fill('arroz');
+  await input.press('Enter');
+  // Mais do que a espera de `useGoBack` (500 ms).
+  await page.waitForTimeout(800);
+  await expect(page.getByLabel('Quantidade de Arroz')).toBeVisible();
+});
+
 test('os registros não se perdem se o banco do navegador falhar antes de recarregar', async ({
   page,
 }) => {

@@ -25,6 +25,8 @@ import {
   saveMeal,
   saveProfileName,
   saveReportForPeriod,
+  setFavorite,
+  syncWithMirror,
   updateSettings,
 } from './repo';
 
@@ -240,6 +242,43 @@ describe('backup', () => {
     expect((await getSettings()).goal).toEqual(other);
   });
 
+  it('junta os favoritos do arquivo com os deste aparelho', async () => {
+    await setFavorite({ name: 'Arroz', foodId: 'arroz' }, true);
+    await setFavorite({ name: 'Café', foodId: 'cafe' }, true);
+    const backup = parseBackup(JSON.stringify(await exportBackup()));
+    await clearAllData();
+    expect((await getSettings()).favorites).toBeUndefined();
+
+    await setFavorite({ name: 'Banana', foodId: 'banana' }, true);
+    await setFavorite({ name: 'café', foodId: 'cafe' }, true);
+    await importBackup(backup);
+    expect((await getSettings()).favorites?.map((f) => f.name)).toEqual([
+      'Banana',
+      'café',
+      'Arroz',
+    ]);
+  });
+
+  it('lê só favoritos válidos, sem repetir', () => {
+    const read = (favorites: unknown) =>
+      parseBackup(JSON.stringify({ app: 'eatmate', meals: [], settings: { favorites } })).settings
+        ?.favorites;
+    expect(
+      read([
+        { name: ' Arroz ', foodId: 'arroz', extra: 1 },
+        { name: 'arroz' },
+        { name: '' },
+        { foodId: 'cafe' },
+        'Café',
+        null,
+        { name: 'x'.repeat(10_000), foodId: 'x'.repeat(10_000) },
+      ]),
+    ).toEqual([{ name: 'Arroz', foodId: 'arroz' }, { name: 'x'.repeat(BACKUP_LIMITS.text) }]);
+    expect(read('Arroz')).toBeUndefined();
+    const many = Array.from({ length: BACKUP_LIMITS.favorites + 5 }, (_, i) => ({ name: `f${i}` }));
+    expect(read(many)).toHaveLength(BACKUP_LIMITS.favorites);
+  });
+
   it('recusa arquivos que não são backup', () => {
     expect(() => parseBackup('não é json')).toThrow(new BackupError('invalidJson'));
     expect(() => parseBackup('{"foo": 1}')).toThrow(new BackupError('notEatmate'));
@@ -325,5 +364,22 @@ describe('backup com relatórios corrompidos', () => {
       JSON.stringify({ ...backup, reports: [valid, broken, { id: 'x' }] }),
     );
     expect(parsed.reports.map((r) => r.id)).toEqual([valid.id]);
+  });
+});
+
+describe('favoritos', () => {
+  it('toques seguidos não se atropelam', async () => {
+    const items = ['Arroz', 'Feijão', 'Café'].map((name) => ({ name }));
+    await Promise.all(items.map((item) => setFavorite(item, true)));
+    expect((await getSettings()).favorites).toEqual(items);
+    await Promise.all([setFavorite(items[0]!, false), setFavorite(items[1]!, false)]);
+    expect((await getSettings()).favorites).toEqual([items[2]]);
+  });
+
+  it('voltam da cópia de segurança local se o banco se perder', async () => {
+    await setFavorite({ name: 'Arroz', foodId: 'arroz' }, true);
+    await db.kv.clear();
+    await syncWithMirror();
+    expect((await getSettings()).favorites).toEqual([{ name: 'Arroz', foodId: 'arroz' }]);
   });
 });

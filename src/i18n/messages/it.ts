@@ -331,6 +331,18 @@ export const it: Messages = {
       'Ho capito che non l’hai mangiato, quindi non c’è niente da aggiungere. Scrivi solo quello che hai mangiato.',
   },
 
+  favorites: {
+    title: 'Preferiti:',
+    edit: 'Modifica',
+    editLabel: 'Modifica i preferiti',
+    showAll: (n) => `Vedi tutti (${n})`,
+    star: (name) => `Preferito: ${name}`,
+    added: (name) => `${name} è tra i preferiti. La prossima volta basta un tocco.`,
+    hint: 'Tocca la stella di quello che mangi sempre. La prossima volta lo aggiungi con un tocco.',
+    sheetTitle: 'I tuoi preferiti',
+    sheetText: 'Tocca la stella per togliere un alimento dalla lista.',
+  },
+
   mealForm: {
     newTitle: 'Registra un pasto',
     editTitle: 'Modifica pasto',

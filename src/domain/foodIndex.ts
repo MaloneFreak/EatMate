@@ -86,6 +86,11 @@ export class FoodIndex {
     return this.byKey.get(foodKey(text, this.singularize));
   }
 
+  /** Alimento de um item salvo; se ele não existe mais, procura de novo pelo nome. */
+  resolveId(name: string, id: string | undefined): string | undefined {
+    return this.get(id) ? id : (this.lookup(name)?.food.id ?? id);
+  }
+
   /** Palavras de alimentos parecidas com uma palavra desconhecida, da mais para a menos parecida. */
   similarWords(word: string, extra = 0): SimilarWord[] {
     const vocabulary = this.getVocabulary();

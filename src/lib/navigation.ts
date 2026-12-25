@@ -14,10 +14,13 @@ export function useGoBack(fallback = '/') {
       void navigate(fallback, { replace: true });
       return;
     }
-    const before = window.location.href;
-    void navigate(-1);
-    window.setTimeout(() => {
-      if (window.location.href === before) void navigate(fallback, { replace: true });
+    const timer = window.setTimeout(() => {
+      window.removeEventListener('popstate', done);
+      void navigate(fallback, { replace: true });
     }, 500);
+    // Voltou: sem cancelar, quem abrisse logo outro registro (o mesmo endereço) sairia dele.
+    const done = () => window.clearTimeout(timer);
+    window.addEventListener('popstate', done, { once: true });
+    void navigate(-1);
   }, [navigate, fallback]);
 }

@@ -29,7 +29,7 @@ You can also do it from inside the app, in **Profile → Install the app**.
 ## ✍️ How to use it
 
 1. **Tell it what to call you.** That's it — no email, no password.
-2. **Tap "Log a meal"** and write what you ate in your own words: _"chicken, rice, beans and a glass of orange juice"_. EatMate splits the foods, suggests as you type and shows each food's grade. Log right away or later, picking any past day. Having the usual? Tap **Repeat** on the home screen.
+2. **Tap "Log a meal"** and write what you ate in your own words: _"chicken, rice, beans and a glass of orange juice"_. EatMate splits the foods, suggests as you type and shows each food's grade. Log right away or later, picking any past day. Having the usual? Tap **Repeat** on the home screen, or the **star** next to a food to add it with one tap next time.
 3. **Made a mistake?** In **History** you can see every day and edit or delete any meal.
 4. **After 7 days** of logging, the **thermometer** appears on the home screen with your score (0–100 and A–E).
 5. **Tap the thermometer** to open the full report: what went well, what to watch, fruits and vegetables, ultra-processed foods, meal regularity and a diary of everything you ate. Use the buttons to **copy it for an AI**, **save it as a PDF** for your dietitian or **share** it on WhatsApp.

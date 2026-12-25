@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
+import { FavoriteChips, FavoriteStar } from '../components/Favorites';
 import { FoodInput } from '../components/FoodInput';
 import { FoodBadge, GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
@@ -13,6 +14,7 @@ import { useData } from '../data/DataProvider';
 import { uid } from '../data/db';
 import { classifyFood, deleteMeal, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
+import { favoriteKey, favoriteOptions, type FavoriteOption } from '../domain/favorites';
 import { isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
 import { parseFoodText, type ParsedItem } from '../domain/parser';
@@ -41,6 +43,9 @@ interface Draft {
   items: DraftItem[];
   notes: string;
 }
+
+/** A partir de quantos registros um alimento é de costume. */
+const FREQUENT_USES = 3;
 
 export function MealFormScreen() {
   const { id } = useParams();
@@ -111,7 +116,7 @@ function fromMeal(meal: Meal): Draft {
 }
 
 function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
-  const { meals, index, usage } = useData();
+  const { meals, index, usage, settings } = useData();
   const toast = useToast();
   const confirm = useConfirm();
   const i18n = useI18n();
@@ -160,7 +165,33 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
     (m) => m.date === draft.date && m.type === draft.type && m.id !== draft.id,
   );
 
-  // Alimentos que a pessoa costuma registrar nesta refeição.
+  const inMeal = useMemo(() => new Set(draft.items.map((i) => favoriteKey(i.name))), [draft.items]);
+  // O que a pessoa marca com a estrela aqui já está na refeição e só vira botão na próxima:
+  // um botão novo acima da lista empurraria os itens, e o toque seguinte erraria o alvo.
+  const [known, setKnown] = useState<Set<string>>();
+  if (!known && settings) {
+    setKnown(new Set(settings.favorites?.map((f) => favoriteKey(f.name))));
+  }
+  const favorites = useMemo(
+    () =>
+      favoriteOptions(settings?.favorites ?? [], meals, draft.type, index).filter(
+        ({ key }) => known?.has(key) || !inMeal.has(key),
+      ),
+    [settings?.favorites, meals, draft.type, index, known, inMeal],
+  );
+  const toggleFavorite = ({ key, ...item }: FavoriteOption, on: boolean) => {
+    if (on) addItems([item]);
+    else {
+      setDraft((d) => ({ ...d, items: d.items.filter((i) => favoriteKey(i.name) !== key) }));
+    }
+  };
+  // Quem ainda não tem favoritos descobre a estrela quando repete um alimento.
+  const suggestStar =
+    !!settings &&
+    !settings.favorites?.length &&
+    draft.items.some((i) => i.foodId && (usage.get(i.foodId) ?? 0) >= FREQUENT_USES);
+
+  // Alimentos que a pessoa costuma registrar nesta refeição, fora os favoritos.
   const frequent = useMemo(() => {
     const counts = new Map<string, { name: string; count: number }>();
     for (const meal of meals) {
@@ -174,13 +205,13 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
         });
       }
     }
-    const inDraft = new Set(draft.items.map((i) => i.foodId));
+    const shown = new Set([...draft.items, ...favorites].map((i) => i.foodId));
     return [...counts.entries()]
-      .filter(([foodId]) => !inDraft.has(foodId) && index.get(foodId))
+      .filter(([foodId]) => !shown.has(foodId) && index.get(foodId))
       .sort((a, b) => b[1].count - a[1].count)
       .slice(0, 8)
       .map(([foodId, { name }]) => ({ foodId, name }));
-  }, [meals, draft.type, draft.items, index]);
+  }, [meals, draft.type, draft.items, favorites, index]);
 
   // Com a lista ainda vazia, oferece repetir uma refeição inteira.
   const repeatable = useMemo(
@@ -362,6 +393,8 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           <p className="field-hint">{m.hint}</p>
         </div>
 
+        <FavoriteChips options={favorites} selected={inMeal} onToggle={toggleFavorite} />
+
         {draft.items.length > 0 ? (
           <ul className="item-list" aria-label={m.items}>
             {draft.items.map((item) => {
@@ -410,6 +443,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
                       onChange={(e) => updateItem(item.key, { quantity: e.target.value })}
                     />
                   </div>
+                  <FavoriteStar item={item} />
                   <button
                     type="button"
                     className="icon-btn small"
@@ -425,6 +459,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
         ) : (
           <p className="muted small">{m.empty}</p>
         )}
+        {suggestStar && <p className="muted small">{t.favorites.hint}</p>}
 
         {quality && (
           <p className="meal-quality">

@@ -300,6 +300,18 @@ export const en: Messages = {
       'It sounds like you didn’t eat that, so there’s nothing to add. Just write what you did eat.',
   },
 
+  favorites: {
+    title: 'Favorites:',
+    edit: 'Edit',
+    editLabel: 'Edit favorites',
+    showAll: (n) => `See all (${n})`,
+    star: (name) => `Favorite: ${name}`,
+    added: (name) => `${name} is in your favorites. Next time, it’s just one tap.`,
+    hint: 'Tap the star on foods you always eat. Next time, you can add them with one tap.',
+    sheetTitle: 'Your favorites',
+    sheetText: 'Tap the star to take a food off the list.',
+  },
+
   mealForm: {
     newTitle: 'Log a meal',
     editTitle: 'Edit meal',
