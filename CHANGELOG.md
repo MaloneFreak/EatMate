@@ -2,6 +2,22 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.0] - 2026-12-24
+
+### Novidades
+
+- **Meta da semana:** escolha um objetivo simples e em quantos dias quer cumpri-lo, como "4 porções de frutas e verduras por dia, em 5 dias" ou "sem bebidas adoçadas, em 4 dias". A tela inicial mostra os 7 dias da meta, o que falta hoje e como foi a semana anterior.
+  - São sete objetivos: frutas e verduras, feijão, café da manhã, e dias sem bebidas adoçadas, doces, embutidos ou salgadinhos. Ao escolher, você vê como foram os seus últimos 7 dias, e o app sugere um passo possível, não o ideal de uma vez.
+  - A semana começa no dia em que você escolhe e depois recomeça sozinha. O andamento sai das refeições registradas: corrigir um dia corrige a meta também.
+  - É opcional. O convite aparece depois de 3 dias de registros e some com **Agora não**. Dá para escolher, mudar ou remover a meta em **Perfil**.
+- **Trocas que ajudam:** o relatório atual mostra até três trocas a partir do que você mais repetiu na semana, como refrigerante por água ou biscoito recheado por fruta. Cada uma vem com alternativas e com os pontos que renderia na sua nota, calculados com os seus próprios registros.
+  - O que apareceu só uma vez não gera sugestão, e o que você já costuma comer aparece primeiro entre as alternativas.
+  - Na tela inicial, dia sim, dia não, a dica do dia dá lugar a uma dessas trocas.
+
+### Correções
+
+- **Açúcar e mel não contam mais como doce no relatório.** Antes, "café com leite e açúcar" contava como um dia com doces, mas "café com açúcar" não. Agora nenhum dos dois conta. A nota não muda.
+
 ## [1.5.0] - 2026-12-24
 
 ### Novidades
@@ -112,6 +128,7 @@ Primeira versão do EatMate. 🎉
 - **Privacidade:** sem cadastro e sem servidor — os dados ficam só no seu aparelho. Backup e restauração para trocar de celular.
 - Tema claro e escuro, alimentos personalizados e um relatório de exemplo para ver como tudo funciona antes dos 7 dias.
 
+[1.6.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.0
 [1.5.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.5.0
 [1.4.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.4.0
 [1.3.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.3.0

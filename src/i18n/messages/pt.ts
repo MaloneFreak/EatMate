@@ -1,6 +1,8 @@
+import type { AvoidGoalKey, GoalDayStatus } from '../../domain/goal';
 import type { ClassifyKey } from '../../domain/groups';
 import type {
   FoodGroup,
+  GoalKey,
   Grade,
   InsightKey,
   MarkerKey,
@@ -507,6 +509,84 @@ export const pt = {
         ? `Igual a ${date}`
         : `${points > 0 ? '+' : '−'}${Math.abs(points)} ${Math.abs(points) === 1 ? 'ponto' : 'pontos'} desde ${date}`,
     explain: 'Cada ponto é a nota dos 7 dias até aquela data, a mesma do termômetro.',
+  },
+
+  goal: {
+    title: 'Meta da semana',
+    invite: 'Escolha um objetivo simples, como comer feijão em 5 dias, e acompanhe por aqui.',
+    choose: 'Escolher meta',
+    later: 'Agora não',
+    laterNote: 'Quando quiser, escolha uma meta em Perfil.',
+    change: 'Mudar meta',
+    names: {
+      frutas_verduras: 'Frutas e verduras',
+      feijao: 'Feijão e outras leguminosas',
+      cafe_manha: 'Café da manhã',
+      adocadas: 'Sem bebidas adoçadas',
+      doces: 'Sem doces',
+      embutidos: 'Sem hambúrguer e embutidos',
+      salgadinhos: 'Sem salgadinhos',
+    } satisfies Record<GoalKey, string>,
+    /** O que tira o dia da meta: um teste garante que o app conta mesmo cada exemplo. */
+    examples: {
+      adocadas: 'Refrigerante, suco de caixinha, achocolatado, cappuccino e energético.',
+      doces: 'Chocolate, bolo, sorvete, biscoito doce, brigadeiro e geleia.',
+      embutidos: 'Hambúrguer, linguiça, salsicha, bacon, presunto e salame.',
+      salgadinhos: 'Salgadinho, biscoito salgado e macarrão instantâneo.',
+    } satisfies Record<AvoidGoalKey, string>,
+    servingsPerDay: (n: number) => `${n} porções de frutas e verduras por dia`,
+    progress: (done: number, target: number) => `${done} de ${days(target)}`,
+    reached: (done: number) => `Meta cumprida: ${days(done)}`,
+    outOfReach: (next: string) =>
+      `A meta não fecha mais nesta semana, mas cada dia ainda vale. A próxima começa em ${next}.`,
+    todayServings: (n: number, goal: number, f: Format) =>
+      `Hoje: ${f.decimal(n)} de ${goal} porções`,
+    todayDone: 'Hoje já conta',
+    todayOpen: 'Hoje ainda falta',
+    todayEmpty: 'Hoje ainda não tem registro',
+    todayAvoiding: 'Hoje, tudo certo até agora',
+    todayMissed: 'Hoje não conta, amanhã é outro dia',
+    previous: (done: number, reached: boolean) =>
+      `Semana anterior: ${days(done)}${reached ? ', meta cumprida' : ''}`,
+    dayStatus: {
+      feito: 'conta para a meta',
+      aberto: 'ainda pode contar',
+      nao: 'não contou',
+      futuro: 'ainda não chegou',
+    } satisfies Record<GoalDayStatus, string>,
+    pickTitle: 'Escolha uma meta',
+    pickText: 'Uma só, para ficar fácil de acompanhar.',
+    pickBaseline: 'Cada opção mostra como foram os seus últimos 7 dias.',
+    baseline: (done: number, registered: number) =>
+      `${done} de ${registered} ${registered === 1 ? 'dia registrado' : 'dias registrados'}`,
+    baselineServings: (n: number, f: Format) =>
+      `Média de ${f.decimal(n)} ${n >= 2 ? 'porções' : 'porção'} por dia`,
+    servingHint: 'Uma fruta vale uma porção. A salada do almoço, também.',
+    servings: 'Quantas porções por dia?',
+    days: 'Em quantos dias da semana?',
+    week: (start: string, end: string) =>
+      `A semana da meta vai de ${start} a ${end} e depois recomeça sozinha.`,
+    avoidNote: 'Só contam os dias com registro, depois que o dia termina.',
+    save: 'Salvar meta',
+    saved: 'Meta salva!',
+    other: 'Escolher outra meta',
+    remove: 'Remover meta',
+    removed: 'Meta removida.',
+    none: 'Você ainda não escolheu uma meta.',
+    summary: (goal: string, target: number) => `${goal}, em ${days(target)} da semana`,
+  },
+
+  swaps: {
+    title: 'Trocas que ajudam',
+    text: 'O que mais se repetiu nestes 7 dias. Os pontos são da primeira opção, trocando todas as vezes.',
+    times: (n: number) => times(n),
+    gain: (n: number) => `+${n} pontos`,
+    swapFor: 'Troque por',
+    all: (from: number, to: number) =>
+      `Com todas elas, a nota iria de **${from}** para **${to}**. São ideias: fique com as que fazem sentido para você.`,
+    today: 'Troca do dia',
+    todayText: 'Os pontos são na nota dos 7 dias, trocando todas as vezes.',
+    seeAll: 'Ver as trocas',
   },
 
   reports: {

@@ -3,6 +3,7 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
+import { GoalSheet } from '../components/GoalSheet';
 import { FoodBadge } from '../components/GradeBadge';
 import { LanguagePicker } from '../components/LanguagePicker';
 import { PageHeader } from '../components/PageHeader';
@@ -23,6 +24,7 @@ import type { ClassifyOption } from '../domain/groups';
 import { SCORE_WEIGHTS } from '../domain/scoring';
 import type { BackupReminder, CustomFood, ScoreComponentKey } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { goalTitle } from '../lib/goalTitle';
 import { isIOS, isStandalone, useInstallPrompt } from '../lib/install';
 import { saveBackup } from '../lib/saveBackup';
 import { canShareFiles } from '../lib/share';
@@ -41,6 +43,7 @@ export function ProfileScreen() {
   const [theme, setTheme] = useState<ThemePreference>(getThemePreference);
   const [reclassify, setReclassify] = useState<CustomFood | null>(null);
   const [shareFiles] = useState(canShareFiles);
+  const [choosingGoal, setChoosingGoal] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const { available: canInstall, install } = useInstallPrompt();
 
@@ -56,6 +59,7 @@ export function ProfileScreen() {
     setThemePreference(value);
   };
 
+  const goal = settings?.goal;
   const reminder = settings?.backupReminder ?? DEFAULT_BACKUP_REMINDER;
 
   const doSave = async (via: 'share' | 'download') => {
@@ -142,6 +146,17 @@ export function ProfileScreen() {
           {p.saveName}
         </button>
       </form>
+
+      <section className="card stack-sm" aria-labelledby="goal-title">
+        <h2 id="goal-title">{t.goal.title}</h2>
+        <p className="muted">
+          {goal ? t.goal.summary(goalTitle(goal, t), goal.days) : t.goal.none}
+        </p>
+        <button type="button" className="btn btn-secondary" onClick={() => setChoosingGoal(true)}>
+          {goal ? t.goal.change : t.goal.choose}
+        </button>
+        {choosingGoal && <GoalSheet onClose={() => setChoosingGoal(false)} />}
+      </section>
 
       <section className="card stack-sm" aria-labelledby="language-title">
         <h2 id="language-title">{p.language}</h2>

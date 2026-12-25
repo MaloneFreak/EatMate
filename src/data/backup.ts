@@ -1,4 +1,5 @@
 import { isValidISODate } from '../domain/dates';
+import { parseGoal } from '../domain/goal';
 import { isGrade, isNova } from '../domain/grades';
 import { isFoodGroup } from '../domain/groups';
 import { isMealType } from '../domain/meals';
@@ -308,6 +309,7 @@ export function parseBackup(text: string): BackupFile {
     isObject(data.profile) && profileName
       ? { name: profileName, createdAt: num(data.profile.createdAt) ?? Date.now() }
       : undefined;
+  const goal = isObject(data.settings) ? parseGoal(data.settings.goal) : undefined;
   const settings = isObject(data.settings)
     ? {
         ...(isDate(data.settings.weekAnchor)
@@ -318,6 +320,7 @@ export function parseBackup(text: string): BackupFile {
               .slice(0, BACKUP_LIMITS.dismissedPeriods)
               .filter((p): p is string => typeof p === 'string' && p.length <= BACKUP_LIMITS.id)
           : [],
+        ...(goal ? { goal } : {}),
       }
     : undefined;
   return {
@@ -373,6 +376,7 @@ async function importIntoDb(backup: BackupFile): Promise<void> {
     const exportedAt = Date.parse(backup.exportedAt);
     await updateSettings({
       weekAnchor: current.weekAnchor ?? backup.settings?.weekAnchor,
+      ...(current.goal || !backup.settings?.goal ? {} : { goal: backup.settings.goal }),
       dismissedPeriods: [
         ...new Set([...current.dismissedPeriods, ...(backup.settings?.dismissedPeriods ?? [])]),
       ],

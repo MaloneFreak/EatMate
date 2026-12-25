@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDays } from '../domain/dates';
 import { FoodIndex } from '../domain/foodIndex';
 import { CLASSIFY_OPTIONS } from '../domain/groups';
+import type { WeeklyGoal } from '../domain/types';
 import {
   BACKUP_LIMITS,
   BackupError,
@@ -23,6 +24,7 @@ import {
   saveMeal,
   saveProfileName,
   saveReportForPeriod,
+  updateSettings,
 } from './repo';
 
 async function logDays(start: string, count: number, text = 'Arroz') {
@@ -191,6 +193,20 @@ describe('backup', () => {
     // Importar de novo não duplica.
     await importBackup(parseBackup(JSON.stringify(backup)));
     expect(await db.meals.count()).toBe(8);
+  });
+
+  it('traz a meta da semana, sem trocar a que já foi escolhida neste aparelho', async () => {
+    const goal: WeeklyGoal = { key: 'doces', days: 5, since: '2026-10-01' };
+    await updateSettings({ goal });
+    const backup = parseBackup(JSON.stringify(await exportBackup()));
+    await clearAllData();
+    await importBackup(backup);
+    expect((await getSettings()).goal).toEqual(goal);
+
+    const other: WeeklyGoal = { key: 'feijao', days: 3, since: '2026-10-05' };
+    await updateSettings({ goal: other });
+    await importBackup(backup);
+    expect((await getSettings()).goal).toEqual(other);
   });
 
   it('recusa arquivos que não são backup', () => {
