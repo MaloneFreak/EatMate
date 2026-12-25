@@ -1,9 +1,8 @@
-import { dateRange, diffDays } from './dates';
+import { diffDays, type Clock } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { isScored } from './groups';
-import { groupByDate } from './meals';
 import type { Period } from './periods';
-import { computeScore, scoreDay, type ScoreDay } from './scoring';
+import { computeScore, scorePeriod, type ScoreDay } from './scoring';
 import type { Food, Grade, Meal, ScoredFood, ScoredGroup } from './types';
 
 /*
@@ -149,11 +148,13 @@ const swapIn = (days: ScoreDay[], from: ScoredFood, to: ScoredFood): ScoreDay[] 
  * não houver nenhuma que valha a pena. `meals` pode ter refeições de qualquer data: elas
  * dizem o que a pessoa já come, para sugerir primeiro algo que faz parte da vida dela.
  */
-export function findSwaps(meals: Meal[], index: FoodIndex, period: Period): SwapPlan | null {
-  const byDate = groupByDate(meals);
-  const days = dateRange(period.start, period.end).map((date) =>
-    scoreDay(date, byDate.get(date) ?? [], index),
-  );
+export function findSwaps(
+  meals: Meal[],
+  index: FoodIndex,
+  period: Period,
+  clock?: Clock,
+): SwapPlan | null {
+  const days = scorePeriod(meals, index, period, clock);
   const total = (list: ScoreDay[]) => computeScore(list)?.total ?? 0;
   const score = total(days);
 

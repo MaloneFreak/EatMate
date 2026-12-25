@@ -93,7 +93,7 @@ Os três primeiros critérios usam **porções**, não o número de itens. As re
 - **Temperos** (alho, cebola, cheiro-verde, limão, sal e adoçante) não são porção de fruta ou verdura e têm meio peso nas médias. **Água, café e chá** valem sempre 1: beber mais não dilui o resto.
 - **As medidas dos seis idiomas ficam numa tabela só**, porque a quantidade é salva como foi digitada e a pessoa pode trocar de idioma. Ao incluir uma unidade em `lang/`, inclua também em `servings.ts` (um teste avisa se faltar).
 
-**A nota de hoje é parcial.** Enquanto o dia não acaba, as metas de frutas e verduras, variedade e regularidade valem um terço por refeição principal que já passou (`mainMealsSoFar`, em `meals.ts`); com o jantar registrado, a conta é a do dia completo. Isso vale para a tela inicial, o dia, o histórico e as notas por dia do relatório ao vivo. A nota dos 7 dias e os relatórios salvos usam sempre dias completos.
+**A nota de hoje é parcial.** Enquanto o dia não acaba, as metas de frutas e verduras, variedade e regularidade valem um terço por refeição principal que já passou (`mainMealsSoFar`, em `meals.ts`); com o jantar registrado, a conta é a do dia completo. Isso vale para toda nota que inclui hoje: a do dia e a dos 7 dias, no termômetro, no gráfico de evolução, nas trocas e no relatório. Nos 7 dias, hoje pesa como a parte do dia que já passou: de manhã, a média é de 6 dias e um terço. Um relatório salvo no meio do dia guarda a nota que estava na tela; gerado de novo depois, conta o dia inteiro.
 
 Ao mudar o cálculo, aumente `SCORE_VERSION` em `scoring.ts`: os relatórios salvos não mudam sozinhos, mas aparecem como desatualizados, com o aviso de que o cálculo mudou.
 

@@ -243,4 +243,21 @@ describe('nota do dia em andamento', () => {
     expect(regularity('14:00')).toBe(100);
     expect(regularity('19:00')).toBe(50);
   });
+
+  it('numa semana, hoje pesa só pelo que já passou', () => {
+    const full: [MealType, string][] = [breakfast, lunch, dinner];
+    const week = days(full, full, full, full, full, full, [breakfast]);
+    const score = (dueMeals?: MealType[]) =>
+      computeScore(week.map((d, i) => (i === 6 && dueMeals ? { ...d, dueMeals } : d)))!;
+    // 6 dias e um terço: 19 refeições principais, e porções por dia na mesma medida.
+    const morning = score(['cafe_manha']);
+    expect(morning.facts.mainMealsShare).toBe(1);
+    expect(score().facts.mainMealsShare).toBeCloseTo(19 / 21);
+    expect(morning.facts.fvPerDay * (19 / 3)).toBeCloseTo(score().facts.fvPerDay * 7);
+    expect(morning.facts.varietyTarget).toBe(18);
+    // Pular o café pesa uma refeição em 19, e não o dia inteiro.
+    const skipped = days(full, full, full, full, full, full, [lunch]);
+    skipped[6]!.dueMeals = ['cafe_manha', 'almoco'];
+    expect(computeScore(skipped)!.facts.mainMealsShare).toBeCloseTo(19 / 20);
+  });
 });

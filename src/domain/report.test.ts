@@ -3,6 +3,7 @@ import type { Clock } from './dates';
 import { buildDemoMeals } from './demo';
 import { insightText, reportToAIPrompt, reportToMarkdown } from './exportText';
 import { FoodIndex } from './foodIndex';
+import { periodEndingOn } from './periods';
 import { buildReport } from './report';
 import type { Meal } from './types';
 import { createFormat } from '../i18n/format';
@@ -58,8 +59,60 @@ describe('buildReport', () => {
     const full = build();
     expect(live.days[6]!.score!).toBeGreaterThan(full.days[6]!.score!);
     expect(live.days.slice(0, 6)).toEqual(full.days.slice(0, 6));
-    // A nota dos 7 dias não muda.
-    expect(live.score).toEqual(full.score);
+    // Na nota dos 7 dias também: nem as metas nem o destaque de refeições cobram o resto de hoje.
+    expect(live.score!.total).toBeGreaterThan(full.score!.total);
+    expect(live.score!.facts.mainMealsShare).toBeGreaterThan(full.score!.facts.mainMealsShare);
+    // À noite, com tudo registrado, é a mesma conta de um dia completo.
+    const whole = { meals, index, period, profileName: 'Pedro' };
+    expect(buildReport({ ...whole, clock: { today: period.end, now: '21:00' } })).toEqual(
+      buildReport(whole),
+    );
+  });
+
+  it('o jantar que ainda não aconteceu não conta como refeição sem registro', () => {
+    const without = (type: string, ...dates: string[]) =>
+      meals.filter((m) => m.type !== type || !dates.includes(m.date));
+    const skipped = (now: string) =>
+      buildReport({
+        meals: without('jantar', '2026-10-13', '2026-10-15', period.end),
+        index,
+        period,
+        profileName: '',
+        clock: { today: period.end, now },
+      }).attention.find((i) => i.key === 'skipped_meals')?.n;
+    expect(skipped('15:00')).toBeUndefined();
+    // No dia seguinte, o jantar de ontem ficou mesmo sem registro.
+    expect(
+      buildReport({
+        meals: without('jantar', '2026-10-13', '2026-10-15', period.end),
+        index,
+        period,
+        profileName: '',
+        clock: { today: '2026-10-19', now: '08:00' },
+      }).attention.find((i) => i.key === 'skipped_meals')?.n,
+    ).toBe(3);
+  });
+
+  it('comendo igual toda semana, registrar o café da manhã não derruba a nota', () => {
+    const weeks = ['2026-10-11', '2026-10-18'].flatMap((end) =>
+      buildDemoMeals(end, index).map((m) => ({ ...m, id: `${end}-${m.id}` })),
+    );
+    const total = (list: Meal[], end: string, clock: Clock) =>
+      buildReport({ meals: list, index, period: periodEndingOn(end), profileName: '', clock })
+        .score!.total;
+    const changes = [12, 13, 14, 15, 16, 17, 18].map((day) => {
+      const clock = { today: `2026-10-${day}`, now: '08:30' };
+      const before = weeks.filter((m) => m.date < clock.today);
+      const breakfast = weeks.filter((m) => m.date === clock.today && m.type === 'cafe_manha');
+      return (
+        total([...before, ...breakfast], clock.today, clock) -
+        total(before, `2026-10-${day - 1}`, clock)
+      );
+    });
+    // O dia que sai da conta e o café de hoje mexem um pouco na nota, para cima ou para baixo.
+    const average = changes.reduce((sum, c) => sum + c, 0) / changes.length;
+    expect(Math.abs(average)).toBeLessThan(0.5);
+    expect(Math.min(...changes)).toBeGreaterThanOrEqual(-2);
   });
 
   it('considera a quantidade digitada na nota do dia', () => {

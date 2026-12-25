@@ -484,7 +484,7 @@ export const es: Messages = {
     title: 'Últimos 7 días',
     live: 'En vivo',
     notice:
-      'Este informe se actualiza solo a medida que registras. Al final de cada semana, se guarda una copia en tu historial de informes.',
+      'Este informe se actualiza solo a medida que registras, y las comidas que aún faltan hoy no bajan la nota. Al final de cada semana, se guarda una copia en tu historial de informes.',
     exportTitle: 'Informe de alimentación',
     savedInHistory: 'Guardado en el historial',
     updateInHistory: 'Actualizar en el historial',

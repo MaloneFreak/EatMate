@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addDays } from '../domain/dates';
 import { FoodIndex } from '../domain/foodIndex';
 import { CLASSIFY_OPTIONS } from '../domain/groups';
+import { buildReport } from '../domain/report';
 import type { WeeklyGoal } from '../domain/types';
 import {
   BACKUP_LIMITS,
@@ -93,6 +94,36 @@ describe('relatórios semanais automáticos', () => {
     expect(a.id).toBe(b.id);
     expect(a.kind).toBe('personalizado');
     expect(await db.reports.count()).toBe(1);
+  });
+});
+
+describe('relatório salvo com o dia em andamento', () => {
+  afterEach(() => void vi.useRealTimers());
+
+  it('guarda a nota que estava na tela', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 7, 8, 30) });
+    // Seis dias completos e, hoje, só o café da manhã.
+    for (const day of [1, 2, 3, 4, 5, 6, 7]) {
+      for (const type of ['cafe_manha', 'almoco', 'jantar'] as const) {
+        if (day === 7 && type !== 'cafe_manha') continue;
+        const items = ['mamao', 'arroz', 'salada'].map((id) => ({ name: id, foodId: id }));
+        await saveMeal({ date: `2026-10-0${day}`, type, items });
+      }
+    }
+    const period = { start: '2026-10-01', end: '2026-10-07' };
+    const onScreen = buildReport({
+      meals: await db.meals.toArray(),
+      index: new FoodIndex(),
+      period,
+      profileName: '',
+      clock: { today: '2026-10-07', now: '08:30' },
+    });
+    const morning = await saveReportForPeriod(period);
+    expect(morning.data).toEqual(onScreen);
+    // Gerado de novo no dia seguinte, conta o dia inteiro.
+    vi.setSystemTime(new Date(2026, 9, 8, 8, 30));
+    const nextDay = await saveReportForPeriod(period);
+    expect(nextDay.data.score!.total).toBeLessThan(morning.data.score!.total);
   });
 });
 

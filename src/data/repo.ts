@@ -1,4 +1,4 @@
-import { todayISO } from '../domain/dates';
+import { nowTime, todayISO } from '../domain/dates';
 import { FoodIndex } from '../domain/foodIndex';
 import type { ClassifyOption } from '../domain/groups';
 import {
@@ -240,7 +240,8 @@ function makeReport(
     endDate: period.end,
     generatedAt: Date.now(),
     fingerprint: periodFingerprint(context.meals, context.index, period),
-    data: buildReport({ ...context, period }),
+    // Com a hora de agora: salvo no meio do dia, o relatório tem a mesma nota da tela.
+    data: buildReport({ ...context, period, clock: { today: todayISO(), now: nowTime() } }),
   };
 }
 

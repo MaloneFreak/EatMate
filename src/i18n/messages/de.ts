@@ -498,7 +498,7 @@ export const de: Messages = {
     title: 'Letzte 7 Tage',
     live: 'Live',
     notice:
-      'Dieser Bericht aktualisiert sich automatisch, während du einträgst. Am Ende jeder Woche wird eine Kopie in deinem Berichtsverlauf gespeichert.',
+      'Dieser Bericht aktualisiert sich automatisch, während du einträgst, und Mahlzeiten, die heute noch kommen, senken die Note nicht. Am Ende jeder Woche wird eine Kopie in deinem Berichtsverlauf gespeichert.',
     exportTitle: 'Ernährungsbericht',
     savedInHistory: 'Im Verlauf gespeichert',
     updateInHistory: 'Im Verlauf aktualisieren',

@@ -479,7 +479,7 @@ export const pt = {
     title: 'Últimos 7 dias',
     live: 'Ao vivo',
     notice:
-      'Este relatório se atualiza sozinho conforme você registra. Ao fim de cada semana, uma cópia é guardada no seu histórico de relatórios.',
+      'Este relatório se atualiza sozinho conforme você registra, e as refeições que ainda faltam hoje não baixam a nota. Ao fim de cada semana, uma cópia é guardada no seu histórico de relatórios.',
     exportTitle: 'Relatório alimentar',
     savedInHistory: 'Salvo no histórico',
     updateInHistory: 'Atualizar no histórico',

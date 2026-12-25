@@ -495,7 +495,7 @@ export const fr: Messages = {
     title: '7 derniers jours',
     live: 'En direct',
     notice:
-      'Ce rapport se met à jour automatiquement au fil de vos enregistrements. À la fin de chaque semaine, une copie est conservée dans votre historique de rapports.',
+      'Ce rapport se met à jour automatiquement au fil de vos enregistrements, et les repas encore à venir aujourd’hui ne font pas baisser la note. À la fin de chaque semaine, une copie est conservée dans votre historique de rapports.',
     exportTitle: 'Rapport alimentaire',
     savedInHistory: 'Enregistré dans l’historique',
     updateInHistory: 'Mettre à jour dans l’historique',
