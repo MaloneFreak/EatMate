@@ -81,6 +81,58 @@ describe('parseFoodText', () => {
     });
   });
 
+  it('entende frações, metades e dúzias', () => {
+    const quantities = (text: string) =>
+      parse(text).map((i) => [i.name, i.quantity].filter(Boolean).join(': '));
+    expect(quantities('metade de um abacate')).toEqual(['Abacate: metade']);
+    expect(quantities('metade da pizza e meio mamão')).toEqual(['Pizza: metade', 'Mamão: meio']);
+    expect(quantities('abacate (metade)')).toEqual(['Abacate: metade']);
+    expect(quantities('metade de uma xícara de arroz')).toEqual(['Arroz: 1/2 xícara']);
+    expect(quantities('metade de 3 pizzas')).toEqual(['Pizza: 1 1/2']);
+    expect(quantities('um quarto de melão')).toEqual(['Melão: 1/4']);
+    expect(quantities('três quartos de xícara de aveia')).toEqual(['Aveia: 3/4 xícara']);
+    expect(quantities('3/4 de xícara de aveia')).toEqual(['Aveia: 3/4 xícara']);
+    expect(quantities('½ abacate')).toEqual(['Abacate: 1/2']);
+    expect(quantities('meia dúzia de ovos')).toEqual(['Ovo: meia dúzia']);
+    expect(quantities('um par de ovos')).toEqual(['Ovo: 2']);
+    expect(quantities('2x arroz')).toEqual(['Arroz: 2']);
+    expect(quantities('quinze uvas')).toEqual(['Uva: 15']);
+  });
+
+  it('soma o “e meia” à quantidade certa', () => {
+    const quantities = (text: string) => parse(text).map((i) => [i.name, i.quantity]);
+    expect(quantities('uma banana e meia')).toEqual([['Banana', '1 1/2']]);
+    expect(quantities('uma xícara e meia de arroz')).toEqual([['Arroz', '1 1/2 xícara']]);
+    expect(quantities('1 e meia xícara de arroz')).toEqual([['Arroz', '1 1/2 xícara']]);
+    expect(quantities('1½ xícara de arroz')).toEqual([['Arroz', '1 1/2 xícara']]);
+    expect(quantities('2 fatias de pizza e meia')).toEqual([['Pizza', '2 1/2 fatias']]);
+    // Aqui a metade é do segundo alimento.
+    expect(quantities('uma maçã e meia pera')).toEqual([
+      ['Maçã', '1'],
+      ['Pera', 'meia'],
+    ]);
+    expect(quantities('uma xícara de arroz e meia de feijão')).toEqual([
+      ['Arroz', '1 xícara'],
+      ['Feijão', 'meia'],
+    ]);
+  });
+
+  it('as metades de uma pizza são os sabores dela', () => {
+    expect(names('pizza meia calabresa e meia mussarela')).toEqual([
+      'Pizza meia calabresa e meia mussarela',
+    ]);
+    expect(names('pizza meio a meio de calabresa e frango, suco')).toEqual([
+      'Pizza meio a meio de calabresa e frango',
+      'Suco',
+    ]);
+    expect(names('pizza meio a meio e suco')).toEqual(['Pizza meio a meio', 'Suco']);
+  });
+
+  it('a hora não é uma quantidade', () => {
+    expect(names('meio-dia comi arroz')).toEqual(['Arroz']);
+    expect(names('meia hora depois comi pão')).toEqual(['Pão']);
+  });
+
   it('junta complementos com "de" em alimentos que descrevem sabor', () => {
     expect(parse('bolo de cenoura')).toEqual([
       { name: 'Bolo de cenoura', foodId: 'bolo', quantity: undefined },
@@ -289,6 +341,35 @@ describe('complementos e unidades em outros idiomas', () => {
     expect(parseIn('es', 'un vaso de zumo de naranja')).toEqual([
       ['Zumo de naranja', 'suco_natural', '1 vaso'],
     ]);
+  });
+
+  it.each([
+    ['en', 'half of an avocado', 'half'],
+    ['en', 'half a cup of rice', '1/2 cup'],
+    ['en', 'one and a half cups of rice', '1 1/2 cups'],
+    ['en', 'a banana and a half', '1 1/2'],
+    ['en', 'half a dozen eggs', '1/2 dozen'],
+    ['en', 'a couple of eggs', '2'],
+    ['es', 'la mitad de un aguacate', 'mitad'],
+    ['es', 'una taza y media de arroz', '1 1/2 taza'],
+    ['es', 'medio kilo de carne', 'medio kilo'],
+    ['de', 'die Hälfte einer Avocado', 'Hälfte'],
+    ['de', 'drei viertel Tasse Haferflocken', '3/4 Tasse'],
+    ['de', 'ein halbes Dutzend Eier', 'halbes Dutzend'],
+    ['fr', 'la moitié d’un avocat', 'moitié'],
+    ['fr', 'une tasse et demie de riz', '1 1/2 tasse'],
+    ['it', 'la metà di un avocado', 'metà'],
+    ['it', 'mezza dozzina di uova', 'mezza dozzina'],
+  ] as const)('entende frações em %s: “%s”', (language, text, quantity) => {
+    const items = parseIn(language, text);
+    expect(items).toHaveLength(1);
+    expect(items[0]![1]).toBeDefined();
+    expect(items[0]![2]).toBe(quantity);
+  });
+
+  it('“a quarter pounder” é um hambúrguer, e “halb acht” não é a metade de 8', () => {
+    expect(parseIn('en', 'a quarter pounder')).toEqual([['Quarter pounder', 'hamburguer', '1']]);
+    expect(parseIn('de', 'halb acht Brot')[0]?.[2]).not.toBe('4');
   });
 
   it('não trata como unidade o começo do nome de um alimento', () => {

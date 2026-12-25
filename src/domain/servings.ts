@@ -91,6 +91,12 @@ export const UNITS_PER_SERVING: Record<string, number> = {
   bala: 4,
 };
 
+/**
+ * Porções em uma fruta grande ou um frango inteiros. Só valem para frações ("1/4 de melancia"):
+ * quem escreve "1 melancia" costuma querer dizer uma porção.
+ */
+const SERVINGS_IN_WHOLE: Record<string, number> = { melancia: 20, melao: 6, abacaxi: 8, frango: 6 };
+
 /** Gramas (ou ml) de uma porção em cada grupo; 80 g de frutas e verduras é a referência da OMS. */
 const GRAMS_PER_SERVING: Record<ScoredGroup, number> = {
   frutas: 80,
@@ -178,7 +184,7 @@ type Unit =
 
 const UNIT_WORDS: [Unit, string][] = [
   [{ count: 1 }, 'unidade un und unidad stk'],
-  [{ count: 12 }, 'duzia docena dozen dutzend douzaine dozzina'],
+  [{ count: 12 }, 'duzia docena dozen dutzend douzaine dozzina dozzine'],
   [
     { servings: 1 },
     `prato pratinho copo copinho xicara xicrinha taca caneca lata latinha pote potinho tigela cumbuca
@@ -233,9 +239,10 @@ const UNIT_WORDS: [Unit, string][] = [
   [{ grams: 1 }, 'g gr grama gramo gram gramm gramme grammo grammi ml'],
   [{ grams: 10 }, 'cl'],
   [{ grams: 100 }, 'dl etto etti'],
-  [{ grams: 1000 }, 'kg quilo kilo l litro litri liter litre'],
+  [{ grams: 1000 }, 'kg quilo kilo chilo chili l litro litri liter litre'],
   [{ grams: 28 }, 'oz ounce'],
   [{ grams: 454 }, 'lb lbs pound'],
+  [{ grams: 500 }, 'pfund'],
 ];
 
 const UNITS = new Map(
@@ -362,7 +369,8 @@ export function quantityServings(
   } else {
     // "3", "3 unidades", "1 dúzia" ou pedaços do que se conta um a um ("6 pieces" de sushi).
     const count = unit && 'count' in unit ? unit.count : 1;
-    servings = ((value * count) / perServing) * usualServings(food);
+    const whole = !unit && value < 1 ? SERVINGS_IN_WHOLE[food.id] : undefined;
+    servings = whole ? value * whole : ((value * count) / perServing) * usualServings(food);
   }
   const max = isFruitOrVegetable(food) ? MAX_FV_SERVINGS : MAX_SERVINGS;
   return Math.min(max, Math.max(MIN_SERVINGS, servings));

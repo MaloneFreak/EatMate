@@ -44,6 +44,20 @@ describe('FoodInput', () => {
     ]);
   });
 
+  it('não sugere nem adiciona o que a pessoa disse que não comeu', async () => {
+    const { onAdd, input } = setup();
+    await userEvent.type(input, 'não comi arr');
+    expect(screen.queryByRole('option')).not.toBeInTheDocument();
+    await userEvent.type(input, 'oz{Enter}');
+    expect(onAdd).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Entendi que você não comeu isso');
+
+    // O texto continua no campo, para completar com o que foi comido.
+    await userEvent.type(input, ', só sala');
+    await userEvent.click((await screen.findAllByRole('option'))[0]!);
+    expect(onAdd).toHaveBeenCalledWith([{ name: 'Salada', foodId: 'salada' }]);
+  });
+
   it('avisa quando não encontra alimentos', async () => {
     const { onAdd, input } = setup();
     await userEvent.type(input, 'almoço{Enter}');

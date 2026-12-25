@@ -346,6 +346,8 @@ export const de: Messages = {
     suggestions: 'Vorschläge für Lebensmittel',
     nothingFound:
       'In diesem Text habe ich kein Lebensmittel gefunden. Versuch es mit etwas wie „Müsli mit Joghurt und Apfel“.',
+    notEaten:
+      'Das hast du wohl nicht gegessen, also gibt es nichts hinzuzufügen. Schreib nur auf, was du gegessen hast.',
   },
 
   mealForm: {

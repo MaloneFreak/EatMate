@@ -1,4 +1,4 @@
-import type { LanguageRules } from './types';
+import { withOf, type LanguageRules } from './types';
 
 // Em italiano o plural muda a vogal final (mela → mele, pomodoro → pomodori);
 // os plurais mais comuns estão como apelidos na base de alimentos. Uma regra
@@ -9,7 +9,7 @@ const singularize = (word: string) => word;
 export const it: LanguageRules = {
   language: 'it',
   singularize,
-  separators: ['e', 'ed', 'con', 'col', 'coi', 'o', 'oppure', 'piu'],
+  separators: ['e', 'ed', 'con', 'col', 'coi', 'o', 'oppure', 'piu', 'ma', 'pero', 'invece', 'quindi', 'si'],
   stopwords: [
     // verbos e marcadores de tempo
     'ho', 'abbiamo', 'hai', 'mangiato', 'mangiata', 'mangiati', 'mangiate', 'mangio', 'mangiare', 'bevuto',
@@ -22,22 +22,25 @@ export const it: LanguageRules = {
     'al', 'alla', 'allo', 'ai', 'alle', 'a', 'ad', 'da', 'dal', 'dalla', 'dai', 'dalle', 'dall', 'in', 'nel',
     'nella', 'nei', 'nelle', 'nell', 'sul', 'sulla', 'sui', 'sulle', 'sull', 'per', 'poi', 'anche', 'solo',
     'mio', 'mia', 'miei', 'mie', 'che', 'dopo', 'prima', 'senza', 'qualche', 'alcuni', 'alcune', 'altro',
-    'altra', 'altri', 'altre', 'ancora', 'circa',
+    'altra', 'altri', 'altre', 'ancora', 'circa', 'ne', 'mezzogiorno', 'mezzanotte',
     // intensidade e tamanho
     'poco', 'poca', 'pochi', 'poche', 'pochino', 'po', 'molto', 'molta', 'molti', 'molte', 'tanto', 'tanta',
     'tanti', 'tante', 'bel', 'grande', 'grandi', 'piccolo', 'piccola', 'piccoli', 'piccole',
   ],
   stopPhrases: [
+    'al suo posto', 'mezza giornata', 'mezz ora',
     'senza zuccheri aggiunti', 'senza zucchero', 'senza zuccheri', 'senza lattosio', 'senza glutine',
     'fatto in casa', 'fatta in casa', 'fatti in casa', 'fatte in casa',
   ],
   numberWords: {
     un: '1', uno: '1', una: '1', due: '2', tre: '3', quattro: '4', cinque: '5', sei: '6', sette: '7',
-    otto: '8', nove: '9', dieci: '10', mezzo: '', mezza: '',
+    otto: '8', nove: '9', dieci: '10', undici: '11', dodici: '12', quindici: '15', venti: '20', mezzo: '',
+    mezza: '',
   },
   units: [
     'capsula', 'capsule', 'compressa', 'compresse', 'pastiglia', 'pastiglie',
-    'pezzo', 'pezzi', 'pezzetto', 'pezzetti', 'fetta', 'fette', 'fettina', 'fettine', 'tazza', 'tazze',
+    'dozzina', 'dozzine', 'chilo', 'chili', 'pezzo', 'pezzi', 'pezzetto', 'pezzetti', 'fetta', 'fette',
+    'fettina', 'fettine', 'tazza', 'tazze',
     'tazzina', 'tazzine', 'bicchiere', 'bicchieri', 'calice', 'calici', 'boccale', 'boccali', 'pinta',
     'pinte', 'piatto', 'piatti', 'ciotola', 'ciotole', 'scodella', 'scodelle', 'cucchiaio', 'cucchiai',
     'cucchiaino', 'cucchiaini', 'mestolo', 'mestoli', 'misurino', 'misurini', 'lattina', 'lattine',
@@ -48,7 +51,46 @@ export const it: LanguageRules = {
     'foglie', 'filo', 'goccio', 'goccia', 'gocce', 'zolletta', 'zollette', 'g', 'gr', 'grammi', 'grammo',
     'etto', 'etti', 'kg', 'ml', 'cl', 'l', 'litro', 'litri',
   ],
-  withoutWords: ['senza'],
+  withoutWords: ['senza', 'ne'],
+  negation: {
+    words: (
+      'non|mai|niente|nulla|nessun|nessuno|nessuna|nemmeno|neanche|ho saltato|abbiamo saltato|evitato|' +
+      'rifiutato|dimenticato|lasciato|no'
+    ).split('|'),
+    nothing: ['niente', 'nulla'],
+    exceptions: (
+      'quasi niente|quasi nessun|quasi nessuna|quasi non|niente altro che|nient altro che|altro che|' +
+      'non piu di|non piu che|niente male|se non sbaglio|non ho saltato|non ho dimenticato|' +
+      'non ho evitato'
+    ).split('|'),
+    partial: (
+      'molto|molta|molti|molte|tanto|tanta|troppo|tutto|tutta|tutti|tutte|intero|intera|meta|resto|' +
+      'resistito|finito|abbastanza|piaciuto|piaciuta|finire|annotare|annotato|segnare|segnato|' +
+      'registrare|registrato'
+    ).split('|'),
+    only: 'solo|soltanto|solamente'.split('|'),
+    but: 'ma|pero|bensi|invece|quindi|si'.split('|'),
+    or: 'o|oppure|ne'.split('|'),
+    ate: (
+      'mangiato|mangiata|mangiati|mangiate|bevuto|bevuta|preso|presa|assaggiato|ordinato|scelto'
+    ).split('|'),
+    meals: 'pranzato|cenato'.split('|'),
+    otherVerbs: (
+      'ho|abbiamo|avevo|aveva|ha|avuto|mangiare|bere|prendere|voluto|volevo|voglio|potuto|messo|usato|' +
+      'trovato|comprato|fatto|era|erano|c|riuscito|toccato|andava|perche|credo|penso|sto|stavo|stava'
+    ).split('|'),
+    within: 'nel|nella|nei|nelle|nell|sul|sulla|sui|sulle|sull|del|della|dello|dell|dei|delle'.split('|'),
+    insteadOf: withOf('invece|al posto'.split('|'), 'di d del dell della dello dei degli delle'),
+    except: 'tranne|eccetto|tutto tranne|tutto meno'.split('|'),
+    swaps: { verbs: 'sostituito|sostituita|scambiato|rimpiazzato'.split('|'), to: ['con'] },
+  },
+  fractions: {
+    halves: ['meta'],
+    parts: { quarto: 4, quarti: 4, terzo: 3, terzi: 3 },
+    andHalf: 'e mezza|e mezzo'.split('|'),
+    pairs: ['paio'],
+    halfAndHalf: ['meta e meta', 'meta meta'],
+  },
   labelClaims: [
     'senza zuccheri aggiunti', 'senza zucchero aggiunto', 'zero zuccheri', 'zero zucchero',
   ],

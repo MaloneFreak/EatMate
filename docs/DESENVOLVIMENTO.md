@@ -31,6 +31,9 @@ src/
 │   ├── foodNames/         nomes e apelidos dos alimentos em en, es, de, fr e it, e os nomes internacionais
 │   ├── lang/              regras de cada idioma para entender o texto (plural, números, unidades…)
 │   ├── parser.ts          entende o texto digitado ("2 fatias de pão…", "a cup of coffee…")
+│   ├── tokens.ts          o texto em palavras, com as regras do idioma (base do parser e dos dois seguintes)
+│   ├── negation.ts        o que a pessoa disse que não comeu ("não comi arroz, só salada")
+│   ├── quantity.ts        números, metades e frações ("metade de um abacate", "uma xícara e meia")
 │   ├── typos.ts           palavras parecidas, pelas letras e pelo som ("macarao", "linguissa")
 │   ├── servings.ts        quantidade digitada → porções (quanto cada item pesa na nota)
 │   ├── scoring.ts         nota de 0 a 100 e letra A–E
@@ -57,6 +60,7 @@ e2e/                   testes de ponta a ponta (Playwright), em português e em 
 
 - **Textos da interface:** `src/i18n/messages/pt.ts` define todos os textos. Cada idioma (`en.ts`, `es.ts`…) tem exatamente a mesma estrutura — o TypeScript avisa se faltar algum texto. Para incluir um idioma novo, crie o arquivo de mensagens, as regras em `src/domain/lang/`, a tabela de alimentos em `src/domain/foodNames/` e adicione o código em `src/domain/language.ts` e `src/i18n/languages.ts`.
 - **Erros de escrita:** `fixTypos` (em `parser.ts`) só olha para palavras que não estão em nenhum alimento e só troca se o resultado for um alimento. O item guarda o texto digitado em `typed`, para a tela mostrar e desfazer (não é salvo com a refeição). Em `lang/<idioma>.ts`, `sounds` diz que letras soam igual ("ss" e "ç") e `notTypos` lista palavras comuns que se parecem com comida, mas não são ("filha" não é "folha"). Se o app trocar uma palavra do dia a dia por comida, inclua-a em `notTypos`.
+- **O que não foi comido:** `dropNotEaten` (em `negation.ts`) roda antes da leitura dos alimentos e tira do texto o que foi negado. As palavras de cada idioma ficam em `negation`, em `lang/<idioma>.ts`, e os comentários de `NegationRules` (`lang/types.ts`) explicam cada lista. A regra para casos novos: na dúvida, o alimento fica, porque um item a mais aparece na tela e um item que sumiu passa despercebido. Por isso a vírgula encerra a negação ("não comi arroz, feijão" registra o feijão). `negation.test.ts` repete frases com todos os alimentos da base, para uma palavra nova não quebrar o nome de um alimento. "Sem queijo" não passa por aqui: é um detalhe do alimento e fica no nome.
 - **Alimentos:** a nota, o grupo e o grau de processamento ficam em `foods.ts` (um só lugar). Cada idioma só traduz os nomes (`foodNames/<idioma>.ts`: `id → [nome, apelidos…]`). Os testes conferem se todos os alimentos foram traduzidos e se nenhum nome aparece em dois alimentos diferentes.
 - **Nomes internacionais:** `foodNames/international.ts` guarda os nomes escritos do mesmo jeito em vários idiomas ("burrata", "quark", "ramen", "tiramisu", marcas…). Eles valem em todos os idiomas, depois da tabela do idioma: se a palavra já tem outro sentido ali ("latte" é leite em italiano; "feta" é fatia na Argentina), vale o do idioma. Nomes comuns em algum idioma ("pasta", "toast", "empanada"…) ficam só nas tabelas de cada idioma.
 - **Relatórios salvos** guardam números e chaves, não frases. Por isso, trocar o idioma muda também os relatórios antigos. Relatórios da versão 1 (que guardavam o texto em português) são gerados novamente no formato novo ao abrir o app ou ao importar um backup.
@@ -89,6 +93,7 @@ A base tem **313 alimentos** reconhecidos por mais de **2.700 nomes e apelidos**
 Os três primeiros critérios usam **porções**, não o número de itens. As regras ficam em [`src/domain/servings.ts`](../src/domain/servings.ts):
 
 - **Quantidade digitada vira porções aproximadas**, de 0,5 a 4 por item (até 2 para frutas e verduras): "2 fatias" de pizza são 1 porção; "200 g" de brócolis, 2 (o teto). Sem quantidade, ou se ela não diz quanto foi ("grande"), o item vale 1.
+- **Frações de algo grande contam pelo tamanho inteiro:** "1/4 de melão" são 1,5 porção, porque um melão tem 6 (`SERVINGS_IN_WHOLE`). "1 melão" continua valendo 1: quem escreve assim costuma querer dizer uma porção.
 - **Verduras sem quantidade na mesma refeição são um prato só:** a primeira vale 1 porção (1,25 para misturas, como "salada"), cada outra soma 0,25, até 2 no total.
 - **Temperos** (alho, cebola, cheiro-verde, limão, sal e adoçante) não são porção de fruta ou verdura e têm meio peso nas médias. **Água, café e chá** valem sempre 1: beber mais não dilui o resto.
 - **As medidas dos seis idiomas ficam numa tabela só**, porque a quantidade é salva como foi digitada e a pessoa pode trocar de idioma. Ao incluir uma unidade em `lang/`, inclua também em `servings.ts` (um teste avisa se faltar).

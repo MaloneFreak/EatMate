@@ -343,6 +343,8 @@ export const fr: Messages = {
     suggestions: 'Suggestions d’aliments',
     nothingFound:
       'Je n’ai trouvé aucun aliment dans ce texte. Essayez par exemple «\u00a0poulet, riz et salade\u00a0».',
+    notEaten:
+      'Si j’ai bien compris, vous n’avez pas mangé cela\u00a0: il n’y a donc rien à ajouter. Écrivez seulement ce que vous avez mangé.',
   },
 
   mealForm: {

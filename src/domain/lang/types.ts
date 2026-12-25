@@ -1,6 +1,64 @@
 import type { Language } from '../language';
 
 /**
+ * Palavras que dizem o que não foi comido: "não comi arroz", "salada em vez de arroz"
+ * (ver `negation.ts`). Expressões com espaço valem inteiras.
+ */
+export interface NegationRules {
+  /** Começam uma negação: "não", "nunca", "didn't", "kein"… */
+  words: string[];
+  /** Destas, as que não negam o que veio antes: em "pão com nada", o pão foi comido. */
+  nothing: string[];
+  /** Só negam o que veio antes: "Zucker weggelassen". */
+  after?: string[];
+  /** Parecem negação, mas não são: "nada além de arroz", "quase nada de arroz". */
+  exceptions: string[];
+  /**
+   * Com elas a pessoa comeu: "não comi muito arroz", "não terminei o arroz", "não gostei do
+   * arroz", "esqueci de anotar o arroz".
+   */
+  partial: string[];
+  /** "só", "apenas": o que vem depois foi comido. */
+  only: string[];
+  /** Encerram a negação: "não comi arroz, mas salada". */
+  but: string[];
+  /** Continuam a negação: "arroz nem feijão", "queijo ou tomate". */
+  or: string[];
+  /** Verbos que contam o que foi comido; um novo encerra a negação: "não comi arroz e comi salada". */
+  ate: string[];
+  /** Iguais, mas sem dizer o alimento: em "comi pão não almocei", o pão foi comido. */
+  meals: string[];
+  /** Outros verbos e ligações da frase, que não encerram a negação: "não quis comer arroz". */
+  otherVerbs: string[];
+  /** "não pus açúcar no café", "não comi a casca da maçã": o que vem depois foi comido. */
+  within: string[];
+  /** "em vez de arroz": o alimento seguinte não foi comido. */
+  insteadOf: string[];
+  /** "comi tudo menos arroz" (não comeu) e "não comi nada, exceto arroz" (comeu). */
+  except: string[];
+  /** "troquei o arroz por salada": o que vem antes de "por" não foi comido. */
+  swaps: { verbs: string[]; to: string[] };
+}
+
+/** Frações por extenso: "metade de um abacate", "três quartos", "uma xícara e meia". */
+export interface FractionRules {
+  /** "metade", "half", "moitié"… */
+  halves: string[];
+  /** Partes contadas: "quarto" → 4, "terço" → 3. */
+  parts: Record<string, number>;
+  /** "e meia" depois de um número, de uma medida ou do alimento. */
+  andHalf: string[];
+  /** "um par de ovos" são dois. */
+  pairs: string[];
+  /** "pizza meio a meio": dois sabores de um alimento só. */
+  halfAndHalf: string[];
+}
+
+/** Junta cada expressão às formas de "de": "em vez" → "em vez de", "em vez do"… */
+export const withOf = (phrases: string[], of: string) =>
+  phrases.flatMap((phrase) => of.split(' ').map((word) => `${phrase} ${word}`));
+
+/**
  * Regras de cada idioma para entender o que a pessoa digita
  * ("tomei café e comi 2 torradas", "a cup of coffee and two toasts"…).
  * Todas as palavras ficam na forma normalizada (minúsculas, sem acentos).
@@ -19,6 +77,10 @@ export interface LanguageRules {
   numberWords: Record<string, string>;
   /** "sem", "without", "ohne"…: o alimento seguinte não foi comido ("hambúrguer sem queijo"). */
   withoutWords: string[];
+  /** O que mais diz que um alimento não foi comido: "não", "em vez de", "troquei". */
+  negation: NegationRules;
+  /** "metade", "um quarto", "e meia"… */
+  fractions: FractionRules;
   /** Promessas de rótulo com nome de alimento, que só descrevem o item: "zero açúcar", "sugar free". */
   labelClaims?: string[];
   /** Formas simples de um diminutivo: "saladinha" → "salada", "suquinho" → "suco". */

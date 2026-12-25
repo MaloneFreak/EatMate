@@ -1,4 +1,4 @@
-import { withPlurals, type LanguageRules } from './types';
+import { withOf, withPlurals, type LanguageRules } from './types';
 
 /** "pommes" → "pomme", "gâteaux" → "gateau". */
 function singularize(word: string): string {
@@ -10,7 +10,7 @@ function singularize(word: string): string {
 export const fr: LanguageRules = {
   language: 'fr',
   singularize,
-  separators: ['et', 'avec', 'ou', 'plus'],
+  separators: ['et', 'avec', 'ou', 'plus', 'alors', 'donc', 'oui'],
   stopwords: [
     // verbos, pronomes e marcadores de tempo
     'j', 'je', 'ai', 'as', 'avons', 'mange', 'manges', 'mangee', 'manger', 'mangeons', 'bu', 'bois', 'boire',
@@ -29,14 +29,14 @@ export const fr: LanguageRules = {
     'environ', 'moitie', 'petite', 'grand', 'grande', 'gros', 'grosse',
   ],
   stopPhrases: [
-    'p tit dej', 'p tit dejeuner', 'ptit dej', 'ptit dejeuner',
+    'p tit dej', 'p tit dejeuner', 'ptit dej', 'ptit dejeuner', 'a la place', 'demi heure',
     // "mais" (conjunção) vira "maïs" sem acento: "des pâtes mais pas de fromage"
     ...['pas', 'plus', 'sans', 'aussi', 'seulement', 'juste', 'j', 'je', 'on', 'il', 'elle', 'c', 'pour',
       'avec', 'que', 'un', 'une', 'des', 'du', 'de', 'd', 'le', 'la', 'les'].map((w) => `mais ${w}`),
   ],
   numberWords: {
     un: '1', une: '1', deux: '2', trois: '3', quatre: '4', cinq: '5', six: '6', sept: '7', huit: '8',
-    neuf: '9', dix: '10', douze: '12', demi: '', demie: '',
+    neuf: '9', dix: '10', onze: '11', douze: '12', quinze: '15', vingt: '20', demi: '', demie: '',
   },
   units: [
     'gelule', 'gelules', 'capsule', 'capsules', 'comprime', 'comprimes',
@@ -47,6 +47,44 @@ export const fr: LanguageRules = {
     'morceau', 'morceaux', 'g', 'gr', 'kg', 'ml', 'cl', 'dl', 'l',
   ],
   withoutWords: ['sans', 'ni'],
+  negation: {
+    words: (
+      'pas|non|jamais|rien|aucun|aucune|n ai plus|ai saute|avons saute|evite|refuse|oublie|laisse'
+    ).split('|'),
+    nothing: ['rien'],
+    exceptions: (
+      'pas mal|pas que|pas seulement|pas plus que|pas plus de|pas loin de|rien que|rien d autre que|' +
+      'rien de plus que|presque pas|presque rien|presque aucun|presque aucune|sauf erreur|pas oublie|' +
+      'pas saute|pas evite'
+    ).split('|'),
+    partial: (
+      'beaucoup|tout|toute|tous|toutes|entier|entiere|moitie|reste|resiste|resister|fini|termine|trop|' +
+      'tant|assez|aime|finir|terminer|note|noter|enregistre|enregistrer'
+    ).split('|'),
+    only: 'seulement|uniquement|juste|que'.split('|'),
+    but: 'mais|sinon|donc|alors|si|oui'.split('|'),
+    or: 'ou|ni'.split('|'),
+    ate: 'mange|manges|mangee|mangeons|bu|pris|goute|grignote|avale|commande|choisi'.split('|'),
+    meals: 'dejeune|dine'.split('|'),
+    otherVerbs: (
+      'ai|as|a|avons|avait|avais|y|eu|etait|n|ne|manger|boire|prendre|voulu|voulais|veux|pu|trouve|' +
+      'mis|ajoute|achete|touche|envie|car|parce|crois|pense'
+    ).split('|'),
+    within: 'dans|sur'.split('|'),
+    insteadOf: [
+      ...withOf('au lieu|en lieu|a la place'.split('|'), 'de du des d'),
+      ...'plutot que|plutot qu'.split('|'),
+    ],
+    except: 'sauf|excepte|tout sauf|tous sauf'.split('|'),
+    swaps: { verbs: 'remplace|remplacee|echange|troque'.split('|'), to: 'par|contre|pour'.split('|') },
+  },
+  fractions: {
+    halves: ['moitie'],
+    parts: { moities: 2, quart: 4, quarts: 4, tiers: 3 },
+    andHalf: 'et demie|et demi'.split('|'),
+    pairs: ['paire'],
+    halfAndHalf: ['moitie moitie', 'moitie et moitie'],
+  },
   labelClaims: [
     'sans sucre ajoute', 'sans sucres ajoutes', 'zero sucre', 'zero sucres', 'allege en sucre', 'allegee en sucre', 'allege en sucres',
     'allegee en sucres',

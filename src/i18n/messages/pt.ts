@@ -327,6 +327,8 @@ export const pt = {
     suggestions: 'Sugestões de alimentos',
     nothingFound:
       'Não encontrei nenhum alimento nesse texto. Tente algo como "arroz, feijão e salada".',
+    notEaten:
+      'Entendi que você não comeu isso, então não há nada para adicionar. Escreva só o que você comeu.',
   },
 
   mealForm: {

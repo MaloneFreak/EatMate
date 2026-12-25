@@ -17,7 +17,7 @@ function singularize(word: string): string {
 export const de: LanguageRules = {
   language: 'de',
   singularize,
-  separators: ['und', 'mit', 'oder', 'plus', 'sowie'],
+  separators: ['und', 'mit', 'oder', 'plus', 'sowie', 'aber', 'sondern', 'stattdessen'],
   stopwords: [
     'ich', 'wir', 'habe', 'hab', 'hatte', 'hatten', 'gegessen', 'esse', 'essen', 'isst', 'ass', 'getrunken',
     'trinke', 'trinken', 'trank', 'gefruhstuckt', 'zu', 'zum', 'zur', 'mittag', 'mittags', 'mittagessen',
@@ -28,7 +28,7 @@ export const de: LanguageRules = {
     // mais verbos, pronomes e marcadores ("es gab", "hab mir… gemacht", "dazu ein Bier", "in der Früh")
     'es', 'gab', 'gibt', 'mir', 'uns', 'haben', 'hat', 'gehabt', 'genommen', 'nahm', 'probiert', 'genascht',
     'gemacht', 'genossen', 'bei', 'beim', 'nach', 'vor', 'fur', 'dazu', 'paar', 'einige', 'ca', 'circa', 'etwa',
-    'ungefahr', 'wieder', 'schon', 'mal', 'fruh',
+    'ungefahr', 'wieder', 'schon', 'mal', 'fruh', 'ja',
     // nomes de refeição e de prato (inclusive regionais: Jause, Brotzeit, Vesper, Znüni…)
     'dessert', 'nachspeise', 'vorspeise', 'hauptspeise', 'hauptgericht', 'beilage', 'mahlzeit', 'snack',
     'imbiss', 'jause', 'brotzeit', 'vesper', 'zmorge', 'znuni', 'zmittag', 'zvieri', 'znacht',
@@ -41,19 +41,61 @@ export const de: LanguageRules = {
   ],
   numberWords: {
     ein: '1', eine: '1', einen: '1', einem: '1', einer: '1', eins: '1', zwei: '2', drei: '3', vier: '4',
-    funf: '5', sechs: '6', sieben: '7', acht: '8', neun: '9', zehn: '10', halb: '', halbe: '', halben: '',
+    funf: '5', sechs: '6', sieben: '7', acht: '8', neun: '9', zehn: '10', elf: '11', zwolf: '12',
+    funfzehn: '15', zwanzig: '20', zweieinhalb: '2,5', dreieinhalb: '3,5', halb: '', halbe: '', halben: '',
     halber: '', halbes: '', eineinhalb: '1,5', anderthalb: '1,5',
   },
   units: [
-    'kapsel', 'kapseln', 'tablette', 'tabletten',
+    'dutzend', 'kilo', 'pfund', 'kapsel', 'kapseln', 'tablette', 'tabletten',
     'stuck', 'stucke', 'stuckchen', 'scheibe', 'scheiben', 'scheibchen', 'tasse', 'tassen', 'tasschen', 'glas',
-    'glaser', 'glaschen', 'becher', 'teller', 'schussel', 'schusseln', 'schale', 'schalen', 'loffel', 'essloffel',
+    'glaser', 'glaschen', 'becher', 'teller', 'schussel', 'schusseln', 'schale', 'schalen', 'loffel',
+    'essloffel',
     'el', 'teeloffel', 'kaffeeloffel', 'tl', 'dose', 'dosen', 'buchse', 'flasche', 'flaschen', 'portion',
     'portionen', 'handvoll', 'riegel', 'tafel', 'packung', 'packungen', 'paket', 'beutel', 'tute', 'kugel',
     'kugeln', 'kanne', 'karaffe', 'krug', 'mass', 'schoppen', 'viertel', 'achtel', 'prise', 'schuss', 'schluck',
     'zehe', 'stk', 'g', 'gramm', 'kg', 'ml', 'cl', 'dl', 'l', 'liter',
   ],
   withoutWords: ['ohne'],
+  negation: {
+    words: 'nicht|kein|keine|keinen|keinem|keiner|keines|nie|niemals|nichts|weder|nein'.split('|'),
+    nothing: ['nichts'],
+    after: 'verzichtet|weggelassen|ausgelassen'.split('|'),
+    exceptions: (
+      'fast kein|fast keine|fast keinen|fast nichts|kaum|nichts ausser|nichts anderes als|nichts als|' +
+      'nicht mehr als|wenn ich mich nicht irre'
+    ).split('|'),
+    partial: (
+      'viel|viele|vielen|ganz|ganze|ganzen|ganzes|alles|alle|halfte|rest|genug|aufgegessen|geschafft|' +
+      'widerstehen|geschmeckt|schaffen|aufessen|notiert|eingetragen|aufgeschrieben|notieren|eintragen|' +
+      'aufschreiben'
+    ).split('|'),
+    only: 'nur|bloss|lediglich'.split('|'),
+    but: 'aber|sondern|stattdessen|dafur'.split('|'),
+    or: 'oder|noch'.split('|'),
+    ate: (
+      'gegessen|getrunken|genommen|gehabt|probiert|genascht|bestellt|gemacht|esse|ass|trinke|trank|' +
+      'nahm|gab'
+    ).split('|'),
+    meals: ['gefruhstuckt'],
+    otherVerbs: (
+      'habe|hab|haben|hat|hatte|hatten|essen|trinken|wollte|wollten|konnte|mochte|mag|war|waren|gibt|' +
+      'bekommen|weil|denn|glaube|bin|ist|getan'
+    ).split('|'),
+    within: 'im|in|ins|auf|vom|zum'.split('|'),
+    insteadOf: 'statt|anstatt|anstelle|an stelle'.split('|'),
+    except: 'ausser|alles ausser'.split('|'),
+    swaps: {
+      verbs: 'ersetzt|ersetzte|getauscht|ausgetauscht|eingetauscht'.split('|'),
+      to: 'durch|gegen'.split('|'),
+    },
+  },
+  fractions: {
+    halves: ['halfte'],
+    parts: { halften: 2, viertel: 4, drittel: 3 },
+    andHalf: 'und eine halbe|und einen halben|und ein halbes|und ein halber'.split('|'),
+    pairs: [],
+    halfAndHalf: ['halb und halb', 'halb halb'],
+  },
   sounds: [
     [/gn/g, 'nj'], [/nais/, 'nes'],
     [/([aou])e/g, '$1'], [/ie/g, 'i'], [/ph|v/g, 'f'], [/ck/g, 'k'], [/c(?!h)/g, 'k'], [/tz/g, 'z'],

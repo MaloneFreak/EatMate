@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { FoodIndex, FoodSuggestion } from '../domain/foodIndex';
-import { parseFoodText, splitTyping, type ParsedItem } from '../domain/parser';
+import { parseFoodText, readNegation, splitTyping, type ParsedItem } from '../domain/parser';
 import { useI18n } from '../i18n/I18nProvider';
 import { FoodBadge } from './GradeBadge';
 
@@ -29,9 +29,12 @@ export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
   const hintId = useId();
 
   const typing = useMemo(() => splitTyping(text, index.language), [text, index.language]);
+  // Tocar numa sugestão adiciona o alimento: não faz sentido em "não comi arr…".
+  const notEaten = useMemo(() => readNegation(text, index), [text, index]);
   const suggestions = useMemo(
-    () => (typing.query.trim() ? index.search(typing.query, { limit: 6, usage }) : []),
-    [typing.query, index, usage],
+    () =>
+      typing.query.trim() && !notEaten.open ? index.search(typing.query, { limit: 6, usage }) : [],
+    [typing.query, notEaten.open, index, usage],
   );
   const showList = open && suggestions.length > 0;
 
@@ -48,7 +51,7 @@ export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
     if (!text.trim()) return;
     const items = parseFoodText(text, index);
     if (!items.length) {
-      setHint(t.foodInput.nothingFound);
+      setHint(notEaten.negated ? t.foodInput.notEaten : t.foodInput.nothingFound);
       return;
     }
     onAdd(items);
