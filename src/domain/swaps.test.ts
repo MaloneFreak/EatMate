@@ -69,6 +69,17 @@ describe('trocas da semana', () => {
     expect(swap!.gain).toBeGreaterThan(0);
   });
 
+  it('com o dia em andamento, parte da mesma nota do termômetro', () => {
+    const all = week((day) => `arroz feijao frango${day < 3 ? ' refrigerante' : ''}`);
+    const meals = all.filter((m) => m.date !== END || m.type === 'cafe_manha');
+    const clock = { today: END, now: '08:30' };
+    const live = findSwaps(meals, index, period, clock)!;
+    expect(live.score).toBe(
+      buildReport({ meals, index, period, profileName: '', clock }).score!.total,
+    );
+    expect(live.score).toBeGreaterThan(plan(meals)!.score);
+  });
+
   it('não se incomoda com o que apareceu uma vez, nem com quem já come bem', () => {
     expect(plan(week((day) => (day ? 'arroz feijao salada' : 'pizza')))).toBeNull();
     expect(plan(week(() => 'arroz feijao salada frango'))).toBeNull();

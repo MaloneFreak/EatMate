@@ -3,10 +3,10 @@ import type { FoodIndex } from './foodIndex';
 import { GRADES } from './grades';
 import { FOOD_GROUPS, isScored } from './groups';
 import { buildInsights } from './insights';
-import { MAIN_MEALS, MEAL_TYPES, groupByDate, sortMeals } from './meals';
+import { MEAL_TYPES, groupByDate, sortMeals } from './meals';
 import { inPeriod, type Period } from './periods';
-import { computeScore, scoreDay, varietyTarget, type ScoreDay } from './scoring';
-import { fruitAndVegetableServings, isSeasoning } from './servings';
+import { computeScore, missedMainMeals, scorePeriod } from './scoring';
+import { isSeasoning } from './servings';
 import { normalize } from './text';
 import type {
   Food,
@@ -52,7 +52,7 @@ export interface BuildReportInput {
   index: FoodIndex;
   period: Period;
   profileName: string;
-  /** No relatório ao vivo, a nota de hoje só cobra as refeições que já passaram. */
+  /** Se hoje estiver no período, a nota só cobra dele as refeições que já passaram. */
   clock?: Clock;
 }
 
@@ -60,11 +60,6 @@ interface Entry {
   date: string;
   name: string;
   food?: Food;
-}
-
-function toScoreDays(meals: Meal[], index: FoodIndex, dates: string[]): ScoreDay[] {
-  const byDate = groupByDate(meals);
-  return dates.map((date) => scoreDay(date, byDate.get(date) ?? [], index));
 }
 
 export function buildReport({
@@ -77,14 +72,13 @@ export function buildReport({
   const dates = dateRange(period.start, period.end);
   const periodMeals = sortMeals(meals.filter((m) => inPeriod(m.date, period)));
   const byDate = groupByDate(periodMeals);
-  const scoreDays = toScoreDays(periodMeals, index, dates);
+  const scoreDays = scorePeriod(periodMeals, index, period, clock);
   const score = computeScore(scoreDays);
 
-  const days: ReportDay[] = dates.map((date) => {
+  const days: ReportDay[] = scoreDays.map((day) => {
+    const { date } = day;
     const dayMeals = byDate.get(date) ?? [];
-    const dayScore = dayMeals.length
-      ? computeScore([scoreDay(date, dayMeals, index, clock)])
-      : null;
+    const dayScore = computeScore([day]);
     return {
       date,
       mealsCount: dayMeals.length,
@@ -161,29 +155,12 @@ export function buildReport({
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, 10);
 
-  const fruitsAndVegetablesPerDay = registeredDays
-    ? registered
-        .flatMap((d) => d.meals)
-        .reduce((sum, m) => sum + fruitAndVegetableServings(m.items), 0) / registeredDays
-    : 0;
+  const fruitsAndVegetablesPerDay = score?.facts.fvPerDay ?? 0;
   const ultraProcessedShare = classified.length ? novaDistribution[4] / classified.length : 0;
   const distinctFoods = new Set(classified.map((e) => e.food.id)).size;
-  const distinctGood = new Set(
-    classified
-      .filter((e) => e.food.grade === 'A' || e.food.grade === 'B' || e.food.grade === 'C')
-      .map((e) => e.food.id),
-  ).size;
-
-  const mainMealsShare = registered.length
-    ? registered.reduce((sum, d) => {
-        const types = new Set(d.meals.map((m) => m.type));
-        return sum + MAIN_MEALS.filter((t) => types.has(t)).length / MAIN_MEALS.length;
-      }, 0) / registered.length
-    : 0;
-  const daysMissingLunchOrDinner = registered.filter((d) => {
-    const types = new Set(d.meals.map((m) => m.type));
-    return !types.has('almoco') || !types.has('jantar');
-  }).length;
+  const daysMissingLunchOrDinner = registered.filter((day) =>
+    missedMainMeals(day).some((type) => type !== 'cafe_manha'),
+  ).length;
 
   const markerStats = Object.fromEntries(
     markers.map((m) => [m.key, { days: m.days, count: m.count }]),
@@ -196,12 +173,12 @@ export function buildReport({
     fvPerDay: fruitsAndVegetablesPerDay,
     ultraShare: ultraProcessedShare,
     inNaturaShare: classified.length ? novaDistribution[1] / classified.length : 0,
-    distinctGood,
-    varietyTarget: varietyTarget(registeredDays),
+    distinctGood: score?.facts.distinctGood ?? 0,
+    varietyTarget: score?.facts.varietyTarget ?? 0,
     markers: markerStats,
     breakfastDays: mealRegularity.find((m) => m.type === 'cafe_manha')?.days ?? 0,
     daysMissingLunchOrDinner,
-    mainMealsShare,
+    mainMealsShare: score?.facts.mainMealsShare ?? 0,
     waterDays: countWhere((f) => !!f.tags?.includes('agua')).days,
     wholeGrainCount: countWhere((f) => !!f.tags?.includes('integral')).count,
     snacksCount: countWhere((f) => f.group === 'lanches' && (f.grade === 'D' || f.grade === 'E'))
@@ -213,13 +190,7 @@ export function buildReport({
     start: addDays(period.start, -dates.length),
     end: addDays(period.start, -1),
   };
-  const previousScore = computeScore(
-    toScoreDays(
-      meals.filter((m) => inPeriod(m.date, previousPeriod)),
-      index,
-      dateRange(previousPeriod.start, previousPeriod.end),
-    ),
-  );
+  const previousScore = computeScore(scorePeriod(meals, index, previousPeriod));
 
   return {
     version: REPORT_VERSION,

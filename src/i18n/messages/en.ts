@@ -447,7 +447,7 @@ export const en: Messages = {
     title: 'Last 7 days',
     live: 'Live',
     notice:
-      'This report updates by itself as you log meals. At the end of each week, a copy is saved in your report history.',
+      'This report updates by itself as you log meals, and meals still to come today don’t lower your score. At the end of each week, a copy is saved in your report history.',
     exportTitle: 'Food report',
     savedInHistory: 'Saved in history',
     updateInHistory: 'Update in history',

@@ -1,4 +1,4 @@
-import { addDays, dateRange, diffDays } from './dates';
+import { addDays, dateRange, diffDays, type Clock } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { gradeFromScore } from './grades';
 import { groupByDate } from './meals';
@@ -30,14 +30,19 @@ export function evolutionDays(dates: string[]): number {
 }
 
 /** Os pontos dos últimos `days` dias, do mais antigo para o mais recente. */
-export function scoreEvolution(meals: Meal[], index: FoodIndex, days = Infinity): EvolutionPoint[] {
+export function scoreEvolution(
+  meals: Meal[],
+  index: FoodIndex,
+  days = Infinity,
+  clock?: Clock,
+): EvolutionPoint[] {
   const dates = registeredDates(meals);
   const last = dates[dates.length - 1];
   if (!last) return [];
   const count = Math.min(days, evolutionDays(dates));
   const step = Math.ceil(count / MAX_POINTS);
   const byDate = new Map(
-    [...groupByDate(meals)].map(([date, ofDay]) => [date, scoreDay(date, ofDay, index)]),
+    [...groupByDate(meals)].map(([date, ofDay]) => [date, scoreDay(date, ofDay, index, clock)]),
   );
   const points: EvolutionPoint[] = [];
   for (let back = 0; back < count; back += step) {

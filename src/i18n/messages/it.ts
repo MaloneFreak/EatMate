@@ -482,7 +482,7 @@ export const it: Messages = {
     title: 'Ultimi 7 giorni',
     live: 'Live',
     notice:
-      'Questo report si aggiorna da solo man mano che registri. Alla fine di ogni settimana, una copia viene salvata nel tuo storico dei report.',
+      'Questo report si aggiorna da solo man mano che registri, e i pasti che mancano ancora oggi non abbassano la valutazione. Alla fine di ogni settimana, una copia viene salvata nel tuo storico dei report.',
     exportTitle: 'Report alimentare',
     savedInHistory: 'Salvato nello storico',
     updateInHistory: 'Aggiorna nello storico',

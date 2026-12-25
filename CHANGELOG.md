@@ -2,6 +2,14 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Correções
+
+- **A nota dos 7 dias não cai mais só porque o dia começou.** Ao registrar o café da manhã, o termômetro contava hoje como um dia inteiro e cobrava o almoço, o jantar e as frutas que ainda não tinham acontecido. Para quem come igual toda semana, isso tirava 2 ou 3 pontos de manhã, que voltavam até a noite. Agora hoje conta só pelas refeições que já passaram, como na nota do dia.
+  - O gráfico de evolução, as trocas e o relatório salvo mostram a mesma nota do termômetro.
+  - As notas dos dias completos e os relatórios já salvos não mudam.
+
 ## [1.6.0] - 2026-12-24
 
 ### Novidades

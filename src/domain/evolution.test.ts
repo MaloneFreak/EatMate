@@ -34,6 +34,20 @@ describe('evolução da nota', () => {
     expect(points[points.length - 1]!.score).toBe(report(currentPeriod(dates)!).total);
   });
 
+  it('com o dia em andamento, só o último ponto muda, e é o do termômetro', () => {
+    const all = weeks(4);
+    const today = addDays(START, 27);
+    const meals = all.filter((m) => m.date !== today || m.type === 'cafe_manha');
+    const clock = { today, now: '08:30' };
+    const live = scoreEvolution(meals, index, Infinity, clock);
+    const full = scoreEvolution(meals, index);
+    expect(live.slice(0, -1)).toEqual(full.slice(0, -1));
+    const period = periodEndingOn(today);
+    const report = buildReport({ meals, index, period, profileName: '', clock });
+    expect(live[live.length - 1]!.score).toBe(report.score!.total);
+    expect(report.score!.total).toBeGreaterThan(full[full.length - 1]!.score!);
+  });
+
   it('só começa quando a primeira semana termina', () => {
     const meals = weeks(1);
     expect(scoreEvolution([], index)).toEqual([]);

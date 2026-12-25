@@ -5,6 +5,7 @@ import { GRADE_THRESHOLDS } from '../domain/grades';
 import { periodEndingOn } from '../domain/periods';
 import type { Grade } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { useNow } from '../lib/useNow';
 import { GradeBadge } from './GradeBadge';
 
 const gradeColors = (grade: Grade) => ({
@@ -18,12 +19,16 @@ const QUARTER = 90;
 /** "Evolução da nota": como o termômetro mudou com o tempo. */
 export function EvolutionCard() {
   const { meals, index, dates } = useData();
+  const clock = useNow();
   const { t } = useI18n();
   const e = t.evolution;
   const total = evolutionDays(dates);
   const [chosen, setChosen] = useState<number | null>(null);
   const range = chosen ?? (total > QUARTER ? QUARTER : Infinity);
-  const points = useMemo(() => scoreEvolution(meals, index, range), [meals, index, range]);
+  const points = useMemo(
+    () => scoreEvolution(meals, index, range, clock),
+    [meals, index, range, clock],
+  );
   // Um ponto só não mostra evolução.
   if (points.length < 2) return null;
 
