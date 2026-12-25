@@ -347,6 +347,19 @@ export const fr: Messages = {
       'Si j’ai bien compris, vous n’avez pas mangé cela\u00a0: il n’y a donc rien à ajouter. Écrivez seulement ce que vous avez mangé.',
   },
 
+  favorites: {
+    title: 'Favoris\u00a0:',
+    edit: 'Modifier',
+    editLabel: 'Modifier les favoris',
+    showAll: (n) => `Tout afficher (${n})`,
+    star: (name) => `Favori\u00a0: ${name}`,
+    added: (name) =>
+      `«\u00a0${name}\u00a0» est dans vos favoris. La prochaine fois, il suffira de le toucher.`,
+    hint: 'Touchez l’étoile des aliments que vous mangez toujours. La prochaine fois, vous les ajouterez d’un geste.',
+    sheetTitle: 'Vos favoris',
+    sheetText: 'Touchez l’étoile pour retirer un aliment de la liste.',
+  },
+
   mealForm: {
     newTitle: 'Ajouter un repas',
     editTitle: 'Modifier le repas',

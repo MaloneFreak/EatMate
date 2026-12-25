@@ -350,6 +350,18 @@ export const de: Messages = {
       'Das hast du wohl nicht gegessen, also gibt es nichts hinzuzufügen. Schreib nur auf, was du gegessen hast.',
   },
 
+  favorites: {
+    title: 'Favoriten:',
+    edit: 'Bearbeiten',
+    editLabel: 'Favoriten bearbeiten',
+    showAll: (n) => `Alle anzeigen (${n})`,
+    star: (name) => `Favorit: ${name}`,
+    added: (name) => `${name} ist jetzt ein Favorit. Beim nächsten Mal reicht ein Tipp.`,
+    hint: 'Tipp auf den Stern bei allem, was du immer isst. Beim nächsten Mal fügst du es mit einem Tipp hinzu.',
+    sheetTitle: 'Deine Favoriten',
+    sheetText: 'Tipp auf den Stern, um ein Lebensmittel aus der Liste zu nehmen.',
+  },
+
   mealForm: {
     newTitle: 'Mahlzeit eintragen',
     editTitle: 'Mahlzeit bearbeiten',

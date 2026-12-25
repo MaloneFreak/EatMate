@@ -29,7 +29,7 @@ Também dá para fazer isso pelo próprio app, em **Perfil → Instalar o app**.
 ## ✍️ Como usar
 
 1. **Diga como quer ser chamado.** Só isso — sem e-mail, sem senha.
-2. **Toque em "Registrar refeição"** e escreva o que comeu, do seu jeito: _"arroz, feijão, bife acebolado e um copo de suco de laranja"_. O app separa os alimentos, sugere enquanto você digita e mostra a nota de cada um. Dá para registrar na hora ou depois, escolhendo outro dia. Comeu o mesmo de sempre? Toque em **Repetir** na tela inicial.
+2. **Toque em "Registrar refeição"** e escreva o que comeu, do seu jeito: _"arroz, feijão, bife acebolado e um copo de suco de laranja"_. O app separa os alimentos, sugere enquanto você digita e mostra a nota de cada um. Dá para registrar na hora ou depois, escolhendo outro dia. Comeu o mesmo de sempre? Toque em **Repetir** na tela inicial, ou na **estrela** de um alimento para adicioná-lo com um toque da próxima vez.
 3. **Errou alguma coisa?** No **Histórico** você vê cada dia e pode editar ou excluir qualquer refeição.
 4. **Depois de 7 dias** com registro, o **termômetro** aparece na tela inicial com a sua nota (0 a 100 e A a E).
 5. **Toque no termômetro** para ver o relatório completo: pontos positivos, pontos de atenção, frutas e verduras, ultraprocessados, regularidade das refeições e o diário de tudo o que você comeu. Use os botões para **copiar para uma IA**, **salvar em PDF** para o nutricionista ou **compartilhar** pelo WhatsApp.

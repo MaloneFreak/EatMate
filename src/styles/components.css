@@ -653,6 +653,46 @@
   font-size: 0.8rem;
 }
 
+/* A estrela e o "remover" ficam juntos, sem apertar o nome do alimento. */
+.item-row > .favorite-star + .icon-btn {
+  margin-left: -10px;
+}
+
+/* O campo de quantidade passa por baixo dos dois botões, para caber em telas pequenas. */
+.item-row:has(> .favorite-star) .item-quantity {
+  width: calc(100% + 60px);
+}
+
+.favorite-star {
+  color: var(--text-muted);
+}
+
+.favorite-star[aria-pressed='true'] {
+  color: var(--primary);
+}
+
+.favorite-star[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.favorite-chips:focus {
+  outline: none;
+}
+
+.favorite-chip {
+  max-width: 100%;
+  text-align: left;
+}
+
+.favorite-chip svg {
+  flex: none;
+}
+
+.favorite-chip span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* "Você escreveu “macarao” · Não é isso" */
 .item-typed {
   display: flex;

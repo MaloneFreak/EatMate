@@ -2,6 +2,19 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Novidades
+
+- **Favoritos:** toque na estrela de um alimento ao registrar uma refeição, e da próxima vez ele aparece logo abaixo do campo de texto. Um toque adiciona, outro tira.
+  - A quantidade já vem preenchida com a da última vez, e dá para mudar antes de salvar.
+  - Aparecem primeiro os favoritos que você mais come naquela refeição: o café no café da manhã, o arroz no almoço.
+  - Em **Editar**, ao lado da lista, você tira o que não quer mais. Os favoritos vão junto no backup.
+
+### Correções
+
+- **Abrir um registro logo depois de salvar outro não volta mais para o início.** Quem tocava em **Registrar refeição** menos de meio segundo depois de salvar era levado de volta à tela inicial e perdia o que tinha começado a escrever.
+
 ## [1.6.2] - 2026-12-25
 
 ### Correções

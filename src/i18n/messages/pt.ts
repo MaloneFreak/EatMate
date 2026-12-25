@@ -331,6 +331,20 @@ export const pt = {
       'Entendi que você não comeu isso, então não há nada para adicionar. Escreva só o que você comeu.',
   },
 
+  favorites: {
+    title: 'Favoritos:',
+    edit: 'Editar',
+    editLabel: 'Editar favoritos',
+    showAll: (n: number) => `Ver todos (${n})`,
+    star: (name: string) => `Favorito: ${name}`,
+    /** Aviso ao marcar o primeiro. */
+    added: (name: string) => `${name} está nos favoritos. Da próxima vez, é só um toque.`,
+    /** Para quem ainda não tem favoritos. */
+    hint: 'Toque na estrela do que você sempre come. Da próxima vez, é só um toque para adicionar.',
+    sheetTitle: 'Seus favoritos',
+    sheetText: 'Toque na estrela para tirar um alimento da lista.',
+  },
+
   mealForm: {
     newTitle: 'Registrar refeição',
     editTitle: 'Editar refeição',

@@ -271,6 +271,12 @@ export interface WeeklyGoal {
   since: string;
 }
 
+/** Alimento marcado com a estrela, para adicionar com um toque (ver favorites.ts). */
+export interface Favorite {
+  name: string;
+  foodId?: string;
+}
+
 export interface AppSettings {
   /** Primeiro dia da "Semana 1" dos relatórios automáticos. */
   weekAnchor?: string;
@@ -284,4 +290,6 @@ export interface AppSettings {
   goal?: WeeklyGoal;
   /** A pessoa dispensou o convite para escolher uma meta (ou removeu a dela). */
   goalInviteDismissed?: boolean;
+  /** Na ordem em que foram marcados. */
+  favorites?: Favorite[];
 }

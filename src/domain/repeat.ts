@@ -63,7 +63,7 @@ export function repeatItems(meal: Meal, index: FoodIndex): Omit<MealItem, 'id'>[
   return meal.items.map(({ name, quantity, foodId }) => ({
     name,
     quantity,
-    foodId: index.get(foodId) ? foodId : (index.lookup(name)?.food.id ?? foodId),
+    foodId: index.resolveId(name, foodId),
   }));
 }
 

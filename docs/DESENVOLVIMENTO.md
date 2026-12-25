@@ -40,6 +40,7 @@ src/
 │   ├── evolution.ts       a nota do termômetro em cada dia, para o gráfico de evolução
 │   ├── goal.ts            meta da semana: objetivos, andamento e sugestão
 │   ├── repeat.ts          quais refeições oferecer para repetir
+│   ├── favorites.ts       alimentos marcados com a estrela: ordem e quantidade da última vez
 │   ├── swaps.ts           trocas que ajudam: alternativas de cada alimento e o ganho na nota
 │   ├── report.ts          monta o relatório (marcadores, grupos, diário…)
 │   ├── insights.ts        pontos positivos e de atenção (como chaves; o texto vem das mensagens)
@@ -71,6 +72,7 @@ e2e/                   testes de ponta a ponta (Playwright), em português e em 
 - **Cópia de segurança automática:** `src/data/mirror.ts` guarda no `localStorage` cada refeição, alimento personalizado, perfil e configuração, **antes** de gravar no banco. Em alguns aparelhos (Safari no iPhone) o IndexedDB às vezes demora ou deixa de confirmar uma gravação; se o app recarregasse nessa hora, o registro se perderia. Ao abrir o app (e ao voltar para ele), `syncWithMirror` repõe no banco o que estiver faltando e copia para o `localStorage` o que só existe no banco. Relatórios não entram na cópia: são gerados de novo a partir das refeições.
 - **Backup na nuvem:** `src/lib/saveBackup.ts` manda o arquivo de backup pelo menu de compartilhar do celular (Web Share com arquivos), de onde a pessoa escolhe Google Drive, iCloud etc.; sem esse menu (computador), o arquivo é baixado. O Chrome não compartilha arquivos JSON, então lá o mesmo conteúdo vai como `.txt` (a importação aceita os dois). O arquivo é montado com os dados já carregados na tela, porque o iPhone só abre o menu logo depois do toque.
 - **Lembrete de backup:** `src/domain/backupReminder.ts` decide quando a tela inicial mostra o lembrete: há registros novos desde o último backup e já passou 1 dia (diário) ou 7 dias (semanal, o padrão) do calendário. Não há notificações: notificações com o app fechado exigiriam um servidor de push.
+- **Favoritos:** ficam nas configurações (`settings.favorites`), então já entram na cópia de segurança e no backup; ao importar, as duas listas são somadas. Um favorito guarda só o nome do item e o alimento. A quantidade e a ordem saem das refeições registradas (`favorites.ts`), para não haver um segundo lugar a atualizar.
 - **Gravações não travam a tela:** cada gravação espera a confirmação do banco por no máximo 1,5 s (`writeOptions.timeoutMs`); se demorar mais, o registro já está garantido na cópia local. Se o banco recusar a gravação, a cópia é desfeita e a tela mostra o erro.
 
 ## Como a nota é calculada

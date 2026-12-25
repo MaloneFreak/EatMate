@@ -1,4 +1,5 @@
 import { nowTime, todayISO } from '../domain/dates';
+import { withFavorite } from '../domain/favorites';
 import { FoodIndex } from '../domain/foodIndex';
 import type { ClassifyOption } from '../domain/groups';
 import {
@@ -14,6 +15,7 @@ import { REPORT_VERSION, buildReport } from '../domain/report';
 import type {
   AppSettings,
   CustomFood,
+  Favorite,
   Meal,
   MealItem,
   Profile,
@@ -132,6 +134,15 @@ export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSe
   mirrorSaveSettings(settings);
   await db.kv.put({ key: SETTINGS_KEY, value: settings });
   return settings;
+}
+
+/** Põe um alimento nos favoritos ou tira dele. */
+export async function setFavorite(item: Favorite, on: boolean): Promise<void> {
+  // Lê e grava na mesma transação: dois toques seguidos não se atropelam.
+  await db.transaction('rw', db.kv, async () => {
+    const { favorites = [] } = await getSettings();
+    await updateSettings({ favorites: withFavorite(favorites, item, on) });
+  });
 }
 
 // ---------------------------------------------------------------- Refeições
