@@ -332,6 +332,8 @@ export const es: Messages = {
     suggestions: 'Sugerencias de alimentos',
     nothingFound:
       'No encontré ningún alimento en ese texto. Prueba con algo como "arroz, pollo y ensalada".',
+    notEaten:
+      'Entendí que no comiste eso, así que no hay nada que añadir. Escribe solo lo que comiste.',
   },
 
   mealForm: {

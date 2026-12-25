@@ -1,4 +1,4 @@
-import { withPlurals, type LanguageRules } from './types';
+import { withOf, withPlurals, type LanguageRules } from './types';
 
 /** Plural → singular aproximado: "pães" → "pao", "torradas" → "torrada". */
 function singularize(word: string): string {
@@ -35,7 +35,7 @@ export const pt: LanguageRules = {
   language: 'pt',
   singularize,
   baseForms,
-  separators: ['e', 'com', 'ou', 'mais'],
+  separators: ['e', 'com', 'ou', 'mais', 'mas', 'porem', 'entao', 'sim'],
   stopwords: [
     // verbos e marcadores de tempo
     'comi', 'come', 'comer', 'comendo', 'comemos', 'tomei', 'tomar', 'tomando', 'tomamos', 'bebi',
@@ -51,10 +51,13 @@ export const pt: LanguageRules = {
     'pouco', 'pouca', 'pouquinho', 'muito', 'muita', 'bastante', 'menos', 'tambem', 'so', 'apenas',
     'bem', 'meio', 'meia', 'metade',
   ],
-  stopPhrases: ['cafe da manha', 'cafe de manha', 'cafe da tarde', 'lanche da manha', 'lanche da tarde'],
+  stopPhrases: ['cafe da manha', 'cafe de manha', 'cafe da tarde', 'lanche da manha', 'lanche da tarde',
+    'em vez disso', 'ao inves disso', 'no lugar disso', 'no lugar', 'meio dia', 'meia noite', 'meia hora'],
   numberWords: {
     um: '1', uma: '1', dois: '2', duas: '2', tres: '3', quatro: '4', cinco: '5', seis: '6',
-    sete: '7', oito: '8', nove: '9', dez: '10', meio: '', meia: '',
+    sete: '7', oito: '8', nove: '9', dez: '10', onze: '11', doze: '12', treze: '13', quatorze: '14',
+    catorze: '14',
+    quinze: '15', vinte: '20', meio: '', meia: '',
   },
   units: [
     ...withPlurals(['unidade', 'fatia', 'copo', 'xicara', 'colherada', 'prato', 'concha', 'pedaco', 'lata',
@@ -62,10 +65,55 @@ export const pt: LanguageRules = {
       'espiga', 'barra', 'pacote', 'file', 'scoop', 'medida', 'gomo', 'grama', 'litro',
       'capsula', 'comprimido', 'sache']),
     'un', 'und', 'fatiazinha', 'copinho', 'xicrinha', 'colher', 'colheres', 'pratinho', 'porcao', 'porcoes',
-    'pedacinho', 'garrafinha', 'potinho', 'cumbuca', 'pacotinho', 'saquinho', 'cacho', 'g', 'gr', 'kg',
+    'pedacinho', 'garrafinha', 'potinho', 'cumbuca', 'pacotinho', 'saquinho', 'cacho', 'duzia', 'duzias',
+    'g', 'gr', 'kg',
     'quilo', 'ml', 'l',
   ],
   withoutWords: ['sem', 'nem'],
+  negation: {
+    words: (
+      'nao|naum|nunca|jamais|nada|nenhum|nenhuma|tampouco|n comi|n tomei|n bebi|n almocei|n jantei|' +
+      'n tive|n teve|n tinha|deixei|pulei|evitei|dispensei|recusei|esqueci|parei de|tirei'
+    ).split('|'),
+    nothing: ['nada'],
+    exceptions: (
+      'quase nada|quase nao|quase nenhum|quase nenhuma|nada alem|nada mais que|nada menos que|' +
+      'nada mais nada menos que|nao mais que|a nao ser|se nao me engano|nao deixei|nao esqueci|' +
+      'nao pulei|nao evitei'
+    ).split('|'),
+    partial: (
+      'muito|muita|muitos|muitas|tanto|tanta|tudo|todo|toda|todos|todas|inteiro|inteira|metade|resto|' +
+      'resisti|resistir|gostei|curti|repeti|terminei|acabei|exagerei|aguentei|terminar|acabar|anotar|' +
+      'anotei|registrar|registrei|marcar|marquei'
+    ).split('|'),
+    only: 'so|somente|apenas|unicamente'.split('|'),
+    but: 'mas|porem|contudo|entretanto|entao|senao|sim'.split('|'),
+    or: 'ou|nem'.split('|'),
+    ate: (
+      'comi|comemos|comeu|tomei|tomamos|bebi|bebemos|belisquei|provei|experimentei|peguei|pedi|' +
+      'pedimos|fiz|foi|fui|escolhi|preferi|optei'
+    ).split('|'),
+    meals: 'almocei|almocamos|jantei|jantamos|lanchei'.split('|'),
+    otherVerbs: (
+      'comer|comendo|comido|tomar|tomando|beber|bebendo|almocar|lanchar|repetir|quis|queria|quero|' +
+      'tive|tinha|tem|teve|tenho|ter|havia|houve|sobrou|usei|coloquei|botei|pus|encontrei|achei|' +
+      'comprei|consegui|pude|podia|posso|gosto|fiquei|deu|acho|porque|pois|estou|estava|esta|ne'
+    ).split('|'),
+    within: 'no|na|nos|nas|do|da|dos|das'.split('|'),
+    insteadOf: withOf('em vez|ao inves|inves|no lugar|em lugar'.split('|'), 'de do da dos das'),
+    except: 'exceto|tudo menos|todos menos|com excecao de|com excecao do|com excecao da'.split('|'),
+    swaps: {
+      verbs: 'troquei|trocamos|trocado|trocada|substitui|substituido|substituida'.split('|'),
+      to: 'por|pelo|pela|pelos|pelas'.split('|'),
+    },
+  },
+  fractions: {
+    halves: ['metade'],
+    parts: { metades: 2, quarto: 4, quartos: 4, terco: 3, tercos: 3 },
+    andHalf: 'e meia|e meio'.split('|'),
+    pairs: ['par'],
+    halfAndHalf: ['meio a meio', 'metade metade'],
+  },
   labelClaims: [
     'zero acucar', 'sem adicao de acucar', 'sem adicao de acucares', 'baixo teor de sodio',
     'zero gordura', 'baixo teor de gordura',

@@ -49,6 +49,15 @@ describe('tabelas de porções', () => {
 });
 
 describe('quantityServings', () => {
+  it('uma fração de uma fruta grande vale mais de uma porção', () => {
+    expect(servings('melao', '1/4')).toBe(1.5);
+    expect(servings('melancia', 'metade')).toBe(MAX_FV_SERVINGS);
+    expect(servings('frango', 'meio')).toBe(3);
+    // "1 melancia" costuma ser uma porção, e não a fruta inteira.
+    expect(servings('melancia', '1')).toBe(1);
+    expect(servings('banana', 'meia')).toBe(0.5);
+  });
+
   it('entende medidas caseiras conforme o alimento', () => {
     expect(servings('pizza', '2 fatias')).toBe(1);
     expect(servings('pizza', '6 pedaços')).toBe(3);

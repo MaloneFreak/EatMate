@@ -695,6 +695,10 @@
   min-width: 0;
 }
 
+.food-input .field-hint {
+  margin-top: 8px;
+}
+
 .suggestions {
   position: absolute;
   top: calc(100% + 6px);

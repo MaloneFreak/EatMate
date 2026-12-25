@@ -2,6 +2,18 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.6.2] - 2026-12-25
+
+### Correções
+
+- **O app entende o que você não comeu**, nos seis idiomas. Antes, "não comi arroz, só salada" registrava também o arroz. Agora fica só a salada.
+  - Vale para "arroz, mas não feijão", "nem arroz nem feijão", "salada em vez de arroz", "troquei o refrigerante por água", "pulei a sobremesa" e para o "não" no fim: "salada sim, arroz não".
+  - Quem comeu menos também comeu: "não comi muito arroz" e "não gostei do bolo" continuam registrando o alimento. Na dúvida, o item aparece na lista e você tira com um toque.
+  - Se não sobrar nada para registrar, o app avisa que entendeu que você não comeu aquilo. Enquanto você escreve "não comi…", ele não sugere alimentos.
+- **Metades e frações contam como você escreveu.** "Metade de um abacate" valia um inteiro. Agora o app entende "metade de", "um quarto de", "uma banana e meia", "uma xícara e meia", "meia dúzia", "um par de ovos" e "½".
+  - "Pizza meia calabresa e meia mussarela" é uma pizza só, e "meio-dia" não é mais uma quantidade.
+  - Uma fração de melancia, melão, abacaxi ou frango conta pelo tamanho deles: "1/4 de melão" são 1,5 porção. Isso vale também para refeições antigas; os relatórios já salvos não mudam.
+
 ## [1.6.1] - 2026-12-25
 
 ### Correções
@@ -137,6 +149,7 @@ Primeira versão do EatMate. 🎉
 - **Privacidade:** sem cadastro e sem servidor — os dados ficam só no seu aparelho. Backup e restauração para trocar de celular.
 - Tema claro e escuro, alimentos personalizados e um relatório de exemplo para ver como tudo funciona antes dos 7 dias.
 
+[1.6.2]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.2
 [1.6.1]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.1
 [1.6.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.0
 [1.5.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.5.0

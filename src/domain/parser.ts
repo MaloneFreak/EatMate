@@ -1,7 +1,18 @@
 import type { FoodIndex } from './foodIndex';
-import { LANGUAGE_RULES, type LanguageRules } from './lang';
 import type { Language } from './language';
+import { dropNotEaten, stillNegated, type Eaten } from './negation';
+import { andHalfAfter, flavorsAt, quantityAt } from './quantity';
 import { capitalizeFirst, normalize } from './text';
+import {
+  absentAt,
+  absorbAt,
+  compile,
+  isStopword,
+  phraseAt,
+  tokenizeRaw,
+  type Compiled,
+  type Token,
+} from './tokens';
 import type { Food } from './types';
 import { typoCost, typoLimit, type SimilarWord } from './typos';
 
@@ -19,190 +30,12 @@ export interface ParseOptions {
   fixTypos?: boolean;
 }
 
-interface Token {
-  raw: string;
-  norm: string;
-  key: string;
-  isNumber: boolean;
-  /** Seguido de apóstrofo: "d'" em "jus d'orange", "all'" em "torta all'arancia". */
-  elided?: boolean;
-  /** Palavra digitada, se esta for uma correção (vazia nas partes seguintes: "pãodequeijo"). */
-  typed?: string;
-}
-
-interface Compiled {
-  rules: LanguageRules;
-  separators: Set<string>;
-  stopwords: Set<string>;
-  stopPhrases: string[][];
-  units: Set<string>;
-  ofWords: Set<string>;
-  adjectives: Set<string>;
-  withoutWords: Set<string>;
-  notTypos: Set<string>;
-  labelClaims: string[][];
-  complements?: { units: Set<string>; joiners: Set<string>; kinds: Set<string> };
-  lastSegment: RegExp;
-}
-
 // Vírgulas entre números ("1,5 xícara") não separam itens.
-const SEGMENT_SPLIT = /(?<!\d),|,(?!\d)|[\n;+•|]/;
-const TOKEN_RE = /\d+(?:[.,/]\d+)?|[\p{L}\p{M}\d]+/gu;
-
-const compiled = new Map<Language, Compiled>();
-
-function compile(language: Language): Compiled {
-  const cached = compiled.get(language);
-  if (cached) return cached;
-  const rules = LANGUAGE_RULES[language];
-  const words = (list: string[]) => list.flatMap((w) => [w, rules.singularize(w)]);
-  const result: Compiled = {
-    rules,
-    separators: new Set(rules.separators),
-    stopwords: new Set(words([...rules.stopwords, ...rules.units, ...rules.ofWords])),
-    stopPhrases: rules.stopPhrases.map((p) => p.split(' ')),
-    units: new Set(words(rules.units)),
-    ofWords: new Set(rules.ofWords),
-    adjectives: new Set(rules.adjectives),
-    withoutWords: new Set(rules.withoutWords),
-    notTypos: new Set(words(rules.notTypos ?? [])),
-    labelClaims: (rules.labelClaims ?? []).map((p) => p.split(' ')),
-    ...(rules.unitComplements
-      ? {
-          complements: {
-            units: new Set(rules.unitComplements.units),
-            joiners: new Set(rules.unitComplements.joiners),
-            kinds: new Set(rules.unitComplements.kinds),
-          },
-        }
-      : {}),
-    lastSegment: new RegExp(`^(.*(?:[,;\\n+]|\\s(?:${rules.separators.join('|')})\\s))(.*)$`, 'is'),
-  };
-  compiled.set(language, result);
-  return result;
-}
-
-function tokenizeRaw(segment: string, c: Compiled): Token[] {
-  const out: Token[] = [];
-  for (const match of segment.matchAll(TOKEN_RE)) {
-    const raw = match[0];
-    if (/^\d/.test(raw)) {
-      out.push({ raw, norm: raw, key: raw, isNumber: /^\d+(?:[.,/]\d+)?$/.test(raw) });
-      continue;
-    }
-    const elided = /['’]/.test(segment.charAt(match.index + raw.length));
-    const normalized = normalize(raw);
-    const parts = normalized.split(' ').filter(Boolean);
-    parts.forEach((norm, i) => {
-      out.push({
-        raw: norm === normalized ? raw : norm,
-        norm,
-        key: c.rules.singularize(norm),
-        isNumber: false,
-        ...(elided && i === parts.length - 1 ? { elided } : {}),
-      });
-    });
-  }
-  return out;
-}
-
-const isStopword = (t: Token, c: Compiled) => c.stopwords.has(t.norm) || c.stopwords.has(t.key);
-
-/** Tamanho da expressão da lista que começa em `i`, ou 0. */
-function phraseAt(phrases: string[][], tokens: Token[], i: number): number {
-  for (const phrase of phrases) {
-    if (phrase.every((word, k) => tokens[i + k]?.norm === word)) return phrase.length;
-  }
-  return 0;
-}
-
-/** Fim de "sem queijo", "without the cheese", "ohne Zucker": o que não foi comido. */
-function absentAt(tokens: Token[], keys: string[], i: number, index: FoodIndex, c: Compiled) {
-  if (!c.withoutWords.has(tokens[i]!.norm)) return undefined;
-  let k = i + 1;
-  while (tokens[k] && isStopword(tokens[k]!, c) && !c.separators.has(tokens[k]!.norm)) k++;
-  if (!tokens[k]) return undefined;
-  const match = index.matchAt(keys, k);
-  if (match) return k + match.length;
-  return c.rules.compounds && index.matchSuffix(tokens[k]!.norm) ? k + 1 : undefined;
-}
+const SEGMENT_SPLIT = /((?<!\d),|,(?!\d)|[\n;+•|])/;
 
 /** Texto digitado de dois alimentos que viraram um item só ("carot" + "cake"). */
 const joinTyped = (item: ParsedItem, text: string, typed: string | undefined) =>
   item.typed || typed ? `${item.typed ?? item.name} ${typed ?? text}` : undefined;
-
-interface QuantityMatch {
-  text: string;
-  end: number;
-}
-
-/** Lê uma quantidade: "2", "2 fatias de", "meia xícara de", "a cup of", "eine Tasse", "100 g". */
-function quantityAt(
-  tokens: Token[],
-  keys: string[],
-  i: number,
-  index: FoodIndex,
-  c: Compiled,
-): QuantityMatch | undefined {
-  const first = tokens[i];
-  if (!first) return undefined;
-  const word = first.isNumber ? undefined : c.rules.numberWords[first.norm];
-  if (!first.isNumber && word === undefined) return undefined;
-  // Em alemão os substantivos (unidades incluídas) começam com maiúscula: "2 Scheiben".
-  const lower = (raw: string) => (c.rules.language === 'de' ? raw : raw.toLowerCase());
-  const parts = [first.isNumber ? first.raw : word || first.raw.toLowerCase()];
-
-  let end = i + 1;
-  const unit = tokens[end];
-  // A unidade não pode ser o começo do nome de um alimento ("un pot-au-feu", "un carré frais").
-  const startsFood = (index.matchAt(keys, end)?.length ?? 0) > 1;
-  if (unit && !unit.isNumber && !startsFood && (c.units.has(unit.norm) || c.units.has(unit.key))) {
-    parts.push(lower(unit.raw));
-    end++;
-    // "colher de sopa", "cuillère à soupe"
-    const joiner = tokens[end];
-    const kind = tokens[end + 1];
-    if (
-      c.complements?.units.has(unit.norm) &&
-      joiner &&
-      kind &&
-      c.complements.joiners.has(joiner.norm) &&
-      c.complements.kinds.has(kind.norm)
-    ) {
-      parts.push(lower(joiner.raw), lower(kind.raw));
-      end += 2;
-    }
-  }
-  if (tokens[end] && c.ofWords.has(tokens[end]!.norm)) end++;
-  return { text: parts.join(' '), end };
-}
-
-/** Complemento que descreve o alimento: "de cenoura" em "bolo de cenoura", "al cioccolato"… */
-function absorbAt(tokens: Token[], start: number, index: FoodIndex, c: Compiled) {
-  const of = tokens[start];
-  if (!of || !c.ofWords.has(of.norm)) return undefined;
-  const words: Token[] = [];
-  let k = start + 1;
-  while (k < tokens.length && words.length < 3) {
-    const t = tokens[k]!;
-    if (c.separators.has(t.norm) || t.isNumber) break;
-    if (isStopword(t, c) && !c.ofWords.has(t.norm)) break;
-    words.push(t);
-    k++;
-  }
-  while (words.length && c.ofWords.has(words[words.length - 1]!.norm)) {
-    words.pop();
-    k--;
-  }
-  if (!words.some((w) => !c.ofWords.has(w.norm))) return undefined;
-  // Usa a grafia da base para corrigir acentos ("limao" → "limão"), mas mantém o
-  // que foi digitado quando muda algo além disso ("aux carottes" continua no plural).
-  const typed = words.map((w) => w.raw.toLowerCase()).join(' ');
-  const known = index.lookupKey(words.map((w) => w.key).join(' '));
-  const complement =
-    known && normalize(known.text) === normalize(typed) ? known.text.toLowerCase() : typed;
-  return { text: `${of.raw.toLowerCase()}${of.elided ? "'" : ' '}${complement}`, end: k };
-}
 
 /** Quanto a mais uma palavra pode estar errada quando forma um nome com as vizinhas. */
 const NAME_CONTEXT = 0.5;
@@ -365,14 +198,7 @@ function fixTypos(original: Token[], index: FoodIndex, c: Compiled): Token[] {
   return tokens;
 }
 
-function parseSegment(
-  segment: string,
-  index: FoodIndex,
-  c: Compiled,
-  options: ParseOptions,
-): ParsedItem[] {
-  const original = tokenizeRaw(segment, c);
-  const tokens = options.fixTypos === false ? original : fixTypos(original, index, c);
+function parseSegment(tokens: Token[], index: FoodIndex, c: Compiled): ParsedItem[] {
   const keys = tokens.map((t) => index.baseKey(t.key));
   const items: ParsedItem[] = [];
   const before = c.rules.qualifiers === 'before';
@@ -559,6 +385,26 @@ function parseSegment(
     }
 
     const token = tokens[i]!;
+    if (last && !separatorSinceLast) {
+      // "uma banana e meia"
+      const half = andHalfAfter(tokens, i, last.item.quantity, c);
+      if (half) {
+        last.item.quantity = half.text;
+        i = half.end;
+        continue;
+      }
+      // "pizza meia calabresa e meia mussarela"
+      const flavors = index.get(last.item.foodId)?.absorbs
+        ? flavorsAt(tokens, keys, i, index, c)
+        : undefined;
+      if (flavors) {
+        last.item.name += ` ${rawText(tokens.slice(i, flavors))}`;
+        last.blocked = true;
+        i = flavors;
+        continue;
+      }
+    }
+
     if (c.separators.has(token.norm)) {
       flushRun();
       pendingQuantity = undefined;
@@ -603,6 +449,52 @@ function parseSegment(
   return items;
 }
 
+/** Lê cada trecho do texto, já sem o que a pessoa disse que não comeu. */
+function readSegments(text: string, index: FoodIndex, c: Compiled, options: ParseOptions) {
+  const parts = text.split(SEGMENT_SPLIT);
+  const segments: { tokens: Token[]; comma: boolean }[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const tokens = tokenizeRaw(parts[i]!, c);
+    // Um trecho vazio não interrompe a lista: "arroz, , feijão".
+    if (!tokens.length && parts[i + 1] === ',') continue;
+    segments.push({
+      tokens: options.fixTypos === false ? tokens : fixTypos(tokens, index, c),
+      comma: parts[i + 1] === ',',
+    });
+  }
+
+  const eaten: Token[][] = [];
+  let open: Eaten['open'];
+  let negated = false;
+  for (let i = 0; i < segments.length; i++) {
+    if (open && segments[i - 1]!.comma) {
+      let end = i;
+      while (segments[end]?.comma) end++;
+      const skip = stillNegated(
+        segments.slice(i, end + 1).map((s) => s.tokens),
+        index,
+        c,
+      );
+      if (skip) {
+        i += skip - 1;
+        continue;
+      }
+    }
+    const result = dropNotEaten(segments[i]!.tokens, index, c, open === 'not');
+    // "feijão, não comi" (mas "comi feijão, não comi" e "arroz, feijão, não comi" são ambíguos)
+    const refersBack =
+      result.bare &&
+      eaten.length === 1 &&
+      segments[i - 1]!.comma &&
+      !eaten[0]!.some((t) => c.negation.ate.has(t.norm));
+    if (refersBack) eaten.pop();
+    eaten.push(result.tokens);
+    open = result.open;
+    negated ||= result.negated;
+  }
+  return { eaten, open, negated };
+}
+
 /**
  * Transforma o texto digitado em itens de refeição, no idioma do índice.
  *
@@ -610,6 +502,7 @@ function parseSegment(
  * - "tomei café e comi torradas" → Café, Torrada
  * - "2 fatias de pão integral com requeijão" → Pão integral (2 fatias), Requeijão
  * - "a cup of coffee and two slices of toast" → Coffee (1 cup), Toast (2 slices)
+ * - "não comi arroz, só metade de um abacate" → Abacate (metade)
  */
 export function parseFoodText(
   text: string,
@@ -617,11 +510,23 @@ export function parseFoodText(
   options: ParseOptions = {},
 ): ParsedItem[] {
   const c = compile(index.language);
-  return text
-    .split(SEGMENT_SPLIT)
-    .map((segment) => segment.trim())
-    .filter(Boolean)
-    .flatMap((segment) => parseSegment(segment, index, c, options));
+  return readSegments(text, index, c, options).eaten.flatMap((tokens) =>
+    parseSegment(tokens, index, c),
+  );
+}
+
+/**
+ * O que o texto nega: `negated`, se a pessoa disse que não comeu algo ("não jantei"), e
+ * `open`, se a negação ainda vale para o que ela está escrevendo ("não comi arr…").
+ */
+export function readNegation(text: string, index: FoodIndex): { negated: boolean; open: boolean } {
+  const c = compile(index.language);
+  const { negated, open } = readSegments(text, index, c, { fixTypos: false });
+  const words = tokenizeRaw(text, c);
+  // "no" pode ser o começo de "noci", e a vírgula encerra a negação.
+  const finished =
+    /[,;\n+•|]\s*$/.test(text) || phraseAt(c.negation.words, words, words.length - 1);
+  return { negated, open: open === 'not' && !finished };
 }
 
 /**
@@ -645,6 +550,9 @@ export function splitTyping(
       /^\d/.test(word) ||
       c.stopwords.has(word) ||
       c.stopwords.has(c.rules.singularize(word)) ||
+      c.halves.has(word) ||
+      c.parts.has(word) ||
+      c.pairs.has(word) ||
       word in c.rules.numberWords;
     if (!isFiller) break;
     cut++;

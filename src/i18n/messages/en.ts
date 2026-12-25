@@ -296,6 +296,8 @@ export const en: Messages = {
     suggestions: 'Food suggestions',
     nothingFound:
       'I couldn\'t find any food in that text. Try something like "chicken, rice and salad".',
+    notEaten:
+      'It sounds like you didn’t eat that, so there’s nothing to add. Just write what you did eat.',
   },
 
   mealForm: {
