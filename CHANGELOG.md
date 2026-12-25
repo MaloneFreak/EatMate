@@ -2,7 +2,7 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [1.6.1] - 2026-12-25
 
 ### Correções
 
@@ -137,6 +137,7 @@ Primeira versão do EatMate. 🎉
 - **Privacidade:** sem cadastro e sem servidor — os dados ficam só no seu aparelho. Backup e restauração para trocar de celular.
 - Tema claro e escuro, alimentos personalizados e um relatório de exemplo para ver como tudo funciona antes dos 7 dias.
 
+[1.6.1]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.1
 [1.6.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.0
 [1.5.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.5.0
 [1.4.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.4.0
