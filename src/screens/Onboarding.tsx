@@ -1,6 +1,5 @@
 import { FileText, Lock, NotebookPen, Thermometer as ThermometerIcon, Upload } from 'lucide-react';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
 import { Logo } from '../components/Logo';
 import { useToast } from '../components/Toast';
 import { LanguagePicker } from '../components/LanguagePicker';
@@ -11,7 +10,6 @@ import { useI18n } from '../i18n/I18nProvider';
 const FEATURE_ICONS = [NotebookPen, ThermometerIcon, FileText];
 
 export function OnboardingScreen() {
-  const navigate = useNavigate();
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -40,9 +38,10 @@ export function OnboardingScreen() {
     event.preventDefault();
     if (!trimmed || saving) return;
     setSaving(true);
+    // Com o perfil salvo, o RootLayout abre a tela inicial. Navegar daqui também, antes de o
+    // perfil chegar a ele, fazia o app voltar para esta tela e ir de novo.
     await saveProfileName(trimmed);
     void requestPersistentStorage();
-    navigate('/', { replace: true });
   };
 
   return (

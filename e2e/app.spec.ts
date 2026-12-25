@@ -216,6 +216,18 @@ test('salvar uma refeição pelo cartão "Hoje" volta para o início', async ({ 
   await expect(page.getByText('Alterações salvas!')).toBeVisible();
 });
 
+test('"Começar" abre a tela inicial sem passar de novo pelas boas-vindas', async ({ page }) => {
+  await page.goto('./');
+  await page.getByLabel('Como podemos te chamar?').fill('Pedro');
+  const visited: string[] = [];
+  page.on('framenavigated', (frame) => visited.push(new URL(frame.url()).hash));
+  await page.getByRole('button', { name: 'Começar' }).click();
+  await expect(page.getByRole('heading', { name: 'Olá, Pedro!' })).toBeVisible();
+  await page.getByRole('link', { name: 'Perfil' }).click();
+  await expect(page.getByRole('heading', { name: 'Perfil' })).toBeVisible();
+  expect(visited).toEqual(['#/', '#/perfil']);
+});
+
 test('salvar volta para o início mesmo quando o app abriu direto no formulário', async ({
   page,
 }) => {
@@ -243,6 +255,7 @@ test('os registros não se perdem se o banco do navegador falhar antes de recarr
   await input.press('Enter');
   await page.getByRole('button', { name: 'Salvar refeição' }).click();
   await expect(page.getByText('Almoço registrado!')).toBeVisible();
+  await page.getByRole('heading', { name: 'Olá, Pedro!' }).waitFor();
 
   // Simula a gravação que não chegou ao banco (IndexedDB): apaga as refeições direto nele.
   await page.evaluate(
