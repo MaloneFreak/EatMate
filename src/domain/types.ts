@@ -292,4 +292,6 @@ export interface AppSettings {
   goalInviteDismissed?: boolean;
   /** Na ordem em que foram marcados. */
   favorites?: Favorite[];
+  /** Alimentos que o app reconheceu em nomes sem classificação e a pessoa recusou (reread.ts). */
+  leftUnknown?: string[];
 }

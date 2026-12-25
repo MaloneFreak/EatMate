@@ -12,14 +12,16 @@ import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import { useData } from '../data/DataProvider';
 import { uid } from '../data/db';
-import { classifyFood, deleteMeal, saveMeal } from '../data/repo';
+import { classifyFood, deleteMeal, leaveUnknown, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
-import { favoriteKey, favoriteOptions, type FavoriteOption } from '../domain/favorites';
+import { favoriteOptions, type FavoriteOption } from '../domain/favorites';
 import { isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
 import { parseFoodText, type ParsedItem } from '../domain/parser';
 import { describeItems, repeatItems, repeatOptions, repeatTime } from '../domain/repeat';
+import { refusalOf } from '../domain/reread';
 import { mealQuality } from '../domain/scoring';
+import { nameKey } from '../domain/text';
 import type { Meal, MealType } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { dayTitle } from '../lib/days';
@@ -150,6 +152,11 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
       ...d,
       items: d.items.flatMap((item) => (item.key === key ? original : [item])),
     }));
+    // A tela inicial não deve oferecer de novo a correção que a pessoa acabou de recusar.
+    const refused = original.flatMap((item) =>
+      item.foodId ? [] : (refusalOf(item.name, index) ?? []),
+    );
+    leaveUnknown(refused, true).catch((error) => console.error(error));
   };
 
   const updateItem = (key: string, patch: Partial<DraftItem>) =>
@@ -165,12 +172,12 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
     (m) => m.date === draft.date && m.type === draft.type && m.id !== draft.id,
   );
 
-  const inMeal = useMemo(() => new Set(draft.items.map((i) => favoriteKey(i.name))), [draft.items]);
+  const inMeal = useMemo(() => new Set(draft.items.map((i) => nameKey(i.name))), [draft.items]);
   // O que a pessoa marca com a estrela aqui já está na refeição e só vira botão na próxima:
   // um botão novo acima da lista empurraria os itens, e o toque seguinte erraria o alvo.
   const [known, setKnown] = useState<Set<string>>();
   if (!known && settings) {
-    setKnown(new Set(settings.favorites?.map((f) => favoriteKey(f.name))));
+    setKnown(new Set(settings.favorites?.map((f) => nameKey(f.name))));
   }
   const favorites = useMemo(
     () =>
@@ -182,7 +189,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   const toggleFavorite = ({ key, ...item }: FavoriteOption, on: boolean) => {
     if (on) addItems([item]);
     else {
-      setDraft((d) => ({ ...d, items: d.items.filter((i) => favoriteKey(i.name) !== key) }));
+      setDraft((d) => ({ ...d, items: d.items.filter((i) => nameKey(i.name) !== key) }));
     }
   };
   // Quem ainda não tem favoritos descobre a estrela quando repete um alimento.

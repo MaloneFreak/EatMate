@@ -12,6 +12,9 @@ export function normalize(text: string): string {
     .trim();
 }
 
+/** Dois nomes de item que só mudam em maiúsculas, acentos ou pontuação são o mesmo. */
+export const nameKey = (name: string) => normalize(name) || name.trim().toLowerCase();
+
 export function tokenize(text: string): string[] {
   const normalized = normalize(text);
   return normalized ? normalized.split(' ') : [];

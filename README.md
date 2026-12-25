@@ -36,7 +36,7 @@ You can also do it from inside the app, in **Profile → Install the app**.
 6. **Every week** the report is saved under **Reports**. Fixed a day afterwards? The report tells you it's out of date and you can generate it again with one tap. You'll also find a **chart of your grade over time** there.
 7. **Want to build a habit?** Pick a **weekly goal**, like eating beans on 5 days, and track it on the home screen. The report also suggests **swaps** based on what you eat most often.
 
-Typos are fine: _"brocolli"_ becomes broccoli, EatMate shows what you typed, and one tap undoes it. Doesn't recognize a food? It asks once which category it belongs to and remembers it for next time.
+Typos are fine: _"brocolli"_ becomes broccoli, EatMate shows what you typed, and one tap undoes it. Doesn't recognize a food? It asks once which category it belongs to and remembers it for next time. And when a new version learns more foods, it offers to update your old entries.
 
 ## 🌍 Languages
 

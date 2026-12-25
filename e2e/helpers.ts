@@ -6,6 +6,7 @@ import { buildDemoMeals } from '../src/domain/demo';
 import { addDays } from '../src/domain/dates';
 import { FoodIndex } from '../src/domain/foodIndex';
 import type { Language } from '../src/domain/language';
+import type { Meal } from '../src/domain/types';
 import { loadLanguage } from '../src/i18n/messages';
 
 export const TIME_ZONE = 'America/Sao_Paulo';
@@ -13,6 +14,26 @@ export const TIME_ZONE = 'America/Sao_Paulo';
 /** Data de hoje (AAAA-MM-DD) no mesmo fuso do navegador dos testes. */
 export function todayInTimeZone(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(new Date());
+}
+
+/** Cria um arquivo de backup com estas refeições e devolve o caminho dele. */
+export async function writeBackup(meals: Meal[]): Promise<string> {
+  const backup = {
+    app: 'eatmate',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    settings: { dismissedPeriods: [] },
+    meals,
+    customFoods: [],
+    reports: [],
+  };
+  // Fora de `test-results`: o Chromium não abre arquivos em pastas com acento no nome.
+  const file = path.join(
+    tmpdir(),
+    `eatmate-backup-${Date.now()}-${Math.random().toString(36).slice(2)}.json`,
+  );
+  await writeFile(file, JSON.stringify(backup));
+  return file;
 }
 
 /**
@@ -33,20 +54,7 @@ export async function writeDemoBackup(
       items: meal.items.map((item) => ({ ...item, id: `w${w}-${item.id}` })),
     })),
   ).flat();
-  const backup = {
-    app: 'eatmate',
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    settings: { dismissedPeriods: [] },
-    meals,
-    customFoods: [],
-    reports: [],
-  };
-  const file = path.join(
-    tmpdir(),
-    `eatmate-backup-${Date.now()}-${Math.random().toString(36).slice(2)}.json`,
-  );
-  await writeFile(file, JSON.stringify(backup));
+  const file = await writeBackup(meals);
   return { file, firstDay: addDays(lastDay, -(7 * weeks - 1)), lastDay };
 }
 

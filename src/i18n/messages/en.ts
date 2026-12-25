@@ -289,6 +289,24 @@ export const en: Messages = {
     backupSettings: 'You can change or turn off this reminder in **Profile**.',
   },
 
+  reread: {
+    title: 'More foods recognized',
+    text: (n) =>
+      n === 1
+        ? '1 food in your history was not classified, and EatMate recognizes it now.'
+        : `${n} foods in your history were not classified, and EatMate recognizes them now.`,
+    review: 'Review',
+    leave: 'Leave as is',
+    left: 'Okay, your history stays as it was.',
+    sheetTitle: 'Update your history',
+    sheetText:
+      'Uncheck anything that’s not right. The grade of the days they appear on may change.',
+    times: (n) => (n === 1 ? 'once' : `${n} times`),
+    apply: (n) => (n === 1 ? 'Update 1 food' : `Update ${n} foods`),
+    done: (n) => (n === 1 ? 'History updated with 1 food.' : `History updated with ${n} foods.`),
+    undone: 'Your history is back to how it was.',
+  },
+
   foodInput: {
     label: 'What did you eat?',
     placeholder: 'E.g. "chicken, rice and salad"',

@@ -45,6 +45,7 @@ export const BACKUP_LIMITS = {
   reports: 5_000,
   dismissedPeriods: 5_000,
   favorites: 200,
+  leftUnknown: 2_000,
   /** Identificadores (o app usa UUIDs, com 36 caracteres). */
   id: 100,
   /** Nome do perfil. */
@@ -200,6 +201,9 @@ function sanitizeFavorites(raw: unknown): Favorite[] {
   }, []);
 }
 
+const isRefusal = (v: unknown): v is string =>
+  typeof v === 'string' && !!v && v.length <= BACKUP_LIMITS.text + BACKUP_LIMITS.id;
+
 const isNumber = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const isStringArray = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === 'string');
 /** Destaques: texto pronto (relatórios antigos, versão 1) ou chave da mensagem (versão 2). */
@@ -322,6 +326,10 @@ export function parseBackup(text: string): BackupFile {
       : undefined;
   const goal = isObject(data.settings) ? parseGoal(data.settings.goal) : undefined;
   const favorites = isObject(data.settings) ? sanitizeFavorites(data.settings.favorites) : [];
+  const leftUnknown =
+    isObject(data.settings) && Array.isArray(data.settings.leftUnknown)
+      ? data.settings.leftUnknown.slice(0, BACKUP_LIMITS.leftUnknown).filter(isRefusal)
+      : [];
   const settings = isObject(data.settings)
     ? {
         ...(isDate(data.settings.weekAnchor)
@@ -334,6 +342,7 @@ export function parseBackup(text: string): BackupFile {
           : [],
         ...(goal ? { goal } : {}),
         ...(favorites.length ? { favorites } : {}),
+        ...(leftUnknown.length ? { leftUnknown } : {}),
       }
     : undefined;
   return {
@@ -397,6 +406,13 @@ async function importIntoDb(backup: BackupFile): Promise<void> {
               (list, item) => withFavorite(list, item, true),
               current.favorites ?? [],
             ),
+          }
+        : {}),
+      ...(backup.settings?.leftUnknown
+        ? {
+            leftUnknown: [
+              ...new Set([...(current.leftUnknown ?? []), ...backup.settings.leftUnknown]),
+            ],
           }
         : {}),
       dismissedPeriods: [

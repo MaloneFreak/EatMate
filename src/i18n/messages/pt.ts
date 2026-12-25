@@ -320,6 +320,26 @@ export const pt = {
     backupSettings: 'Dá para mudar ou desligar este lembrete em **Perfil**.',
   },
 
+  /** Alimentos do histórico que estavam sem classificação e o app reconhece agora. */
+  reread: {
+    title: 'Mais alimentos reconhecidos',
+    text: (n: number) =>
+      n === 1
+        ? '1 alimento do seu histórico estava sem classificação. Agora o EatMate sabe qual é.'
+        : `${n} alimentos do seu histórico estavam sem classificação. Agora o EatMate sabe quais são.`,
+    review: 'Conferir',
+    leave: 'Deixar como está',
+    left: 'Tudo bem, o histórico continua como estava.',
+    sheetTitle: 'Atualizar o histórico',
+    sheetText:
+      'Desmarque o que não estiver certo. A nota dos dias em que eles aparecem pode mudar.',
+    times: (n: number) => (n === 1 ? '1 vez' : `${n} vezes`),
+    apply: (n: number) => (n === 1 ? 'Atualizar 1 alimento' : `Atualizar ${n} alimentos`),
+    done: (n: number) =>
+      n === 1 ? 'Histórico atualizado com 1 alimento.' : `Histórico atualizado com ${n} alimentos.`,
+    undone: 'O histórico voltou a ser como era.',
+  },
+
   foodInput: {
     label: 'O que você comeu?',
     placeholder: 'Ex.: "arroz, feijão e salada"',

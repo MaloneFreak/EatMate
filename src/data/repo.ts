@@ -12,6 +12,7 @@ import {
   type Period,
 } from '../domain/periods';
 import { REPORT_VERSION, buildReport } from '../domain/report';
+import { rereadMeals, type Rereading } from '../domain/reread';
 import type {
   AppSettings,
   CustomFood,
@@ -145,6 +146,16 @@ export async function setFavorite(item: Favorite, on: boolean): Promise<void> {
   });
 }
 
+/** Guarda (ou esquece) o que a pessoa não quer que o app reconheça (ver `Rereading.id`). */
+export async function leaveUnknown(ids: string[], on: boolean): Promise<void> {
+  if (!ids.length) return;
+  await db.transaction('rw', db.kv, async () => {
+    const { leftUnknown = [] } = await getSettings();
+    const others = leftUnknown.filter((id) => !ids.includes(id));
+    await updateSettings({ leftUnknown: on ? [...others, ...ids] : others });
+  });
+}
+
 // ---------------------------------------------------------------- Refeições
 
 export type MealInput = Omit<Meal, 'id' | 'createdAt' | 'updatedAt' | 'items'> & {
@@ -194,6 +205,56 @@ export async function deleteDay(date: string): Promise<number> {
   const undo = mirrorDeleteMeals(ids);
   await commit(db.meals.bulkDelete(ids), undo);
   return ids.length;
+}
+
+/** As refeições como estão agora: as do banco e as que ainda só chegaram à cópia local. */
+async function currentMeals(): Promise<Meal[]> {
+  const stored = (await quickly(db.meals.toArray())) ?? [];
+  const mirror = readMirror();
+  const meals = new Map(
+    stored
+      .filter((meal) => !((mirror.deletedMeals[meal.id] ?? -1) >= meal.updatedAt))
+      .map((meal) => [meal.id, meal]),
+  );
+  for (const meal of Object.values(mirror.meals)) {
+    const current = meals.get(meal.id);
+    if (!current || current.updatedAt < meal.updatedAt) meals.set(meal.id, meal);
+  }
+  return [...meals.values()];
+}
+
+async function putMeals(meals: Meal[]): Promise<void> {
+  if (!meals.length) return;
+  const undo = mirrorSaveMeals(meals);
+  await commit(db.meals.bulkPut(meals), undo);
+}
+
+/**
+ * Classifica no histórico o que a pessoa aceitou e lembra do que ela recusou (ver reread.ts).
+ * Devolve como desfazer; uma refeição editada depois disso fica como a pessoa a deixou.
+ */
+export async function applyRereadings(
+  accepted: Rereading[],
+  refused: Rereading[],
+  index: FoodIndex,
+): Promise<() => Promise<void>> {
+  const before = await currentMeals();
+  const updatedAt = Date.now();
+  const changed = rereadMeals(before, accepted, index).map((meal) => ({ ...meal, updatedAt }));
+  const refusedIds = refused.map(({ id }) => id);
+  await leaveUnknown(refusedIds, true);
+  await putMeals(changed);
+
+  return async () => {
+    const originals = new Map(before.map((meal) => [meal.id, meal]));
+    const untouched = (await currentMeals()).filter(
+      (meal) => meal.updatedAt === updatedAt && changed.some(({ id }) => id === meal.id),
+    );
+    // Mais novo que a mudança desfeita, para a cópia local e o banco concordarem.
+    const undoneAt = Math.max(Date.now(), updatedAt + 1);
+    await putMeals(untouched.map(({ id }) => ({ ...originals.get(id)!, updatedAt: undoneAt })));
+    await leaveUnknown(refusedIds, false);
+  };
 }
 
 // ---------------------------------------------------------------- Alimentos personalizados
