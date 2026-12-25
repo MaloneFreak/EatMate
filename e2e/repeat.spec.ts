@@ -38,6 +38,8 @@ test('repetir uma refeição: na tela inicial, no formulário e pelo histórico'
   await expect(page.getByLabel('Quantidade de Pão francês')).toHaveValue('2 fatias');
   await page.getByRole('button', { name: 'Remover Manteiga' }).click();
   await page.getByRole('button', { name: 'Salvar refeição' }).click();
+  // Espera a volta à tela inicial: recarregar no meio dela cancela uma das duas navegações.
+  await page.getByRole('heading', { name: 'Olá, Pedro!' }).waitFor();
   await expect(card).toHaveCount(0);
 
   // No formulário de outro dia, as duas versões aparecem para escolher.

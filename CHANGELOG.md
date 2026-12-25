@@ -17,6 +17,7 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
 ### Correções
 
 - **Açúcar e mel não contam mais como doce no relatório.** Antes, "café com leite e açúcar" contava como um dia com doces, mas "café com açúcar" não. Agora nenhum dos dois conta. A nota não muda.
+- **O primeiro toque depois de "Começar" não se perde mais.** Ao entrar pela primeira vez, o app abria a tela inicial, voltava às boas-vindas e abria de novo, tudo em um instante. Um toque nesse intervalo podia ser desfeito.
 
 ## [1.5.0] - 2026-12-24
 
