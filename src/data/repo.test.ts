@@ -3,6 +3,7 @@ import { addDays } from '../domain/dates';
 import { FoodIndex } from '../domain/foodIndex';
 import { CLASSIFY_OPTIONS } from '../domain/groups';
 import { buildReport } from '../domain/report';
+import { readName, rereadings, unknownNames } from '../domain/reread';
 import type { WeeklyGoal } from '../domain/types';
 import {
   BACKUP_LIMITS,
@@ -13,13 +14,17 @@ import {
   readBackupFile,
 } from './backup';
 import { db } from './db';
+import { readMirror } from './mirror';
 import {
+  applyRereadings,
   classifyFood,
   clearAllData,
+  deleteMeal,
   deleteReport,
   ensureWeeklyReports,
   getSettings,
   isReportStale,
+  leaveUnknown,
   migrateReports,
   regenerateReport,
   saveMeal,
@@ -381,5 +386,101 @@ describe('favoritos', () => {
     await db.kv.clear();
     await syncWithMirror();
     expect((await getSettings()).favorites).toEqual([{ name: 'Arroz', foodId: 'arroz' }]);
+  });
+});
+
+describe('releitura do histórico', () => {
+  const index = new FoodIndex();
+  const found = async () =>
+    rereadings(unknownNames(await db.meals.orderBy('date').toArray(), index), (name) =>
+      readName(name, index),
+    );
+  const log = (date: string, name: string) =>
+    saveMeal({ date, type: 'almoco', items: [{ name }, { name: 'Arroz', foodId: 'arroz' }] });
+  const names = async () =>
+    (await db.meals.orderBy('date').toArray()).map((m) => [m.items[0]!.name, m.items[0]!.foodId]);
+
+  it('classifica o que foi aceito, no banco e na cópia local, e lembra do que foi recusado', async () => {
+    await log('2026-10-01', 'Tapioca');
+    await log('2026-10-02', 'Macarao');
+    const [tapioca, pasta] = await found();
+    await applyRereadings([tapioca!], [pasta!], index);
+
+    expect(await names()).toEqual([
+      ['Tapioca', 'tapioca'],
+      ['Macarao', undefined],
+    ]);
+    const copy = Object.values(readMirror().meals).find((m) => m.date === '2026-10-01')!;
+    expect(copy.items[0]!.foodId).toBe('tapioca');
+    expect((await getSettings()).leftUnknown).toEqual(['macarao|macarrao']);
+    // Nada a repor: os dois lados têm a mesma versão.
+    expect(await syncWithMirror()).toBe(0);
+  });
+
+  it('deixa desatualizado o relatório dos dias que mudaram', async () => {
+    await log('2026-10-01', 'Tapioca');
+    await log('2026-10-08', 'Feijoada');
+    const report = await saveReportForPeriod({ start: '2026-10-01', end: '2026-10-07' });
+    const other = await saveReportForPeriod({ start: '2026-10-08', end: '2026-10-14' });
+    const tapioca = (await found()).filter((r) => r.key === 'tapioca');
+    await applyRereadings(tapioca, [], index);
+    const meals = await db.meals.toArray();
+    expect(isReportStale(report, meals, index)).toBe(true);
+    expect(isReportStale(other, meals, index)).toBe(false);
+  });
+
+  it('desfaz tudo, menos a refeição que a pessoa editou depois', async () => {
+    const first = await log('2026-10-01', 'Tapioca');
+    const second = await log('2026-10-02', 'Tapioca');
+    await log('2026-10-03', 'Macarao');
+    const [tapioca, pasta] = await found();
+    const undo = await applyRereadings([tapioca!], [pasta!], index);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await saveMeal({ ...second, items: [{ name: 'Tapioca', foodId: 'tapioca', quantity: '2' }] });
+    await undo();
+
+    expect(await names()).toEqual([
+      ['Tapioca', undefined],
+      ['Tapioca', 'tapioca'],
+      ['Macarao', undefined],
+    ]);
+    expect((await getSettings()).leftUnknown).toEqual([]);
+    expect(await syncWithMirror()).toBe(0);
+    expect((await db.meals.get(first.id))!.items).toEqual(first.items);
+  });
+
+  it('parte da versão mais nova da refeição, mesmo que só a cópia local a tenha', async () => {
+    const meal = await log('2026-10-01', 'Tapioca');
+    const [tapioca] = await found();
+    await saveMeal({ ...meal, notes: 'na feira' });
+    // O banco perdeu a última gravação (Safari).
+    await db.meals.put(meal);
+    await applyRereadings([tapioca!], [], index);
+    const saved = (await db.meals.get(meal.id))!;
+    expect(saved.notes).toBe('na feira');
+    expect(saved.items[0]!.foodId).toBe('tapioca');
+  });
+
+  it('não traz de volta uma refeição excluída', async () => {
+    const meal = await log('2026-10-01', 'Tapioca');
+    const [tapioca] = await found();
+    await deleteMeal(meal.id);
+    await applyRereadings([tapioca!], [], index);
+    expect(await db.meals.count()).toBe(0);
+  });
+
+  it('leva as recusas no backup e soma as duas listas ao importar', async () => {
+    await leaveUnknown(['a|arroz'], true);
+    const text = JSON.stringify({
+      app: 'eatmate',
+      meals: [],
+      settings: { leftUnknown: ['b|bolo', 'a|arroz', 3, '', 'x'.repeat(500)] },
+    });
+    const backup = parseBackup(text);
+    expect(backup.settings?.leftUnknown).toEqual(['b|bolo', 'a|arroz']);
+    await importBackup(backup);
+    expect((await getSettings()).leftUnknown).toEqual(['a|arroz', 'b|bolo']);
+    await leaveUnknown(['a|arroz'], false);
+    expect((await getSettings()).leftUnknown).toEqual(['b|bolo']);
   });
 });

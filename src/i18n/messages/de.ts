@@ -339,6 +339,24 @@ export const de: Messages = {
     backupSettings: 'Du kannst die Erinnerung unter **Profil** ändern oder ausschalten.',
   },
 
+  reread: {
+    title: 'Mehr Lebensmittel erkannt',
+    text: (n) =>
+      n === 1
+        ? '1 Lebensmittel in deinem Verlauf war nicht eingeordnet. EatMate erkennt es jetzt.'
+        : `${n} Lebensmittel in deinem Verlauf waren nicht eingeordnet. EatMate erkennt sie jetzt.`,
+    review: 'Prüfen',
+    leave: 'So lassen',
+    left: 'In Ordnung, dein Verlauf bleibt, wie er war.',
+    sheetTitle: 'Verlauf aktualisieren',
+    sheetText:
+      'Entferne das Häkchen, wo etwas nicht stimmt. Die Note der Tage, an denen sie vorkommen, kann sich ändern.',
+    times: (n) => `${n}-mal`,
+    apply: (n) => `${n} Lebensmittel aktualisieren`,
+    done: (n) => `Verlauf mit ${n} Lebensmittel${n === 1 ? '' : 'n'} aktualisiert.`,
+    undone: 'Dein Verlauf ist wieder wie vorher.',
+  },
+
   foodInput: {
     label: 'Was hast du gegessen?',
     placeholder: 'z. B. „Müsli mit Joghurt und Apfel“',

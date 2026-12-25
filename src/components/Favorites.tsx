@@ -2,7 +2,8 @@ import { Check, Plus, Star } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useData } from '../data/DataProvider';
 import { setFavorite } from '../data/repo';
-import { favoriteKey, type FavoriteOption } from '../domain/favorites';
+import type { FavoriteOption } from '../domain/favorites';
+import { nameKey } from '../domain/text';
 import type { Favorite } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { FoodBadge } from './GradeBadge';
@@ -17,9 +18,9 @@ export function FavoriteStar({ item }: { item: Favorite }) {
   const { settings } = useData();
   const { t } = useI18n();
   const toast = useToast();
-  const key = favoriteKey(item.name);
+  const key = nameKey(item.name);
   const favorites = settings?.favorites ?? [];
-  const on = favorites.some((f) => favoriteKey(f.name) === key);
+  const on = favorites.some((f) => nameKey(f.name) === key);
 
   const toggle = async () => {
     try {
@@ -137,7 +138,7 @@ function FavoritesSheet({ onClose }: { onClose: () => void }) {
         {favorites.map((favorite) => {
           const food = index.get(index.resolveId(favorite.name, favorite.foodId));
           return (
-            <li key={favoriteKey(favorite.name)} className="item-row">
+            <li key={nameKey(favorite.name)} className="item-row">
               <FoodBadge food={food} />
               <span className="item-row-main">
                 <span className="item-name">{favorite.name}</span>

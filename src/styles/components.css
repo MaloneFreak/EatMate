@@ -704,6 +704,34 @@
   overflow-wrap: anywhere;
 }
 
+/* Lista para conferir: tocar em qualquer ponto da linha marca ou desmarca */
+.reread-row {
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.reread-row input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0 2px 0 0;
+  accent-color: var(--primary);
+}
+
+.reread-row:has(input:not(:checked)) .grade {
+  opacity: 0.45;
+}
+
+/* O botão fica à vista mesmo com uma lista longa: ocupa o espaço de baixo do painel. */
+.reread-actions {
+  position: sticky;
+  bottom: calc(-20px - var(--safe-bottom));
+  margin: 8px -16px calc(-20px - var(--safe-bottom));
+  padding: 12px 16px calc(20px + var(--safe-bottom));
+  background: var(--surface);
+}
+
 /* Lista simples de itens (somente leitura) */
 .food-line {
   display: flex;

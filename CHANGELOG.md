@@ -2,6 +2,15 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Novidades
+
+- **Histórico atualizado:** o que ficou com "?" em registros antigos ganha nota quando o EatMate passa a reconhecer. Um aviso na tela inicial mostra quantos alimentos são.
+  - Em **Conferir**, você vê cada alimento, a nota, quantas vezes ele aparece e o que tinha escrito. Desmarque o que não estiver certo: ele fica como estava e não é oferecido de novo.
+  - Nada muda sem você confirmar, e dá para desfazer logo depois.
+  - A nota dos dias em que esses alimentos aparecem pode mudar. Os relatórios já salvos continuam iguais e aparecem como desatualizados, para você gerar de novo se quiser.
+
 ## [1.7.0] - 2026-12-25
 
 ### Novidades

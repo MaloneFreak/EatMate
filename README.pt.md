@@ -36,7 +36,7 @@ Também dá para fazer isso pelo próprio app, em **Perfil → Instalar o app**.
 6. **Toda semana** o relatório fica guardado em **Relatórios**. Corrigiu algum dia depois? O relatório avisa que está desatualizado e você gera de novo com um toque. Lá também fica o **gráfico de evolução** da sua nota.
 7. **Quer melhorar um hábito?** Escolha uma **meta da semana**, como comer feijão em 5 dias, e acompanhe na tela inicial. O relatório também sugere **trocas** a partir do que você mais repete.
 
-Pode escrever com pressa: _"macarao"_ vira macarrão, o app mostra o que você escreveu, e um toque desfaz a troca. O app não conhece algum alimento? Ele pergunta uma vez em qual categoria ele entra e lembra para as próximas.
+Pode escrever com pressa: _"macarao"_ vira macarrão, o app mostra o que você escreveu, e um toque desfaz a troca. O app não conhece algum alimento? Ele pergunta uma vez em qual categoria ele entra e lembra para as próximas. E, quando uma versão nova aprende mais alimentos, ele oferece atualizar os registros antigos.
 
 ## 🌍 Idiomas
 

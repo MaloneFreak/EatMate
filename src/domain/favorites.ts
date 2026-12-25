@@ -1,5 +1,5 @@
 import type { FoodIndex } from './foodIndex';
-import { normalize } from './text';
+import { nameKey } from './text';
 import type { Favorite, Meal, MealItem, MealType } from './types';
 
 /*
@@ -8,14 +8,11 @@ import type { Favorite, Meal, MealItem, MealType } from './types';
  * marca um sabor quer aquele sabor.
  */
 
-/** Dois nomes que só mudam em maiúsculas, acentos ou pontuação são o mesmo favorito. */
-export const favoriteKey = (name: string) => normalize(name) || name.trim().toLowerCase();
-
 /** A lista com (ou sem) um favorito. Quem já está nela não muda de lugar. */
 export function withFavorite(favorites: Favorite[], item: Favorite, on: boolean): Favorite[] {
-  const key = favoriteKey(item.name);
-  const has = favorites.some((f) => favoriteKey(f.name) === key);
-  if (!on) return favorites.filter((f) => favoriteKey(f.name) !== key);
+  const key = nameKey(item.name);
+  const has = favorites.some((f) => nameKey(f.name) === key);
+  if (!on) return favorites.filter((f) => nameKey(f.name) !== key);
   if (has || !key) return favorites;
   return [...favorites, { name: item.name, ...(item.foodId ? { foodId: item.foodId } : {}) }];
 }
@@ -37,14 +34,14 @@ export function favoriteOptions(
 ): FavoriteOption[] {
   const history = new Map(
     favorites.map((f) => [
-      favoriteKey(f.name),
+      nameKey(f.name),
       { here: 0, total: 0, last: undefined as string | undefined },
     ]),
   );
   if (!history.size) return [];
   for (const meal of meals) {
     for (const item of meal.items) {
-      const entry = history.get(favoriteKey(item.name));
+      const entry = history.get(nameKey(item.name));
       if (!entry) continue;
       entry.total++;
       if (meal.type === type) entry.here++;
@@ -52,7 +49,7 @@ export function favoriteOptions(
     }
   }
   return favorites
-    .map(({ name, foodId }) => ({ key: favoriteKey(name), name, foodId }))
+    .map(({ name, foodId }) => ({ key: nameKey(name), name, foodId }))
     .sort((a, b) => {
       const [x, y] = [history.get(a.key)!, history.get(b.key)!];
       return y.here - x.here || y.total - x.total;

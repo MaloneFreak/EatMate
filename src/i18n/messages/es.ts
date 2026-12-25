@@ -325,6 +325,27 @@ export const es: Messages = {
     backupSettings: 'Puedes cambiar o desactivar este recordatorio en **Perfil**.',
   },
 
+  reread: {
+    title: 'Más alimentos reconocidos',
+    text: (n) =>
+      n === 1
+        ? '1 alimento de tu historial estaba sin clasificar y ahora EatMate lo reconoce.'
+        : `${n} alimentos de tu historial estaban sin clasificar y ahora EatMate los reconoce.`,
+    review: 'Revisar',
+    leave: 'Dejar como está',
+    left: 'De acuerdo, el historial sigue como estaba.',
+    sheetTitle: 'Actualizar el historial',
+    sheetText:
+      'Desmarca lo que no sea correcto. La nota de los días en que aparecen puede cambiar.',
+    times: (n) => (n === 1 ? '1 vez' : `${n} veces`),
+    apply: (n) => (n === 1 ? 'Actualizar 1 alimento' : `Actualizar ${n} alimentos`),
+    done: (n) =>
+      n === 1
+        ? 'Historial actualizado con 1 alimento.'
+        : `Historial actualizado con ${n} alimentos.`,
+    undone: 'El historial volvió a estar como antes.',
+  },
+
   foodInput: {
     label: '¿Qué comiste?',
     placeholder: 'Ej.: "arroz, pollo y ensalada"',

@@ -15,6 +15,7 @@ import { GoalCard } from '../components/GoalCard';
 import { GradeBadge } from '../components/GradeBadge';
 import { LockedThermometer } from '../components/LockedThermometer';
 import { MealIcon } from '../components/MealIcon';
+import { RereadCard } from '../components/RereadCard';
 import { ScoreDelta } from '../components/ScoreDelta';
 import { ScoreScale } from '../components/ScoreScale';
 import { SwapItem } from '../components/Swaps';
@@ -71,6 +72,8 @@ export function DashboardScreen() {
       <GoalCard today={today} />
 
       <TodayCard clock={clock} />
+
+      <RereadCard />
 
       <BackupReminderCard />
 

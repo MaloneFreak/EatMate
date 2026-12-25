@@ -320,6 +320,25 @@ export const it: Messages = {
     backupSettings: 'Puoi cambiare o disattivare il promemoria in **Profilo**.',
   },
 
+  reread: {
+    title: 'Più alimenti riconosciuti',
+    text: (n) =>
+      n === 1
+        ? '1 alimento del tuo storico non era classificato e ora EatMate lo riconosce.'
+        : `${n} alimenti del tuo storico non erano classificati e ora EatMate li riconosce.`,
+    review: 'Controlla',
+    leave: 'Lascia così',
+    left: 'Va bene, lo storico resta com’era.',
+    sheetTitle: 'Aggiorna lo storico',
+    sheetText:
+      'Togli la spunta a ciò che non è corretto. La valutazione dei giorni in cui compaiono può cambiare.',
+    times: (n) => (n === 1 ? '1 volta' : `${n} volte`),
+    apply: (n) => (n === 1 ? 'Aggiorna 1 alimento' : `Aggiorna ${n} alimenti`),
+    done: (n) =>
+      n === 1 ? 'Storico aggiornato con 1 alimento.' : `Storico aggiornato con ${n} alimenti.`,
+    undone: 'Lo storico è tornato com’era.',
+  },
+
   foodInput: {
     label: 'Cosa hai mangiato?',
     placeholder: 'Es.: "pasta al pomodoro e insalata"',
