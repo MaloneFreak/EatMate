@@ -2,6 +2,12 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [1.8.1] - 2026-12-25
+
+### Correções
+
+- **Nomes das refeições inteiros:** em celulares, nomes como "Almoço" e "Breakfast" quebravam no meio da palavra no quadro **Hoje**. Agora ocupam a largura toda do quadro. Na tela de registrar, o mesmo foi corrigido para os nomes longos em alemão e inglês.
+
 ## [1.8.0] - 2026-12-25
 
 ### Novidades
@@ -171,6 +177,7 @@ Primeira versão do EatMate. 🎉
 - **Privacidade:** sem cadastro e sem servidor — os dados ficam só no seu aparelho. Backup e restauração para trocar de celular.
 - Tema claro e escuro, alimentos personalizados e um relatório de exemplo para ver como tudo funciona antes dos 7 dias.
 
+[1.8.1]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.8.1
 [1.8.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.8.0
 [1.7.0]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.7.0
 [1.6.2]: https://github.com/MaloneFreak/EatMate/releases/tag/v1.6.2

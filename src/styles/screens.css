@@ -189,11 +189,11 @@
 }
 
 .today-slot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  grid-template: 'icon status' auto 'text text' auto / 1fr auto;
+  align-content: start;
+  gap: 6px 10px;
   height: 100%;
-  min-height: 62px;
   padding: 10px;
   border-radius: 16px;
   border: 1.5px dashed var(--border-strong);
@@ -208,11 +208,11 @@
 }
 
 .today-slot-icon {
+  grid-area: icon;
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: none;
+  width: 30px;
+  height: 30px;
   border-radius: 11px;
   background: var(--surface-2);
   color: var(--text-muted);
@@ -224,10 +224,10 @@
 }
 
 .today-slot-text {
+  grid-area: text;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  flex: 1;
 }
 
 .today-slot-label {
@@ -248,12 +248,22 @@
 }
 
 .today-slot-status {
-  flex: none;
+  grid-area: status;
   color: var(--text-faint);
 }
 
 .today-slot.done .today-slot-status {
   color: var(--primary);
+}
+
+/* No celular, o nome da refeição ocupa a largura toda; aqui cabe tudo em uma linha. */
+@media (min-width: 480px) {
+  .today-slot {
+    grid-template: 'icon text status' auto / auto 1fr auto;
+    align-items: center;
+    align-content: center;
+    min-height: 62px;
+  }
 }
 
 .tip-card {

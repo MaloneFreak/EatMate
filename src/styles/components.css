@@ -424,7 +424,8 @@
   justify-content: center;
   gap: 6px;
   min-height: 78px;
-  padding: 10px 6px;
+  /* Quase sem margem lateral: em celulares pequenos, os nomes longos precisam da largura toda. */
+  padding: 10px 2px;
   border-radius: 16px;
   border: 1.5px solid var(--border-strong);
   background: var(--surface);
