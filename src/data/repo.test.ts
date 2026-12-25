@@ -453,8 +453,8 @@ describe('releitura do histórico', () => {
     const meal = await log('2026-10-01', 'Tapioca');
     const [tapioca] = await found();
     await saveMeal({ ...meal, notes: 'na feira' });
-    // O banco perdeu a última gravação (Safari).
-    await db.meals.put(meal);
+    // O banco perdeu a última gravação (Safari) e ficou com a versão mais antiga.
+    await db.meals.put({ ...meal, updatedAt: meal.updatedAt - 1 });
     await applyRereadings([tapioca!], [], index);
     const saved = (await db.meals.get(meal.id))!;
     expect(saved.notes).toBe('na feira');
