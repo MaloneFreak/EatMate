@@ -57,6 +57,8 @@ export const fr: Messages = {
     badge: (grade: Grade, label: string) => `Note ${grade} — ${label}`,
     unclassified: 'Non classé',
     unscored: 'Sans note',
+    sweetener:
+      'C’est presque uniquement du sucre, d’où le E. La lettre évalue l’aliment lui-même. Notez la quantité\u00a0: 1 cuillère à café pèse moins dans la note du repas.',
     scale: (grade: Grade, label: string) =>
       `Note ${grade} sur une échelle de A à E\u00a0: ${label}`,
     thermometer: (score: number, grade: Grade) =>

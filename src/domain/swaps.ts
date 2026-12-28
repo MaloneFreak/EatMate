@@ -1,6 +1,6 @@
 import { diffDays, type Clock } from './dates';
 import type { FoodIndex } from './foodIndex';
-import { isScored } from './groups';
+import { SWEETENER_IDS, isScored } from './groups';
 import type { Period } from './periods';
 import { computeScore, scorePeriod, type ScoreDay } from './scoring';
 import type { Food, Grade, Meal, ScoredFood, ScoredGroup } from './types';
@@ -35,6 +35,7 @@ export const SWAPS: Record<string, string[]> = {
   cappuccino: ['cafe_com_leite', 'cafe'],
   bubble_tea: ['cha', 'vitamina'],
   cafe_acucar: ['cafe', 'cafe_com_leite'],
+  cafe_mel: ['cafe', 'cafe_com_leite'],
   cerveja: ['cerveja_zero', 'agua'],
   // Pães, biscoitos e café da manhã
   pao_forma: ['pao_integral', 'pao_frances'],
@@ -104,7 +105,7 @@ export const GROUP_SWAPS: Partial<Record<ScoredGroup, string[]>> = {
 };
 
 /** Adoçar não tem um "outro alimento" no lugar: aqui o caminho é usar menos. */
-const WITHOUT_SWAP = new Set(['acucar', 'mel']);
+const WITHOUT_SWAP = SWEETENER_IDS;
 /** Todo mundo conhece, mesmo que nunca tenha registrado. */
 const ALWAYS_FAMILIAR = new Set(['agua', 'fruta']);
 const POOR = new Set<Grade>(['D', 'E']);

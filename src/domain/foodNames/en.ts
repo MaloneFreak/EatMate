@@ -193,6 +193,7 @@ export const en: FoodNames = {
   agua: ['Water', 'mineral water', 'sparkling water', 'still water', 'tap water', 'water with lemon', 'soda water', 'seltzer', 'la croix', 'spindrift', 'bubly'],
   cafe: ['Coffee', 'black coffee', 'espresso', 'americano', 'filter coffee', 'drip coffee', 'unsweetened coffee', 'long black'],
   cafe_acucar: ['Coffee with sugar', 'sweetened coffee', 'sugared coffee'],
+  cafe_mel: ['Coffee with honey', 'coffee sweetened with honey', 'honey coffee'],
   cha: ['Tea', 'green tea', 'black tea', 'herbal tea', 'chamomile tea', 'mint tea', 'unsweetened tea', 'mate', 'yerba mate', 'infusion', 'rooibos'],
   agua_coco: ['Coconut water'],
   kombucha: ['Kombucha'],

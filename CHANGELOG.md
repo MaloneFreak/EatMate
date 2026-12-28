@@ -2,6 +2,16 @@
 
 Todas as mudanças importantes do EatMate ficam registradas aqui. As versões seguem o [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [Não lançado]
+
+### Novidades
+
+- **Por que mel e açúcar têm nota E:** ao registrar um deles, uma frase explica que a letra avalia o alimento em si e que uma quantidade pequena pesa menos na nota da refeição.
+
+### Correções
+
+- **Café com mel vale o mesmo que café com açúcar.** Antes, "café com açúcar" era um item só, com nota C, mas "café com mel" virava café e mel (E), e a nota da refeição ficava pior. Agora os dois têm nota C. Refeições já salvas não mudam.
+
 ## [1.8.1] - 2026-12-25
 
 ### Correções

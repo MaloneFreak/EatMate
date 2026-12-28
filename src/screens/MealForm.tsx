@@ -15,7 +15,7 @@ import { uid } from '../data/db';
 import { classifyFood, deleteMeal, leaveUnknown, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
 import { favoriteOptions, type FavoriteOption } from '../domain/favorites';
-import { isScored, type ClassifyOption } from '../domain/groups';
+import { SWEETENER_IDS, isScored, type ClassifyOption } from '../domain/groups';
 import { MEAL_TYPES, isMealType, suggestMealType } from '../domain/meals';
 import { parseFoodText, type ParsedItem } from '../domain/parser';
 import { describeItems, repeatItems, repeatOptions, repeatTime } from '../domain/repeat';
@@ -427,6 +427,9 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
                       >
                         {m.notRecognized}
                       </button>
+                    )}
+                    {food && SWEETENER_IDS.has(food.id) && (
+                      <span className="item-meta">{t.grades.sweetener}</span>
                     )}
                     {item.typed && (
                       <span className="item-typed">

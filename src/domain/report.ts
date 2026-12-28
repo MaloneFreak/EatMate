@@ -1,7 +1,7 @@
 import { addDays, dateRange, type Clock } from './dates';
 import type { FoodIndex } from './foodIndex';
 import { GRADES } from './grades';
-import { FOOD_GROUPS, isScored } from './groups';
+import { FOOD_GROUPS, SWEETENER_IDS, isScored } from './groups';
 import { buildInsights } from './insights';
 import { MEAL_TYPES, groupByDate, sortMeals } from './meals';
 import { inPeriod, type Period } from './periods';
@@ -29,9 +29,6 @@ interface MarkerDef {
 /** Versão do formato de `ReportData` (2: textos montados na hora, no idioma escolhido). */
 export const REPORT_VERSION = 2;
 
-/** Adoçar o café ou o pão não é comer um doce (na nota, eles contam do mesmo jeito). */
-const SWEETENERS = new Set(['acucar', 'mel']);
-
 /**
  * Marcadores de consumo alimentar, inspirados no formulário do SISVAN
  * (Ministério da Saúde): o que queremos ver todos os dias e o que é melhor evitar.
@@ -43,7 +40,7 @@ export const MARKERS: MarkerDef[] = [
   { key: 'embutidos', kind: 'evitar', test: (f) => !!f.tags?.includes('embutido') },
   { key: 'adocadas', kind: 'evitar', test: (f) => !!f.tags?.includes('adocada') },
   { key: 'salgadinhos', kind: 'evitar', test: (f) => !!f.tags?.includes('salgadinho') },
-  { key: 'doces', kind: 'evitar', test: (f) => f.group === 'doces' && !SWEETENERS.has(f.id) },
+  { key: 'doces', kind: 'evitar', test: (f) => f.group === 'doces' && !SWEETENER_IDS.has(f.id) },
 ];
 
 export interface BuildReportInput {

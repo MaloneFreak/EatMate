@@ -40,6 +40,12 @@ export function isScored(food: Food): food is ScoredFood {
   return food.group !== 'suplementos';
 }
 
+/**
+ * Usados para adoçar. Adoçar o café ou o pão não é comer um doce: ficam fora do marcador de
+ * doces e das trocas, mas contam na nota como qualquer alimento.
+ */
+export const SWEETENER_IDS = new Set(['acucar', 'mel']);
+
 export function isFoodGroup(value: unknown): value is FoodGroup {
   return typeof value === 'string' && byGroup.has(value as FoodGroup);
 }
