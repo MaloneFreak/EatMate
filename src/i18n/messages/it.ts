@@ -1,3 +1,4 @@
+import type { Reason } from '../../domain/reasons';
 import type { Grade, ScoreFacts } from '../../domain/types';
 import type { Format } from '../format';
 import type { Messages } from './pt';
@@ -60,6 +61,55 @@ export const it: Messages = {
     scale: (grade: Grade, label: string) => `Valutazione ${grade} sulla scala da A a E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termometro: ${score} punti su 100, valutazione ${grade}`,
+  },
+
+  why: {
+    title: (grade: Grade) => `Perché la valutazione ${grade}?`,
+    open: (name: string) => `Vedi il motivo della valutazione: ${name}`,
+    hint: 'Tocca la lettera di un alimento per vedere il motivo della valutazione.',
+    ratedAs: (name: string, food: string) => `${name}, valutato come ${food.toLowerCase()}`,
+    custom: (category: string) =>
+      `Hai classificato questo alimento come “${category}”. La valutazione è quella della categoria, non del prodotto.`,
+    processing: 'Trasformazione',
+    good: 'A favore',
+    bad: 'Contro',
+    tryInstead: 'Per variare',
+    note: "La lettera valuta l'alimento in sé. La valutazione del pasto mette insieme tutto quello che hai mangiato.",
+    noteLow: 'Ogni tanto, non rovina la settimana.',
+    reasons: {
+      fresh: 'È fresco e ha fibre e vitamine.',
+      fiber: 'Ha fibre.',
+      fiber_protein: 'Ha fibre e proteine vegetali.',
+      whole: 'È integrale, con più fibre.',
+      basic: 'È semplice: ha poco zucchero, sale e grassi.',
+      protein: 'È una buona fonte di proteine.',
+      calcium: 'Ha calcio e proteine.',
+      good_fats: 'Ha grassi buoni.',
+      low_sat_fat: 'Ha pochi grassi saturi.',
+      no_sugar: 'Non ha zucchero.',
+      homemade: 'Unisce più ingredienti in un pasto completo.',
+      seasoning: 'Dà sapore e aiuta a usare meno sale.',
+      ultra: 'È ultraprocessato, fatto con additivi e ingredienti industriali.',
+      cured: 'Contiene carne lavorata, con molto sale e conservanti.',
+      alcohol: 'Ha alcol: meno è, meglio è.',
+      almost_sugar: 'È quasi tutto zucchero.',
+      sugar: 'Ha molto zucchero.',
+      some_sugar: "Ha un po' di zucchero.",
+      juice: 'Ha lo zucchero della frutta, ma quasi niente fibre.',
+      dried_fruit: 'Lo zucchero della frutta è più concentrato.',
+      sweeteners: 'Ha un dolcificante al posto dello zucchero.',
+      sat_fat: 'Ha molti grassi saturi.',
+      some_sat_fat: "Ha un po' di grassi saturi.",
+      fat: 'Ha molti grassi.',
+      fried: 'È fritto.',
+      dense: 'È concentrato: ne basta poco per avere molta energia.',
+      salt: 'Ha molto sale.',
+      pure_salt: 'È sale puro, e troppo fa male alla pressione.',
+      refined: 'È fatto con farina o amido raffinato, con poche fibre.',
+      red_meat: 'È carne rossa: meglio alternarla con pesce, pollo, uova e legumi.',
+      recipe: 'Di solito si prepara con grassi e sale.',
+      varies: 'La ricetta varia: può avere zucchero, grassi o sale.',
+    } satisfies Record<Reason, string>,
   },
 
   mealTypes: {

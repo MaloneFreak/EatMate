@@ -6,6 +6,7 @@ import { GRADES, gradeFromScore } from '../domain/grades';
 import type { SwapPlan } from '../domain/swaps';
 import type { Grade, MarkerResult, Nova, ReportData } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
+import { FoodGrade } from './FoodGrade';
 import { GradeBadge } from './GradeBadge';
 import { MealIcon } from './MealIcon';
 import { ScoreDelta } from './ScoreDelta';
@@ -440,6 +441,14 @@ function MealsRegularity({ data }: { data: ReportData }) {
   );
 }
 
+/** Num relatório antigo, a nota pode não ser mais a de hoje: aí a explicação não vale. */
+function TopFoodGrade({ food }: { food: ReportData['topFoods'][number] }) {
+  const { index } = useData();
+  const current = index.get(food.foodId);
+  if (!current || current.grade !== food.grade) return <GradeBadge grade={food.grade} />;
+  return <FoodGrade food={current} name={current.name} />;
+}
+
 function TopFoods({ data }: { data: ReportData }) {
   const { t } = useI18n();
   const { index } = useData();
@@ -449,7 +458,7 @@ function TopFoods({ data }: { data: ReportData }) {
       <ol className="top-foods">
         {data.topFoods.map((food) => (
           <li key={food.foodId ?? food.name} className="food-line">
-            <GradeBadge grade={food.grade} />
+            <TopFoodGrade food={food} />
             <span className="grow">{index.get(food.foodId)?.name ?? food.name}</span>
             <span className="muted tabular">{food.count}x</span>
           </li>

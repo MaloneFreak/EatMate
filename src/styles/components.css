@@ -497,6 +497,56 @@
   color: var(--on-grade-e);
 }
 
+/* A letra de um alimento, que abre "Por que esta nota?". A área de toque é maior que o selo. */
+.grade-btn {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.grade-btn::after {
+  content: '';
+  position: absolute;
+  inset: -5px -9px;
+}
+
+.item-row > .grade-btn {
+  margin-top: 1px;
+}
+
+.why-reasons {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.why-reasons li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.why-reasons svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--danger);
+}
+
+.why-reasons [data-good='true'] svg {
+  color: var(--primary);
+}
+
+/* Aqui nenhuma das opções vem antes das outras. */
+.why-options.swap-options li:first-child {
+  font-weight: inherit;
+}
+
 /* Escala A B C D E com a letra atual em destaque */
 .scale {
   display: inline-flex;

@@ -134,6 +134,13 @@ const optionIds = (food: ScoredFood): string[] => {
 
 const isScoredFood = (food: Food | undefined): food is ScoredFood => !!food && isScored(food);
 
+/** Alternativas de um alimento, na ordem da tabela, para quem quer variar. */
+export const swapOptions = (food: ScoredFood, index: FoodIndex): ScoredFood[] =>
+  optionIds(food)
+    .map((id) => index.get(id))
+    .filter(isScoredFood)
+    .slice(0, MAX_OPTIONS);
+
 /** Os mesmos dias com um alimento no lugar de outro, sempre numa porção comum. */
 const swapIn = (days: ScoreDay[], from: ScoredFood, to: ScoredFood): ScoreDay[] =>
   days.map((day) => ({
