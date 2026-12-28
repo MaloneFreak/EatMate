@@ -1,23 +1,50 @@
 import { Plus } from 'lucide-react';
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+} from 'react';
 import type { FoodIndex, FoodSuggestion } from '../domain/foodIndex';
 import { parseFoodText, readNegation, splitTyping, type ParsedItem } from '../domain/parser';
 import { useI18n } from '../i18n/I18nProvider';
 import { FoodBadge } from './GradeBadge';
 
+export interface FoodInputHandle {
+  /**
+   * Esvazia o campo e devolve o que estava escrito nele. `undefined` se não deu para entender
+   * nenhum alimento: o texto continua no campo, com um aviso.
+   */
+  take: () => ParsedItem[] | undefined;
+}
+
 interface FoodInputProps {
+  ref?: Ref<FoodInputHandle>;
   index: FoodIndex;
   usage: Map<string, number>;
   onAdd: (items: ParsedItem[]) => void;
+  initialText?: string;
+  /** Avisa o que está escrito e ainda não virou item. */
+  onTextChange?: (text: string) => void;
 }
 
 /**
  * Campo "O que você comeu?": sugere alimentos enquanto a pessoa digita e
  * também entende frases inteiras ("café com leite e 2 torradas").
  */
-export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
+export function FoodInput({
+  ref,
+  index,
+  usage,
+  onAdd,
+  initialText = '',
+  onTextChange,
+}: FoodInputProps) {
   const { t } = useI18n();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   // Enter só escolhe uma sugestão marcada pelas setas: a lista pode abrir embaixo do
@@ -38,25 +65,44 @@ export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
   );
   const showList = open && suggestions.length > 0;
 
+  const changeText = (value: string) => {
+    setText(value);
+    onTextChange?.(value);
+  };
+
   const reset = () => {
-    setText('');
+    changeText('');
     setOpen(false);
     setActive(-1);
     setByKeyboard(false);
     setHint(null);
-    inputRef.current?.focus();
+  };
+
+  /** O que está escrito, em itens. Sem nenhum, mostra o motivo e deixa o texto como está. */
+  const readText = () => {
+    const items = parseFoodText(text, index);
+    if (items.length) return items;
+    setHint(notEaten.negated ? t.foodInput.notEaten : t.foodInput.nothingFound);
+    return undefined;
   };
 
   const commitText = () => {
-    if (!text.trim()) return;
-    const items = parseFoodText(text, index);
-    if (!items.length) {
-      setHint(notEaten.negated ? t.foodInput.notEaten : t.foodInput.nothingFound);
-      return;
-    }
+    const items = text.trim() ? readText() : undefined;
+    if (!items) return;
     onAdd(items);
     reset();
+    inputRef.current?.focus();
   };
+
+  useImperativeHandle(ref, () => ({
+    take: () => {
+      if (!text.trim()) return [];
+      const items = readText();
+      if (items) reset();
+      else inputRef.current?.focus();
+      return items;
+    },
+  }));
 
   const choose = (suggestion: FoodSuggestion) => {
     const before = typing.done.trim() ? parseFoodText(typing.done, index) : [];
@@ -69,6 +115,7 @@ export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
       { name: suggestion.text, foodId: suggestion.food.id, ...(quantity ? { quantity } : {}) },
     ]);
     reset();
+    inputRef.current?.focus();
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -112,7 +159,7 @@ export function FoodInput({ index, usage, onAdd }: FoodInputProps) {
           enterKeyHint="done"
           value={text}
           onChange={(e) => {
-            setText(e.target.value);
+            changeText(e.target.value);
             setOpen(true);
             setActive(-1);
             setHint(null);

@@ -24,6 +24,7 @@ import type {
   SavedReport,
 } from '../domain/types';
 import { db, uid } from './db';
+import { clearDrafts } from './drafts';
 import {
   clearMirror,
   mirrorDeleteFood,
@@ -129,12 +130,17 @@ export async function getSettings(): Promise<AppSettings> {
   return { ...DEFAULT_SETTINGS, ...stored, dismissedPeriods: stored?.dismissedPeriods ?? [] };
 }
 
-/** Também é usada dentro de transações, por isso grava no banco sem limite de tempo. */
+/**
+ * Lê e grava na mesma transação: duas mudanças ao mesmo tempo não se apagam. Também é usada
+ * dentro de outras transações (que precisam incluir `db.kv`), por isso não tem limite de tempo.
+ */
 export async function updateSettings(patch: Partial<AppSettings>): Promise<AppSettings> {
-  const settings = { ...(await getSettings()), ...patch };
-  mirrorSaveSettings(settings);
-  await db.kv.put({ key: SETTINGS_KEY, value: settings });
-  return settings;
+  return db.transaction('rw', db.kv, async () => {
+    const settings = { ...(await getSettings()), ...patch };
+    mirrorSaveSettings(settings);
+    await db.kv.put({ key: SETTINGS_KEY, value: settings });
+    return settings;
+  });
 }
 
 /** Põe um alimento nos favoritos ou tira dele. */
@@ -208,7 +214,7 @@ export async function deleteDay(date: string): Promise<number> {
 }
 
 /** As refeições como estão agora: as do banco e as que ainda só chegaram à cópia local. */
-async function currentMeals(): Promise<Meal[]> {
+export async function currentMeals(): Promise<Meal[]> {
   const stored = (await quickly(db.meals.toArray())) ?? [];
   const mirror = readMirror();
   const meals = new Map(
@@ -227,6 +233,18 @@ async function putMeals(meals: Meal[]): Promise<void> {
   if (!meals.length) return;
   const undo = mirrorSaveMeals(meals);
   await commit(db.meals.bulkPut(meals), undo);
+}
+
+/** Traz de volta refeições que acabaram de ser excluídas (o "Desfazer" do aviso). */
+export async function restoreMeals(meals: Meal[]): Promise<void> {
+  const { deletedMeals } = readMirror();
+  // Mais novas que a exclusão, para a cópia local e o banco concordarem.
+  await putMeals(
+    meals.map((meal) => ({
+      ...meal,
+      updatedAt: Math.max(Date.now(), (deletedMeals[meal.id] ?? 0) + 1),
+    })),
+  );
 }
 
 /**
@@ -425,6 +443,7 @@ export function isReportStale(report: SavedReport, meals: Meal[], index: FoodInd
 
 export async function clearAllData(): Promise<void> {
   clearMirror();
+  clearDrafts();
   await db.transaction('rw', [db.meals, db.reports, db.customFoods, db.kv], async () => {
     await Promise.all([
       db.meals.clear(),

@@ -47,11 +47,20 @@ export function ProfileScreen() {
   const fileRef = useRef<HTMLInputElement>(null);
   const { available: canInstall, install } = useInstallPrompt();
 
+  const saveFailed = (error: unknown) => {
+    console.error(error);
+    toast(t.mealForm.saveError, 'error');
+  };
+
   const saveName = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim()) return;
-    await saveProfileName(name);
-    toast(p.nameSaved);
+    try {
+      await saveProfileName(name);
+      toast(p.nameSaved);
+    } catch (error) {
+      saveFailed(error);
+    }
   };
 
   const chooseTheme = (value: ThemePreference) => {
@@ -63,12 +72,16 @@ export function ProfileScreen() {
   const reminder = settings?.backupReminder ?? DEFAULT_BACKUP_REMINDER;
 
   const doSave = async (via: 'share' | 'download') => {
-    const saved = await saveBackup({ profile, settings, meals, customFoods, reports }, via);
-    if (saved) toast(via === 'share' ? p.shared : p.exported);
+    try {
+      const saved = await saveBackup({ profile, settings, meals, customFoods, reports }, via);
+      if (saved) toast(via === 'share' ? p.shared : p.exported);
+    } catch (error) {
+      saveFailed(error);
+    }
   };
 
   const chooseReminder = (value: BackupReminder) => {
-    void updateSettings({ backupReminder: value });
+    updateSettings({ backupReminder: value }).catch(saveFailed);
   };
 
   const doImport = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -98,15 +111,23 @@ export function ProfileScreen() {
       danger: true,
     });
     if (!ok) return;
-    await deleteCustomFood(food.id);
-    toast(p.foodRemoved);
+    try {
+      await deleteCustomFood(food.id);
+      toast(p.foodRemoved);
+    } catch (error) {
+      saveFailed(error);
+    }
   };
 
   const onReclassify = async (option: ClassifyOption) => {
     if (!reclassify) return;
-    await classifyFood(reclassify.name, option);
-    setReclassify(null);
-    toast(p.reclassified);
+    try {
+      await classifyFood(reclassify.name, option);
+      setReclassify(null);
+      toast(p.reclassified);
+    } catch (error) {
+      saveFailed(error);
+    }
   };
 
   const eraseAll = async () => {
@@ -117,8 +138,12 @@ export function ProfileScreen() {
       danger: true,
     });
     if (!ok) return;
-    await clearAllData();
-    navigate('/boas-vindas', { replace: true });
+    try {
+      await clearAllData();
+      void navigate('/boas-vindas', { replace: true });
+    } catch (error) {
+      saveFailed(error);
+    }
   };
 
   const installed = isStandalone();

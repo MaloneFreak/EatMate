@@ -38,6 +38,9 @@ export function CurrentReportScreen() {
     try {
       await saveReportForPeriod(period);
       toast(saved ? c.updated : c.saved);
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.saveError, 'error');
     } finally {
       setSaving(false);
     }

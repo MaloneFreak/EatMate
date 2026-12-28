@@ -9,9 +9,20 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
 - **Por que esta nota?** Toque na letra de um alimento, ao registrar, na tela do dia ou em **Alimentos mais frequentes**, para ver o que pesa a favor e contra, o grau de processamento e, quando houver, opções para variar. Nos seis idiomas. As notas não mudam.
 - **Por que mel e açúcar têm nota E:** ao registrar um deles, uma frase explica que a letra avalia o alimento em si e que uma quantidade pequena pesa menos na nota da refeição.
 
+- **Rascunho da refeição:** sair sem salvar guarda o que você escreveu por 7 dias. Ao abrir o registro de novo, escolha **Continuar** ou **Descartar**. Vale também ao editar uma refeição.
+- **Desfazer ao excluir:** depois de excluir uma refeição ou um dia, o aviso traz o botão **Desfazer**.
+- **Botão voltar do Android:** com uma janela aberta, fecha só a janela, sem trocar de tela (no Chrome e em navegadores parecidos).
+
 ### Correções
 
 - **Café com mel vale o mesmo que café com açúcar.** Antes, "café com açúcar" era um item só, com nota C, mas "café com mel" virava café e mel (E), e a nota da refeição ficava pior. Agora os dois têm nota C. Refeições já salvas não mudam.
+- **Salvar registra também o que ficou escrito no campo**, sem precisar de Enter ou "+". Antes, esse texto era ignorado sem aviso.
+- **Importar um backup antigo não desfaz o que você corrigiu depois dele**, e o arquivo agora traz a frequência do lembrete de backup.
+- **O app não fica mais parado na abertura** quando o banco de dados do aparelho não responde: um aviso oferece recarregar.
+- O histórico e os relatórios não dizem mais, por um instante, que estão vazios.
+- Falhas ao salvar, excluir ou gerar relatórios mostram um aviso em todas as telas.
+- O aviso de versão nova não aparece no meio de um registro, e o app instalado procura versões novas quando volta a aparecer.
+- O iPad mostra as instruções certas para instalar o app.
 
 ## [1.8.1] - 2026-12-25
 

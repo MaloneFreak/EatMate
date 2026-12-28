@@ -450,9 +450,13 @@ export const it: Messages = {
     saveError: 'Impossibile salvare. Riprova.',
     deleteError: 'Impossibile eliminare il pasto. Riprova.',
     deleteTitle: 'Eliminare questo pasto?',
-    deleteMessage: (meal: string, date: string) =>
-      `${meal} del giorno ${date}. Questa azione non si può annullare.`,
+    deleteMessage: (meal: string, date: string) => `${meal} del giorno ${date}.`,
     deleted: 'Pasto eliminato.',
+    restored: 'Pasto ripristinato.',
+    draftTitle: 'Hai una registrazione non salvata',
+    draftContinue: 'Continua',
+    draftDiscard: 'Scarta',
+    draftKept: 'Bozza conservata. Riapri la registrazione per continuare.',
     deleteLabel: 'Elimina pasto',
   },
 
@@ -471,13 +475,13 @@ export const it: Messages = {
     title: 'Giorno',
     invalid: 'Data non valida',
     deleteMealTitle: (meal: string) => `Eliminare “${meal}”?`,
-    irreversible: 'Questa azione non si può annullare.',
     deleteDayTitle: 'Eliminare tutte le registrazioni del giorno?',
     deleteDayMessage: (n: number, date: string) =>
       n === 1
         ? `1 pasto del giorno ${date} verrà eliminato.`
         : `${n} pasti del giorno ${date} verranno eliminati.`,
     deleteDayConfirm: 'Elimina giorno',
+    dayRestored: 'Registrazioni del giorno ripristinate.',
     dayDeleted: 'Registrazioni del giorno eliminate.',
     empty: 'Nessuna registrazione in questo giorno',
     registerHere: 'Registra un pasto in questo giorno',

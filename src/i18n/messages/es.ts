@@ -457,9 +457,13 @@ export const es: Messages = {
     saveError: 'No se pudo guardar. Inténtalo de nuevo.',
     deleteError: 'No se pudo eliminar la comida. Inténtalo de nuevo.',
     deleteTitle: '¿Eliminar esta comida?',
-    deleteMessage: (meal: string, date: string) =>
-      `${meal} del ${date}. Esta acción no se puede deshacer.`,
+    deleteMessage: (meal: string, date: string) => `${meal} del ${date}.`,
     deleted: 'Comida eliminada.',
+    restored: 'Comida recuperada.',
+    draftTitle: 'Tienes un registro sin guardar',
+    draftContinue: 'Continuar',
+    draftDiscard: 'Descartar',
+    draftKept: 'Borrador guardado. Abre el registro de nuevo para continuar.',
     deleteLabel: 'Eliminar comida',
   },
 
@@ -478,11 +482,11 @@ export const es: Messages = {
     title: 'Día',
     invalid: 'Fecha no válida',
     deleteMealTitle: (meal: string) => `¿Eliminar el registro de ${meal.toLowerCase()}?`,
-    irreversible: 'Esta acción no se puede deshacer.',
     deleteDayTitle: '¿Eliminar todos los registros del día?',
     deleteDayMessage: (n: number, date: string) =>
       n === 1 ? `Se eliminará 1 comida del ${date}.` : `Se eliminarán ${n} comidas del ${date}.`,
     deleteDayConfirm: 'Eliminar día',
+    dayRestored: 'Registros del día recuperados.',
     dayDeleted: 'Registros del día eliminados.',
     empty: 'No hay registros en este día',
     registerHere: 'Registrar comida en este día',

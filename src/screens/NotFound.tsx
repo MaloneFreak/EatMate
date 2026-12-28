@@ -22,8 +22,13 @@ export function NotFoundScreen() {
 
 export function ErrorScreen() {
   const error = useRouteError();
-  const { t } = useI18n();
   console.error(error);
+  return <ErrorMessage />;
+}
+
+/** "Algo deu errado", com o botão de recarregar. */
+export function ErrorMessage() {
+  const { t } = useI18n();
   return (
     <div className="app">
       <main className="app-main">

@@ -1,5 +1,6 @@
 import { isValidISODate } from '../domain/dates';
 import { withFavorite } from '../domain/favorites';
+import { BACKUP_REMINDERS } from '../domain/backupReminder';
 import { parseGoal } from '../domain/goal';
 import { isGrade, isNova } from '../domain/grades';
 import { isFoodGroup } from '../domain/groups';
@@ -17,7 +18,7 @@ import type {
 } from '../domain/types';
 import { db, uid } from './db';
 import { mirrorSaveFoods, mirrorSaveMeals, mirrorSaveProfile, readMirror } from './mirror';
-import { getProfile, getSettings, migrateReports, updateSettings } from './repo';
+import { currentMeals, getProfile, getSettings, migrateReports, updateSettings } from './repo';
 
 export interface BackupFile {
   app: 'eatmate';
@@ -325,6 +326,8 @@ export function parseBackup(text: string): BackupFile {
       ? { name: profileName, createdAt: num(data.profile.createdAt) ?? Date.now() }
       : undefined;
   const goal = isObject(data.settings) ? parseGoal(data.settings.goal) : undefined;
+  const rawReminder = isObject(data.settings) ? data.settings.backupReminder : undefined;
+  const backupReminder = BACKUP_REMINDERS.find((option) => option === rawReminder);
   const favorites = isObject(data.settings) ? sanitizeFavorites(data.settings.favorites) : [];
   const leftUnknown =
     isObject(data.settings) && Array.isArray(data.settings.leftUnknown)
@@ -341,6 +344,7 @@ export function parseBackup(text: string): BackupFile {
               .filter((p): p is string => typeof p === 'string' && p.length <= BACKUP_LIMITS.id)
           : [],
         ...(goal ? { goal } : {}),
+        ...(backupReminder ? { backupReminder } : {}),
         ...(favorites.length ? { favorites } : {}),
         ...(leftUnknown.length ? { leftUnknown } : {}),
       }
@@ -363,15 +367,20 @@ export function parseBackup(text: string): BackupFile {
 
 /**
  * Importa um backup juntando com os dados atuais (nada é apagado).
- * Registros com o mesmo identificador são substituídos pela versão do backup.
+ * Se uma refeição está nos dois lugares, vale a versão mais nova: um backup antigo não desfaz
+ * o que foi corrigido depois dele. O mesmo vale para os relatórios.
  */
 export async function importBackup(backup: BackupFile): Promise<ImportSummary> {
   // Primeiro na cópia de segurança local (ver mirror.ts), depois no banco.
-  const undoMeals = mirrorSaveMeals(backup.meals);
+  const current = new Map((await currentMeals()).map((meal) => [meal.id, meal]));
+  const meals = backup.meals.filter(
+    (meal) => !((current.get(meal.id)?.updatedAt ?? -1) > meal.updatedAt),
+  );
+  const undoMeals = mirrorSaveMeals(meals);
   const undoFoods = mirrorSaveFoods(backup.customFoods);
   if (backup.profile && !readMirror().profile) mirrorSaveProfile(backup.profile);
   try {
-    await importIntoDb(backup);
+    await importIntoDb({ ...backup, meals });
   } catch (error) {
     undoMeals();
     undoFoods();
@@ -389,7 +398,10 @@ async function importIntoDb(backup: BackupFile): Promise<void> {
   await db.transaction('rw', [db.meals, db.reports, db.customFoods, db.kv], async () => {
     await db.meals.bulkPut(backup.meals);
     await db.customFoods.bulkPut(backup.customFoods);
-    await db.reports.bulkPut(backup.reports);
+    const saved = await db.reports.bulkGet(backup.reports.map(({ id }) => id));
+    await db.reports.bulkPut(
+      backup.reports.filter((r, i) => !((saved[i]?.generatedAt ?? -1) > r.generatedAt)),
+    );
     if (backup.profile && !(await getProfile())) {
       await db.kv.put({ key: 'profile', value: backup.profile });
     }
@@ -398,6 +410,9 @@ async function importIntoDb(backup: BackupFile): Promise<void> {
     const exportedAt = Date.parse(backup.exportedAt);
     await updateSettings({
       weekAnchor: current.weekAnchor ?? backup.settings?.weekAnchor,
+      ...(current.backupReminder || !backup.settings?.backupReminder
+        ? {}
+        : { backupReminder: backup.settings.backupReminder }),
       ...(current.goal || !backup.settings?.goal ? {} : { goal: backup.settings.goal }),
       // Soma as duas listas: nada do que a pessoa marcou se perde.
       ...(backup.settings?.favorites

@@ -11,10 +11,12 @@ import { useData } from '../data/DataProvider';
 import { deleteDay, deleteMeal } from '../data/repo';
 import { isValidISODate } from '../domain/dates';
 import { MAIN_MEALS } from '../domain/meals';
+import { describeItems } from '../domain/repeat';
 import type { Meal } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { summarizeDay } from '../lib/days';
 import { useNow } from '../lib/useNow';
+import { useUndoDelete } from '../lib/useUndoDelete';
 
 export function DayScreen() {
   const { date = '' } = useParams();
@@ -22,6 +24,7 @@ export function DayScreen() {
   const navigate = useNavigate();
   const confirm = useConfirm();
   const toast = useToast();
+  const deletedToast = useUndoDelete();
   const { t, f } = useI18n();
   const clock = useNow();
   const d = t.day;
@@ -44,13 +47,18 @@ export function DayScreen() {
   const removeMeal = async (meal: Meal) => {
     const ok = await confirm({
       title: d.deleteMealTitle(t.mealTypes[meal.type]),
-      message: d.irreversible,
+      message: describeItems(meal),
       confirmLabel: t.common.delete,
       danger: true,
     });
     if (!ok) return;
-    await deleteMeal(meal.id);
-    toast(t.mealForm.deleted);
+    try {
+      await deleteMeal(meal.id);
+      deletedToast([meal], t.mealForm.deleted, t.mealForm.restored);
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.deleteError, 'error');
+    }
   };
 
   const removeDay = async () => {
@@ -63,7 +71,7 @@ export function DayScreen() {
     if (!ok) return;
     try {
       await deleteDay(date);
-      toast(d.dayDeleted);
+      deletedToast(dayMeals, d.dayDeleted, d.dayRestored);
       void navigate('/historico', { replace: true });
     } catch (error) {
       console.error(error);

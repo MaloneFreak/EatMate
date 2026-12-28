@@ -28,8 +28,13 @@ export function GoalCard({ today }: { today: string }) {
   if (!goal && (goalInviteDismissed || dates.length < INVITE_AFTER_DAYS)) return null;
 
   const dismiss = async () => {
-    await updateSettings({ goalInviteDismissed: true });
-    toast(g.laterNote, 'info');
+    try {
+      await updateSettings({ goalInviteDismissed: true });
+      toast(g.laterNote, 'info');
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.saveError, 'error');
+    }
   };
 
   return (

@@ -471,9 +471,13 @@ export const fr: Messages = {
     saveError: 'Impossible d’enregistrer. Réessayez.',
     deleteError: 'Impossible de supprimer le repas. Réessayez.',
     deleteTitle: 'Supprimer ce repas\u00a0?',
-    deleteMessage: (meal: string, date: string) =>
-      `${meal} du ${date}. Cette action est irréversible.`,
+    deleteMessage: (meal: string, date: string) => `${meal} du ${date}.`,
     deleted: 'Repas supprimé.',
+    restored: 'Repas rétabli.',
+    draftTitle: 'Vous avez un repas non enregistré',
+    draftContinue: 'Continuer',
+    draftDiscard: 'Supprimer le brouillon',
+    draftKept: 'Brouillon conservé. Rouvrez le repas pour continuer.',
     deleteLabel: 'Supprimer le repas',
   },
 
@@ -492,11 +496,11 @@ export const fr: Messages = {
     title: 'Jour',
     invalid: 'Date invalide',
     deleteMealTitle: (meal: string) => `Supprimer votre ${meal.toLowerCase()}\u00a0?`,
-    irreversible: 'Cette action est irréversible.',
     deleteDayTitle: 'Supprimer tous les enregistrements de la journée\u00a0?',
     deleteDayMessage: (meals: number, date: string) =>
       `${meals} repas du ${date} ${plural(meals, 'sera supprimé', 'seront supprimés')}.`,
     deleteDayConfirm: 'Supprimer la journée',
+    dayRestored: 'Enregistrements de la journée rétablis.',
     dayDeleted: 'Enregistrements de la journée supprimés.',
     empty: 'Aucun enregistrement ce jour-là',
     registerHere: 'Ajouter un repas ce jour-là',
