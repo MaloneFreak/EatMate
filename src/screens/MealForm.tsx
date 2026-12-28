@@ -1,5 +1,5 @@
-import { Info, Plus, Trash2, X } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { Info, NotebookPen, Plus, Trash2, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
@@ -12,6 +12,7 @@ import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
 import { useData } from '../data/DataProvider';
 import { uid } from '../data/db';
+import { NEW_MEAL, readDraft, writeDraft, type MealDraft } from '../data/drafts';
 import { classifyFood, deleteMeal, leaveUnknown, saveMeal } from '../data/repo';
 import { addDays, isValidISODate, nowTime, todayISO } from '../domain/dates';
 import { favoriteOptions, type FavoriteOption } from '../domain/favorites';
@@ -26,6 +27,7 @@ import type { Meal, MealType } from '../domain/types';
 import { useI18n } from '../i18n/I18nProvider';
 import { dayTitle } from '../lib/days';
 import { useGoBack } from '../lib/navigation';
+import { useUndoDelete } from '../lib/useUndoDelete';
 
 interface DraftItem {
   key: string;
@@ -68,7 +70,7 @@ export function MealFormScreen() {
         </>
       );
     }
-    return <MealForm key={meal.id} initial={fromMeal(meal)} editing />;
+    return <MealForm key={meal.id} initial={fromMeal(meal)} original={meal} />;
   }
 
   const today = todayISO();
@@ -88,7 +90,7 @@ export function MealFormScreen() {
     notes: '',
   };
   // A chave muda só quando a URL muda (ex.: outro dia ou outra refeição), nunca no meio da digitação.
-  return <MealForm key={params.toString()} initial={initial} editing={false} />;
+  return <MealForm key={params.toString()} initial={initial} />;
 }
 
 const toDraftItems = (items: ParsedItem[]): DraftItem[] =>
@@ -117,7 +119,63 @@ function fromMeal(meal: Meal): Draft {
   };
 }
 
-function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
+/** O que vale guardar de um registro em andamento. */
+const toMealDraft = ({ date, time, type, items, notes }: Draft, text: string): MealDraft => ({
+  date,
+  time,
+  type,
+  items: items.map(({ id, name, quantity, foodId }) => ({ id, name, quantity, foodId })),
+  notes,
+  text,
+});
+
+/** Só mudar o dia ou a refeição de um registro novo ainda não é ter escrito algo. */
+const contentOf = (draft: MealDraft, editing: boolean) =>
+  JSON.stringify(
+    editing ? { ...draft, text: draft.text.trim() } : [draft.items, draft.notes, draft.text.trim()],
+  );
+
+/**
+ * Guarda o que a pessoa escreve até ela salvar. `offered` é o que ficou da última vez; ele
+ * só é trocado quando ela começa a escrever outra coisa.
+ */
+function useMealDraft(initial: Draft, draft: Draft, text: string, original?: Meal) {
+  const toast = useToast();
+  const { t } = useI18n();
+  const slot = original?.id ?? NEW_MEAL;
+  const [base] = useState(original?.updatedAt);
+  const [first] = useState(() => contentOf(toMealDraft(initial, ''), !!original));
+  const [offered, setOffered] = useState(() => readDraft(slot, base));
+  const current = toMealDraft(draft, text);
+  const changed = contentOf(current, !!original) !== first;
+  const finished = useRef(false);
+
+  const latest = useRef<string>(undefined);
+  useEffect(() => {
+    latest.current = changed ? t.mealForm.draftKept : undefined;
+    if (!finished.current) writeDraft(slot, changed ? current : offered, base);
+  });
+  // Ao sair sem salvar, avisa que nada se perdeu.
+  useEffect(
+    () => () => {
+      if (latest.current && !finished.current) toast(latest.current, 'info');
+    },
+    [toast],
+  );
+
+  return {
+    offered: changed ? undefined : offered,
+    forget: () => setOffered(undefined),
+    /** Salvou ou excluiu: o rascunho desta refeição acabou, mas o anterior continua à espera. */
+    finish: () => {
+      finished.current = true;
+      writeDraft(slot, offered, base);
+    },
+  };
+}
+
+function MealForm({ initial, original }: { initial: Draft; original?: Meal }) {
+  const editing = !!original;
   const { meals, index, usage, settings } = useData();
   const toast = useToast();
   const confirm = useConfirm();
@@ -130,7 +188,11 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   const [saving, setSaving] = useState(false);
   const foodInput = useRef<FoodInputHandle>(null);
   // Texto no campo que ainda não virou item: "Salvar" também o registra.
-  const [pendingText, setPendingText] = useState(false);
+  const [text, setText] = useState('');
+  const pendingText = !!text.trim();
+  const [restoredText, setRestoredText] = useState<string>();
+  const { offered, forget, finish } = useMealDraft(initial, draft, text, original);
+  const deletedToast = useUndoDelete();
   const today = todayISO();
   const futureDate = draft.date > today;
   const canSave = (draft.items.length > 0 || pendingText) && !futureDate && !saving;
@@ -161,6 +223,17 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
       item.foodId ? [] : (refusalOf(item.name, index) ?? []),
     );
     leaveUnknown(refused, true).catch((error) => console.error(error));
+  };
+
+  const continueDraft = ({ text: written, items, ...saved }: MealDraft) => {
+    setDraft((d) => ({
+      ...d,
+      ...saved,
+      items: items.map((item) => ({ ...item, quantity: item.quantity ?? '', key: uid() })),
+    }));
+    setText(written);
+    setRestoredText(written);
+    forget();
   };
 
   const updateItem = (key: string, patch: Partial<DraftItem>) =>
@@ -280,6 +353,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           foodId: i.foodId,
         })),
       });
+      finish();
       toast(editing ? m.changesSaved : m.saved(t.mealTypes[draft.type]));
       goBack();
     } catch (error) {
@@ -290,7 +364,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   };
 
   const remove = async () => {
-    if (!draft.id) return;
+    if (!original) return;
     const ok = await confirm({
       title: m.deleteTitle,
       message: m.deleteMessage(t.mealTypes[draft.type], f.full(draft.date)),
@@ -299,8 +373,9 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
     });
     if (!ok) return;
     try {
-      await deleteMeal(draft.id);
-      toast(m.deleted);
+      await deleteMeal(original.id);
+      finish();
+      deletedToast([original], m.deleted, m.restored);
       goBack();
     } catch (error) {
       console.error(error);
@@ -326,6 +401,36 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           )
         }
       />
+
+      {offered && (
+        <section className="card stack-sm" aria-labelledby="draft-title">
+          <div className="row">
+            <NotebookPen size={20} aria-hidden="true" />
+            <h2 id="draft-title">{m.draftTitle}</h2>
+          </div>
+          <p>
+            <span className="muted">
+              {t.mealTypes[offered.type]} · {dayTitle(offered.date, i18n)}
+            </span>
+            <br />
+            {[describeItems(offered), offered.text.trim(), offered.notes.trim()]
+              .filter(Boolean)
+              .join(', ')}
+          </p>
+          <div className="backup-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => continueDraft(offered)}
+            >
+              {m.draftContinue}
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={forget}>
+              {m.draftDiscard}
+            </button>
+          </div>
+        </section>
+      )}
 
       <section className="card stack-sm" aria-labelledby="when-title">
         <h2 id="when-title" className="field-label">
@@ -416,7 +521,9 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
             index={index}
             usage={usage}
             onAdd={addItems}
-            onPendingChange={setPendingText}
+            key={restoredText === undefined ? 'empty' : 'restored'}
+            initialText={restoredText}
+            onTextChange={setText}
           />
           <p className="field-hint">{m.hint}</p>
         </div>

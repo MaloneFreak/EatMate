@@ -74,6 +74,6 @@ export function repeatTime(meal: Meal, now: string): string {
 }
 
 /** "Café com leite, Pão francês (2 fatias)" */
-export function describeItems(meal: Meal): string {
+export function describeItems(meal: { items: Omit<MealItem, 'id'>[] }): string {
   return meal.items.map((i) => (i.quantity ? `${i.name} (${i.quantity})` : i.name)).join(', ');
 }

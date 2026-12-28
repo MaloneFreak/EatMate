@@ -11,6 +11,21 @@ interface SheetProps {
   children: ReactNode;
 }
 
+/**
+ * O navegador avisa quando a pessoa pede para fechar algo: o botão voltar do Android ou o Esc.
+ * O "voltar" fica só no painel e a tela não muda. Existe no Chrome e derivados; o TypeScript
+ * ainda não traz o tipo.
+ */
+interface CloseWatcher {
+  onclose: (() => void) | null;
+  destroy: () => void;
+}
+declare global {
+  interface Window {
+    CloseWatcher?: new () => CloseWatcher;
+  }
+}
+
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /** Painel que sobe da parte de baixo da tela (no computador, aparece centralizado). */
@@ -31,10 +46,14 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
     const { overflow } = document.body.style;
     document.body.style.overflow = 'hidden';
 
+    const watcher = window.CloseWatcher && new window.CloseWatcher();
+    if (watcher) watcher.onclose = () => onCloseRef.current();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation();
-        onCloseRef.current();
+        // Com o CloseWatcher, o próprio navegador trata o Esc.
+        if (!watcher) onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab' || !node) return;
@@ -53,12 +72,13 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    // O botão voltar do celular troca a tela: o painel não pode ficar aberto por cima da outra.
+    // Sem CloseWatcher, voltar troca a tela: o painel não pode ficar aberto por cima da outra.
     const onBack = () => onCloseRef.current();
     window.addEventListener('popstate', onBack);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('popstate', onBack);
+      watcher?.destroy();
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };

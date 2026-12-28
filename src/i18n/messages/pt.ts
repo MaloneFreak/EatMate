@@ -401,9 +401,13 @@ export const pt = {
     saveError: 'Não foi possível salvar. Tente novamente.',
     deleteError: 'Não foi possível excluir a refeição. Tente de novo.',
     deleteTitle: 'Excluir esta refeição?',
-    deleteMessage: (meal: string, date: string) =>
-      `${meal} de ${date}. Essa ação não pode ser desfeita.`,
+    deleteMessage: (meal: string, date: string) => `${meal} de ${date}.`,
     deleted: 'Refeição excluída.',
+    restored: 'Refeição de volta.',
+    draftTitle: 'Você tem um registro não salvo',
+    draftContinue: 'Continuar',
+    draftDiscard: 'Descartar',
+    draftKept: 'Rascunho guardado. Abra o registro de novo para continuar.',
     deleteLabel: 'Excluir refeição',
   },
 
@@ -422,11 +426,11 @@ export const pt = {
     title: 'Dia',
     invalid: 'Data inválida',
     deleteMealTitle: (meal: string) => `Excluir ${meal.toLowerCase()}?`,
-    irreversible: 'Essa ação não pode ser desfeita.',
     deleteDayTitle: 'Excluir todos os registros do dia?',
     deleteDayMessage: (meals: number, date: string) =>
       `${meals} ${meals === 1 ? 'refeição' : 'refeições'} de ${date} serão excluídas.`,
     deleteDayConfirm: 'Excluir dia',
+    dayRestored: 'Registros do dia de volta.',
     dayDeleted: 'Registros do dia excluídos.',
     empty: 'Nenhum registro neste dia',
     registerHere: 'Registrar refeição neste dia',

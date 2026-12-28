@@ -24,6 +24,7 @@ import type {
   SavedReport,
 } from '../domain/types';
 import { db, uid } from './db';
+import { clearDrafts } from './drafts';
 import {
   clearMirror,
   mirrorDeleteFood,
@@ -234,6 +235,18 @@ async function putMeals(meals: Meal[]): Promise<void> {
   await commit(db.meals.bulkPut(meals), undo);
 }
 
+/** Traz de volta refeições que acabaram de ser excluídas (o "Desfazer" do aviso). */
+export async function restoreMeals(meals: Meal[]): Promise<void> {
+  const { deletedMeals } = readMirror();
+  // Mais novas que a exclusão, para a cópia local e o banco concordarem.
+  await putMeals(
+    meals.map((meal) => ({
+      ...meal,
+      updatedAt: Math.max(Date.now(), (deletedMeals[meal.id] ?? 0) + 1),
+    })),
+  );
+}
+
 /**
  * Classifica no histórico o que a pessoa aceitou e lembra do que ela recusou (ver reread.ts).
  * Devolve como desfazer; uma refeição editada depois disso fica como a pessoa a deixou.
@@ -430,6 +443,7 @@ export function isReportStale(report: SavedReport, meals: Meal[], index: FoodInd
 
 export async function clearAllData(): Promise<void> {
   clearMirror();
+  clearDrafts();
   await db.transaction('rw', [db.meals, db.reports, db.customFoods, db.kv], async () => {
     await Promise.all([
       db.meals.clear(),

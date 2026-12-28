@@ -416,9 +416,13 @@ export const de: Messages = {
     saveError: 'Speichern hat nicht geklappt. Versuch es noch mal.',
     deleteError: 'Die Mahlzeit konnte nicht gelöscht werden. Versuch es noch mal.',
     deleteTitle: 'Diese Mahlzeit löschen?',
-    deleteMessage: (meal: string, date: string) =>
-      `${meal} vom ${date}. Das kann nicht rückgängig gemacht werden.`,
+    deleteMessage: (meal: string, date: string) => `${meal} vom ${date}.`,
     deleted: 'Mahlzeit gelöscht.',
+    restored: 'Mahlzeit wiederhergestellt.',
+    draftTitle: 'Du hast einen nicht gespeicherten Eintrag',
+    draftContinue: 'Fortsetzen',
+    draftDiscard: 'Verwerfen',
+    draftKept: 'Entwurf behalten. Öffne den Eintrag noch mal, um weiterzumachen.',
     deleteLabel: 'Mahlzeit löschen',
   },
 
@@ -437,11 +441,11 @@ export const de: Messages = {
     title: 'Tag',
     invalid: 'Ungültiges Datum',
     deleteMealTitle: (meal: string) => `${meal} löschen?`,
-    irreversible: 'Das kann nicht rückgängig gemacht werden.',
     deleteDayTitle: 'Alle Einträge dieses Tages löschen?',
     deleteDayMessage: (n: number, date: string) =>
       `${meals(n)} vom ${date} ${n === 1 ? 'wird' : 'werden'} gelöscht.`,
     deleteDayConfirm: 'Tag löschen',
+    dayRestored: 'Einträge des Tages wiederhergestellt.',
     dayDeleted: 'Einträge des Tages gelöscht.',
     empty: 'Keine Einträge an diesem Tag',
     registerHere: 'Mahlzeit für diesen Tag eintragen',

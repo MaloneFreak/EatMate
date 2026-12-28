@@ -26,17 +26,25 @@ interface FoodInputProps {
   index: FoodIndex;
   usage: Map<string, number>;
   onAdd: (items: ParsedItem[]) => void;
-  /** Avisa se há texto escrito que ainda não virou item. */
-  onPendingChange?: (pending: boolean) => void;
+  initialText?: string;
+  /** Avisa o que está escrito e ainda não virou item. */
+  onTextChange?: (text: string) => void;
 }
 
 /**
  * Campo "O que você comeu?": sugere alimentos enquanto a pessoa digita e
  * também entende frases inteiras ("café com leite e 2 torradas").
  */
-export function FoodInput({ ref, index, usage, onAdd, onPendingChange }: FoodInputProps) {
+export function FoodInput({
+  ref,
+  index,
+  usage,
+  onAdd,
+  initialText = '',
+  onTextChange,
+}: FoodInputProps) {
   const { t } = useI18n();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   // Enter só escolhe uma sugestão marcada pelas setas: a lista pode abrir embaixo do
@@ -59,7 +67,7 @@ export function FoodInput({ ref, index, usage, onAdd, onPendingChange }: FoodInp
 
   const changeText = (value: string) => {
     setText(value);
-    onPendingChange?.(!!value.trim());
+    onTextChange?.(value);
   };
 
   const reset = () => {
