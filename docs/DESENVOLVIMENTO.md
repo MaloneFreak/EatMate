@@ -79,7 +79,7 @@ e2e/                   testes de ponta a ponta (Playwright), em português e em 
 
 ## Como a nota é calculada
 
-A base tem **313 alimentos** reconhecidos por mais de **2.700 nomes e apelidos** em português (e tabelas equivalentes nos outros idiomas). Cada alimento tem:
+A base tem **314 alimentos** reconhecidos por mais de **2.700 nomes e apelidos** em português (e tabelas equivalentes nos outros idiomas). Cada alimento tem:
 
 - uma **nota de A a E**, estimada a partir da lógica do [Nutri-Score](https://www.santepubliquefrance.fr/en/nutri-score) (açúcar, gordura saturada, sal e calorias pesam contra; fibras, proteínas, frutas, verduras e leguminosas pesam a favor);
 - o **grau de processamento** da classificação NOVA, usada no [Guia Alimentar para a População Brasileira](https://www.gov.br/saude/pt-br/assuntos/saude-brasil/publicacoes-para-promocao-a-saude/guia_alimentar_populacao_brasileira_2ed.pdf).

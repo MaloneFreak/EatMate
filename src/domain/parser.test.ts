@@ -376,3 +376,29 @@ describe('complementos e unidades em outros idiomas', () => {
     expect(parseIn('fr', 'un pot-au-feu')[0]?.[0]).toBe('Pot-au-feu');
   });
 });
+
+describe('café adoçado', () => {
+  it.each([
+    ['pt', 'café com açúcar', 'café com mel'],
+    ['en', 'coffee with sugar', 'coffee with honey'],
+    ['es', 'café con azúcar', 'café con miel'],
+    ['fr', 'café avec du sucre', 'café avec du miel'],
+    ['de', 'Kaffee mit Zucker', 'Kaffee mit Honig'],
+    ['it', 'caffè con zucchero', 'caffè con miele'],
+  ] as [Language, string, string][])(
+    'com mel vale o mesmo que com açúcar em %s',
+    (language, sugar, honey) => {
+      const index = new FoodIndex([], language);
+      const read = (text: string) => parseFoodText(text, index).map((i) => index.get(i.foodId));
+      const [withSugar, ...restSugar] = read(sugar);
+      const [withHoney, ...restHoney] = read(honey);
+      expect([withSugar?.id, withHoney?.id]).toEqual(['cafe_acucar', 'cafe_mel']);
+      expect([restSugar, restHoney]).toEqual([[], []]);
+      expect(withHoney).toMatchObject({
+        group: withSugar!.group,
+        grade: withSugar!.grade,
+        nova: withSugar!.nova,
+      });
+    },
+  );
+});

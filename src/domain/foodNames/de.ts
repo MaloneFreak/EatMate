@@ -200,6 +200,7 @@ export const de: FoodNames = {
   agua: ['Wasser', 'Mineralwasser', 'Leitungswasser', 'Sprudel', 'Sprudelwasser', 'stilles Wasser', 'Wasser mit Kohlensäure', 'Sodawasser', 'Soda', 'Soda Zitron', 'Mineral', 'Selters', 'Tafelwasser', 'Hahnenwasser', 'Kranwasser', 'Zitronenwasser', 'Wasser mit Zitrone'],
   cafe: ['Kaffee', 'schwarzer Kaffee', 'Kaffee schwarz', 'Kaffee ohne Zucker', 'Kaffee mit Süßstoff', 'Filterkaffee', 'Espresso', 'Americano', 'Café Crème', 'Kaffee Crema', 'Schümli', 'Kaffi', 'Kafi', 'Verlängerter', 'Mokka', 'türkischer Kaffee', 'Cold Brew', 'Ristretto', 'Lungo', 'Doppio'],
   cafe_acucar: ['Kaffee mit Zucker', 'gesüßter Kaffee', 'gezuckerter Kaffee', 'süßer Kaffee', 'Espresso mit Zucker'],
+  cafe_mel: ['Kaffee mit Honig'],
   cha: ['Tee', 'Tee ohne Zucker', 'schwarzer Tee', 'Schwarztee', 'grüner Tee', 'Grüntee', 'Kräutertee', 'Früchtetee', 'Pfefferminztee', 'Minztee', 'Kamillentee', 'Fencheltee', 'Ingwertee', 'Rooibos', 'Rooibostee', 'Matcha', 'Mate', 'Matetee', 'Mate-Tee', 'Yerba Mate', 'Hagebuttentee', 'Salbeitee', 'Brennnesseltee', 'Lindenblütentee', 'Melissentee', 'Hibiskustee', 'Jasmintee', 'Earl Grey', 'Chai', 'Verveine'],
   agua_coco: ['Kokoswasser', 'Kokosnusswasser', 'Água de coco'],
   kombucha: ['Kombucha'],

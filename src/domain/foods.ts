@@ -266,6 +266,7 @@ const bebidas: Food[] = [
   food('agua', 'Água', 'bebidas', 'A', 1, ['água mineral', 'água com gás', 'água gelada', 'água filtrada', 'água natural', 'água com limão'], { tags: ['agua'] }),
   food('cafe', 'Café', 'bebidas', 'A', 1, ['café preto', 'café sem açúcar', 'café coado', 'expresso', 'café expresso', 'café americano', 'café com adoçante', 'café passado', 'café puro', 'café descafeinado', 'descafeinado', 'café turco', 'café em cápsula', 'café solúvel', 'café filtrado']),
   food('cafe_acucar', 'Café com açúcar', 'bebidas', 'C', 1, ['cafezinho', 'café adoçado', 'café doce']),
+  food('cafe_mel', 'Café com mel', 'bebidas', 'C', 1, ['café adoçado com mel']),
   food('cha', 'Chá', 'bebidas', 'A', 1, ['chá verde', 'chá preto', 'chá mate', 'chá sem açúcar', 'chimarrão', 'tereré', 'infusão', 'mate', 'camomila', 'hibisco', 'erva-cidreira', 'capim-santo', 'capim-limão', 'boldo', 'erva-mate'], absorbs),
   food('agua_coco', 'Água de coco', 'bebidas', 'B', 1),
   food('kombucha', 'Kombucha', 'bebidas', 'B', 3),

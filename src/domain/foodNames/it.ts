@@ -199,6 +199,7 @@ export const it: FoodNames = {
   agua: ['Acqua', 'acqua naturale', 'acqua liscia', 'acqua frizzante', 'acqua gassata', 'acqua minerale', 'acqua del rubinetto', 'acqua di rubinetto', 'acqua fresca', 'acqua calda', 'acqua tiepida', 'acqua con limone', 'acqua e limone', 'seltz'],
   cafe: ['Caffè', 'caffè espresso', 'espresso', 'espressi', 'caffè doppio', 'doppio espresso', 'caffè amaro', 'caffè senza zucchero', 'caffè con dolcificante', 'caffè americano', 'caffè lungo', 'caffè ristretto', 'ristretto', 'caffè della moka', 'caffè moka', 'moka', 'caffè filtrato', 'caffè filtro', 'caffè solubile', 'Nescafé', 'caffè decaffeinato', 'decaffeinato', 'deca', 'dek', "caffè d'orzo", 'orzo', 'orzo in tazza'],
   cafe_acucar: ['Caffè zuccherato', 'caffè con zucchero', 'caffè con lo zucchero', 'caffè dolce', 'cafezinho'],
+  cafe_mel: ['Caffè con miele', 'caffè con il miele', 'caffè al miele', 'caffè dolcificato con miele'],
   cha: ['Tè', 'the', 'tè verde', 'the verde', 'tè nero', 'the nero', 'tè bianco', 'tè caldo', 'the caldo', 'tè amaro', 'tè deteinato', 'tè matcha', 'matcha', 'tisana', 'tisane', 'infuso', 'infusi', 'infusione', 'camomilla', 'camomille', 'karkadè', 'rooibos', 'mate', 'yerba mate'],
   agua_coco: ['Acqua di cocco'],
   kombucha: ['Kombucha'],

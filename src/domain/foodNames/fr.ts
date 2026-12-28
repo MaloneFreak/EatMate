@@ -197,6 +197,7 @@ export const fr: FoodNames = {
   agua: ['Eau', 'eau minérale', 'eau de source', 'eau plate', 'eau gazeuse', 'eau pétillante', 'eau du robinet', 'eau filtrée', 'eau fraîche', 'eau chaude', 'eau tiède', 'eau citronnée', 'Évian', 'Vittel', 'Volvic', 'Contrex', 'Hépar', 'Cristaline', 'Perrier', 'Badoit', 'San Pellegrino', 'Saint-Yorre', 'Spa'],
   cafe: ['Café', 'café noir', 'café nature', 'café sans sucre', 'expresso', 'espresso', 'petit noir', 'café serré', 'ristretto', 'café court', 'café long', 'café allongé', 'lungo', 'café américain', 'americano', 'café filtre', 'café soluble', 'café instantané', 'déca', 'décaféiné', 'café décaféiné', 'Nespresso'],
   cafe_acucar: ['Café sucré', 'café avec sucre', 'café avec du sucre', 'café au sucre', 'expresso sucré'],
+  cafe_mel: ['Café au miel', 'café avec miel', 'café avec du miel', 'café sucré au miel'],
   cha: ['Thé', 'thé vert', 'thé noir', 'thé à la menthe', 'thé sans sucre', 'thé chaud', 'Earl Grey', 'matcha', 'tisane', 'infusion', 'camomille', 'verveine', 'verveine menthe', 'tilleul', 'rooibos', 'maté', 'yerba maté'],
   agua_coco: ['Eau de coco'],
   kombucha: ['Kombucha', 'kéfir de fruits'],
