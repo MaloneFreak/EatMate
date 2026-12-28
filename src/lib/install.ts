@@ -26,7 +26,10 @@ export const isStandalone = () =>
     (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
 export const isIOS = () =>
-  typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  typeof navigator !== 'undefined' &&
+  (/iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    // O iPad se apresenta como um Mac, mas nenhum Mac tem tela de toque.
+    (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 
 /** Permite oferecer o botão "Instalar app" (Android e computador; no iPhone é pelo menu Compartilhar). */
 export function useInstallPrompt() {

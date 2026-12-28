@@ -53,8 +53,12 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
       }
     };
     document.addEventListener('keydown', onKeyDown);
+    // O botão voltar do celular troca a tela: o painel não pode ficar aberto por cima da outra.
+    const onBack = () => onCloseRef.current();
+    window.addEventListener('popstate', onBack);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('popstate', onBack);
       document.body.style.overflow = overflow;
       previous?.focus?.();
     };

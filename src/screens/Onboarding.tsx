@@ -40,8 +40,14 @@ export function OnboardingScreen() {
     setSaving(true);
     // Com o perfil salvo, o RootLayout abre a tela inicial. Navegar daqui também, antes de o
     // perfil chegar a ele, fazia o app voltar para esta tela e ir de novo.
-    await saveProfileName(trimmed);
-    void requestPersistentStorage();
+    try {
+      await saveProfileName(trimmed);
+      void requestPersistentStorage();
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.saveError, 'error');
+      setSaving(false);
+    }
   };
 
   return (

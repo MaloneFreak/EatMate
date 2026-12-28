@@ -247,6 +247,47 @@ describe('backup', () => {
     expect((await getSettings()).goal).toEqual(other);
   });
 
+  it('não troca uma refeição corrigida pela versão antiga do arquivo', async () => {
+    const meal = await saveMeal({
+      date: '2026-10-01',
+      type: 'almoco',
+      items: [{ name: 'Arroz', foodId: 'arroz' }],
+    });
+    const backup = parseBackup(JSON.stringify(await exportBackup()));
+    const items = [{ name: 'Feijão', foodId: 'feijao' }];
+    vi.spyOn(Date, 'now').mockReturnValue(meal.updatedAt + 1000);
+    await saveMeal({ ...meal, items });
+    await importBackup(backup);
+    expect((await db.meals.get(meal.id))?.items).toMatchObject(items);
+    expect(readMirror().meals[meal.id]?.items).toMatchObject(items);
+
+    // Uma refeição excluída volta: é para isso que se restaura um backup.
+    await deleteMeal(meal.id);
+    await importBackup(backup);
+    expect((await db.meals.get(meal.id))?.items).toMatchObject([{ name: 'Arroz' }]);
+  });
+
+  it('traz a frequência do lembrete, sem trocar a que já foi escolhida', async () => {
+    await updateSettings({ backupReminder: 'daily' });
+    const backup = parseBackup(JSON.stringify(await exportBackup()));
+    await clearAllData();
+    await importBackup(backup);
+    expect((await getSettings()).backupReminder).toBe('daily');
+    await updateSettings({ backupReminder: 'off' });
+    await importBackup(backup);
+    expect((await getSettings()).backupReminder).toBe('off');
+  });
+
+  it('duas mudanças de configuração ao mesmo tempo não se apagam', async () => {
+    await Promise.all([
+      updateSettings({ backupReminder: 'daily' }),
+      updateSettings({ goalInviteDismissed: true }),
+    ]);
+    const both = { backupReminder: 'daily', goalInviteDismissed: true };
+    expect(await getSettings()).toMatchObject(both);
+    expect(readMirror().settings).toMatchObject(both);
+  });
+
   it('junta os favoritos do arquivo com os deste aparelho', async () => {
     await setFavorite({ name: 'Arroz', foodId: 'arroz' }, true);
     await setFavorite({ name: 'Café', foodId: 'cafe' }, true);

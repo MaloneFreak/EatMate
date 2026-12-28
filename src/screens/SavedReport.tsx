@@ -44,6 +44,9 @@ export function SavedReportScreen() {
     try {
       await regenerateReport(report.id);
       toast(r.regeneratedOne);
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.saveError, 'error');
     } finally {
       setBusy(false);
     }

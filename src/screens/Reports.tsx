@@ -33,6 +33,9 @@ export function ReportsScreen() {
     try {
       await regenerateReport(report.id);
       toast(r.regenerated(reportTitle(report, t)));
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.saveError, 'error');
     } finally {
       setBusy(null);
     }
@@ -46,16 +49,26 @@ export function ReportsScreen() {
       danger: true,
     });
     if (!ok) return;
-    await deleteReport(report.id);
-    toast(r.deleted);
+    try {
+      await deleteReport(report.id);
+      toast(r.deleted);
+    } catch (error) {
+      console.error(error);
+      toast(r.deleteError, 'error');
+    }
   };
 
   const generateCustom = async (event: FormEvent) => {
     event.preventDefault();
     if (!customEnd) return;
-    const report = await saveReportForPeriod(periodEndingOn(customEnd));
-    toast(r.generated);
-    navigate(`/relatorios/${report.id}`);
+    try {
+      const report = await saveReportForPeriod(periodEndingOn(customEnd));
+      toast(r.generated);
+      void navigate(`/relatorios/${report.id}`);
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.saveError, 'error');
+    }
   };
 
   return (

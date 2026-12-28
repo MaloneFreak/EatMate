@@ -48,8 +48,13 @@ export function DayScreen() {
       danger: true,
     });
     if (!ok) return;
-    await deleteMeal(meal.id);
-    toast(t.mealForm.deleted);
+    try {
+      await deleteMeal(meal.id);
+      toast(t.mealForm.deleted);
+    } catch (error) {
+      console.error(error);
+      toast(t.mealForm.deleteError, 'error');
+    }
   };
 
   const removeDay = async () => {

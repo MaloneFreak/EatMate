@@ -1,11 +1,11 @@
 import { Info, Plus, Trash2, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ClassifySheet } from '../components/ClassifySheet';
 import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
 import { FavoriteChips, FavoriteStar } from '../components/Favorites';
-import { FoodInput } from '../components/FoodInput';
+import { FoodInput, type FoodInputHandle } from '../components/FoodInput';
 import { FoodBadge, GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
 import { PageHeader } from '../components/PageHeader';
@@ -128,8 +128,12 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   const [draft, setDraft] = useState<Draft>(initial);
   const [classifying, setClassifying] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const foodInput = useRef<FoodInputHandle>(null);
+  // Texto no campo que ainda não virou item: "Salvar" também o registra.
+  const [pendingText, setPendingText] = useState(false);
   const today = todayISO();
   const futureDate = draft.date > today;
+  const canSave = (draft.items.length > 0 || pendingText) && !futureDate && !saving;
 
   const update = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
@@ -235,13 +239,19 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   const onClassify = async (option: ClassifyOption) => {
     if (!classifying) return;
     const name = classifying;
-    const food = await classifyFood(name, option);
-    setDraft((d) => ({
-      ...d,
-      items: d.items.map((i) =>
-        !i.foodId && i.name.toLowerCase() === name.toLowerCase() ? { ...i, foodId: food.id } : i,
-      ),
-    }));
+    try {
+      const food = await classifyFood(name, option);
+      setDraft((d) => ({
+        ...d,
+        items: d.items.map((i) =>
+          !i.foodId && i.name.toLowerCase() === name.toLowerCase() ? { ...i, foodId: food.id } : i,
+        ),
+      }));
+    } catch (error) {
+      console.error(error);
+      toast(m.saveError, 'error');
+      return;
+    }
     setClassifying(null);
     toast(t.classify.done(name, t.classify.options[option.key].label));
   };
@@ -249,7 +259,12 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
   // Só sai do formulário com a gravação garantida: `saveMeal` grava antes na cópia de
   // segurança local e não espera o banco por mais que alguns segundos (ver repo.ts).
   const save = async () => {
-    if (!draft.items.length || futureDate || saving) return;
+    if (!canSave) return;
+    // O que foi escrito e não virou item (sem Enter nem "+") também foi comido.
+    const written = foodInput.current?.take();
+    if (!written) return;
+    const added = toDraftItems(written);
+    if (added.length) setDraft((d) => ({ ...d, items: [...d.items, ...added] }));
     setSaving(true);
     try {
       await saveMeal({
@@ -258,7 +273,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
         type: draft.type,
         time: draft.time || undefined,
         notes: draft.notes,
-        items: draft.items.map((i) => ({
+        items: [...draft.items, ...added].map((i) => ({
           id: i.id,
           name: i.name,
           quantity: i.quantity,
@@ -396,7 +411,13 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           <h2 id="food-title" className="field-label">
             {m.what}
           </h2>
-          <FoodInput index={index} usage={usage} onAdd={addItems} />
+          <FoodInput
+            ref={foodInput}
+            index={index}
+            usage={usage}
+            onAdd={addItems}
+            onPendingChange={setPendingText}
+          />
           <p className="field-hint">{m.hint}</p>
         </div>
 
@@ -531,7 +552,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           type="button"
           className="btn btn-primary btn-block"
           onClick={save}
-          disabled={!draft.items.length || futureDate || saving}
+          disabled={!canSave}
         >
           {editing ? m.saveChanges : m.save}
         </button>

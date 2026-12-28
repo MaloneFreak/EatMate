@@ -316,12 +316,22 @@ function BackupReminderCard() {
   if (!due) return null;
 
   const days = daysSinceBackup(settings.lastBackupAt);
+  const saveFailed = (error: unknown) => {
+    console.error(error);
+    toast(t.mealForm.saveError, 'error');
+  };
   const save = async () => {
     const via = canShareFiles() ? 'share' : 'download';
-    const saved = await saveBackup({ profile, settings, meals, customFoods, reports }, via);
-    if (saved) toast(via === 'share' ? t.profile.shared : t.profile.exported);
+    try {
+      const saved = await saveBackup({ profile, settings, meals, customFoods, reports }, via);
+      if (saved) toast(via === 'share' ? t.profile.shared : t.profile.exported);
+    } catch (error) {
+      saveFailed(error);
+    }
   };
-  const later = () => void updateSettings({ backupReminderSnoozedAt: Date.now() });
+  const later = () => {
+    updateSettings({ backupReminderSnoozedAt: Date.now() }).catch(saveFailed);
+  };
 
   return (
     <section className="card backup-card" aria-labelledby="backup-title">
