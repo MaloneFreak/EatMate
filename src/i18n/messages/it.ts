@@ -55,6 +55,8 @@ export const it: Messages = {
     badge: (grade: Grade, label: string) => `Valutazione ${grade} — ${label}`,
     unclassified: 'Non classificato',
     unscored: 'Senza voto',
+    sweetener:
+      "È quasi tutto zucchero, da qui la E. La lettera valuta l'alimento in sé. Annota quanto ne hai usato: 1 cucchiaino pesa meno nella valutazione del pasto.",
     scale: (grade: Grade, label: string) => `Valutazione ${grade} sulla scala da A a E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termometro: ${score} punti su 100, valutazione ${grade}`,

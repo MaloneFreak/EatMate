@@ -101,6 +101,8 @@ export const de: Messages = {
     badge: (grade: Grade, label: string) => `Note ${grade} – ${label}`,
     unclassified: 'Nicht eingeordnet',
     unscored: 'Ohne Note',
+    sweetener:
+      'Besteht fast nur aus Zucker, daher das E. Der Buchstabe bewertet das Lebensmittel selbst. Gib die Menge an: 1 Teelöffel zählt weniger in der Note der Mahlzeit.',
     scale: (grade: Grade, label: string) => `Note ${grade} auf der Skala von A bis E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Thermometer: ${score} von 100 Punkten, Note ${grade}`,

@@ -60,6 +60,9 @@ export const pt = {
     badge: (grade: Grade, label: string) => `Nota ${grade} — ${label}`,
     unclassified: 'Sem classificação',
     unscored: 'Sem nota',
+    /** Sob o açúcar e o mel, ao registrar: explica a letra. */
+    sweetener:
+      'É quase só açúcar, por isso o E. A letra avalia o alimento em si. Anote quanto usou: 1 colher de chá pesa menos na nota da refeição.',
     scale: (grade: Grade, label: string) => `Nota ${grade} na escala de A a E: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Termômetro: ${score} de 100 pontos, nota ${grade}`,

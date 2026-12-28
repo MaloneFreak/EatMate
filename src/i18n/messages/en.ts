@@ -40,6 +40,8 @@ export const en: Messages = {
     badge: (grade, label) => `Grade ${grade} — ${label}`,
     unclassified: 'Not classified',
     unscored: 'Not graded',
+    sweetener:
+      "It's almost all sugar, hence the E. The letter rates the food itself. Add how much you used: 1 teaspoon weighs less in the meal's grade.",
     scale: (grade, label) => `Grade ${grade} on the A to E scale: ${label}`,
     thermometer: (score, grade) => `Thermometer: ${score} out of 100 points, grade ${grade}`,
   },

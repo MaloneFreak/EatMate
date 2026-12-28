@@ -204,6 +204,7 @@ export const es: FoodNames = {
   agua: ['Agua', 'agua mineral', 'agua con gas', 'agua sin gas', 'agua fría', 'agua del grifo', 'agua natural', 'agua con limón', 'agua mineral con gas', 'soda', 'agua carbonatada'],
   cafe: ['Café', 'café solo', 'café negro', 'café sin azúcar', 'espresso', 'expreso', 'americano', 'café americano', 'café de olla sin azúcar', 'ristretto'],
   cafe_acucar: ['Café con azúcar', 'café azucarado', 'café dulce', 'café de olla', 'cafecito'],
+  cafe_mel: ['Café con miel', 'café endulzado con miel'],
   cha: ['Té', 'té verde', 'té negro', 'té sin azúcar', 'infusión', 'tisana', 'manzanilla', 'poleo', 'mate', 'yerba mate', 'mate cocido', 'tereré', 'té rojo', 'rooibos', 'tila', 'té de hierbas', 'agua de hierbas'],
   agua_coco: ['Agua de coco'],
   kombucha: ['Kombucha'],
