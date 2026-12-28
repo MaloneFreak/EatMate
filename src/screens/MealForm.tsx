@@ -6,7 +6,8 @@ import { useConfirm } from '../components/Confirm';
 import { EmptyState } from '../components/EmptyState';
 import { FavoriteChips, FavoriteStar } from '../components/Favorites';
 import { FoodInput } from '../components/FoodInput';
-import { FoodBadge, GradeBadge } from '../components/GradeBadge';
+import { FoodGrade } from '../components/FoodGrade';
+import { GradeBadge } from '../components/GradeBadge';
 import { MealIcon } from '../components/MealIcon';
 import { PageHeader } from '../components/PageHeader';
 import { useToast } from '../components/Toast';
@@ -408,7 +409,7 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
               const food = index.get(item.foodId);
               return (
                 <li key={item.key} className="item-row">
-                  <FoodBadge food={food} />
+                  <FoodGrade food={food} name={item.name} />
                   <div className="item-row-main">
                     <span className="item-name">{item.name}</span>
                     {food ? (
@@ -468,6 +469,9 @@ function MealForm({ initial, editing }: { initial: Draft; editing: boolean }) {
           </ul>
         ) : (
           <p className="muted small">{m.empty}</p>
+        )}
+        {draft.items.some((item) => index.get(item.foodId)?.grade) && (
+          <p className="muted small">{t.why.hint}</p>
         )}
         {suggestStar && <p className="muted small">{t.favorites.hint}</p>}
 

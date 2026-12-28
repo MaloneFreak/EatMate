@@ -6,6 +6,7 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
 
 ### Novidades
 
+- **Por que esta nota?** Toque na letra de um alimento, ao registrar, na tela do dia ou em **Alimentos mais frequentes**, para ver o que pesa a favor e contra, o grau de processamento e, quando houver, opções para variar. Nos seis idiomas. As notas não mudam.
 - **Por que mel e açúcar têm nota E:** ao registrar um deles, uma frase explica que a letra avalia o alimento em si e que uma quantidade pequena pesa menos na nota da refeição.
 
 ### Correções
