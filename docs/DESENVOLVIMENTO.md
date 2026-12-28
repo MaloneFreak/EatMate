@@ -42,6 +42,7 @@ src/
 │   ├── repeat.ts          quais refeições oferecer para repetir
 │   ├── favorites.ts       alimentos marcados com a estrela: ordem e quantidade da última vez
 │   ├── reread.ts          releitura do histórico: o que estava com "?" e o app reconhece hoje
+│   ├── reasons.ts         por que esta nota: o que pesa a favor e contra em cada alimento
 │   ├── swaps.ts           trocas que ajudam: alternativas de cada alimento e o ganho na nota
 │   ├── report.ts          monta o relatório (marcadores, grupos, diário…)
 │   ├── insights.ts        pontos positivos e de atenção (como chaves; o texto vem das mensagens)

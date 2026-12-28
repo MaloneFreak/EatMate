@@ -1,4 +1,5 @@
 import type { ClassifyKey } from '../../domain/groups';
+import type { Reason } from '../../domain/reasons';
 import type {
   FoodGroup,
   Grade,
@@ -109,6 +110,55 @@ export const de: Messages = {
   },
 
   // Hífen opcional (\u00ad): os nomes longos quebram na junção da palavra composta.
+  why: {
+    title: (grade: Grade) => `Warum Note ${grade}?`,
+    open: (name: string) => `Grund für die Note anzeigen: ${name}`,
+    hint: 'Tippe auf den Buchstaben eines Lebensmittels, um den Grund für die Note zu sehen.',
+    ratedAs: (name: string, food: string) => `${name}, bewertet als ${food}`,
+    custom: (category: string) =>
+      `Du hast dieses Lebensmittel als „${category}“ eingeordnet. Die Note gilt für diese Kategorie, nicht für das Produkt.`,
+    processing: 'Verarbeitung',
+    good: 'Dafür spricht',
+    bad: 'Dagegen spricht',
+    tryInstead: 'Zur Abwechslung',
+    note: 'Der Buchstabe bewertet das Lebensmittel selbst. In die Note der Mahlzeit fließt alles ein, was du gegessen hast.',
+    noteLow: 'Ab und zu ist das kein Problem für deine Woche.',
+    reasons: {
+      fresh: 'Ist frisch und liefert Ballaststoffe und Vitamine.',
+      fiber: 'Enthält Ballaststoffe.',
+      fiber_protein: 'Enthält Ballaststoffe und pflanzliches Eiweiß.',
+      whole: 'Ist aus Vollkorn und hat mehr Ballaststoffe.',
+      basic: 'Ist einfach: wenig Zucker, Salz und Fett.',
+      protein: 'Ist eine gute Eiweißquelle.',
+      calcium: 'Enthält Kalzium und Eiweiß.',
+      good_fats: 'Enthält gute Fette.',
+      low_sat_fat: 'Enthält wenig gesättigtes Fett.',
+      no_sugar: 'Enthält keinen Zucker.',
+      homemade: 'Vereint mehrere Zutaten zu einer vollständigen Mahlzeit.',
+      seasoning: 'Gibt Geschmack und hilft, Salz zu sparen.',
+      ultra: 'Ist hochverarbeitet, mit Zusatzstoffen und industriellen Zutaten.',
+      cured: 'Enthält verarbeitetes Fleisch mit viel Salz und Konservierungsstoffen.',
+      alcohol: 'Enthält Alkohol: je weniger, desto besser.',
+      almost_sugar: 'Besteht fast nur aus Zucker.',
+      sugar: 'Enthält viel Zucker.',
+      some_sugar: 'Enthält etwas Zucker.',
+      juice: 'Enthält den Zucker der Frucht, aber kaum Ballaststoffe.',
+      dried_fruit: 'Der Fruchtzucker ist stärker konzentriert.',
+      sweeteners: 'Enthält Süßstoff statt Zucker.',
+      sat_fat: 'Enthält viel gesättigtes Fett.',
+      some_sat_fat: 'Enthält etwas gesättigtes Fett.',
+      fat: 'Enthält viel Fett.',
+      fried: 'Ist frittiert oder gebraten.',
+      dense: 'Ist konzentriert: Schon wenig liefert viel Energie.',
+      salt: 'Enthält viel Salz.',
+      pure_salt: 'Ist reines Salz, und zu viel davon schadet dem Blutdruck.',
+      refined: 'Besteht aus Weißmehl oder Stärke, mit wenig Ballaststoffen.',
+      red_meat: 'Ist rotes Fleisch: Wechsle mit Fisch, Hähnchen, Eiern und Hülsenfrüchten ab.',
+      recipe: 'Wird meist mit Fett und Salz zubereitet.',
+      varies: 'Das Rezept variiert: Es kann Zucker, Fett oder Salz enthalten.',
+    } satisfies Record<Reason, string>,
+  },
+
   mealTypes: {
     cafe_manha: 'Frühstück',
     lanche_manha: 'Vor\u00admittags\u00adsnack',

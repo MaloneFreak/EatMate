@@ -1,3 +1,4 @@
+import type { Reason } from '../../domain/reasons';
 import type { Grade, ScoreFacts } from '../../domain/types';
 import type { Format } from '../format';
 import type { Messages } from './pt';
@@ -63,6 +64,56 @@ export const fr: Messages = {
       `Note ${grade} sur une échelle de A à E\u00a0: ${label}`,
     thermometer: (score: number, grade: Grade) =>
       `Thermomètre\u00a0: ${score} ${plural(score, 'point', 'points')} sur 100, note ${grade}`,
+  },
+
+  why: {
+    title: (grade: Grade) => `Pourquoi la note ${grade}\u00a0?`,
+    open: (name: string) => `Voir la raison de la note\u00a0: ${name}`,
+    hint: 'Touchez la lettre d’un aliment pour voir la raison de sa note.',
+    ratedAs: (name: string, food: string) => `${name}, noté comme ${food.toLowerCase()}`,
+    custom: (category: string) =>
+      `Vous avez classé cet aliment dans «\u00a0${category}\u00a0». La note est celle de cette catégorie, pas celle du produit.`,
+    processing: 'Transformation',
+    good: 'Pour',
+    bad: 'Contre',
+    tryInstead: 'Pour varier',
+    note: 'La lettre évalue l’aliment lui-même. La note du repas réunit tout ce que vous avez mangé.',
+    noteLow: 'De temps en temps, cela ne gâche pas la semaine.',
+    reasons: {
+      fresh: 'C’est un aliment frais, avec des fibres et des vitamines.',
+      fiber: 'Contient des fibres.',
+      fiber_protein: 'Contient des fibres et des protéines végétales.',
+      whole: 'C’est un produit complet, plus riche en fibres.',
+      basic: 'C’est un aliment simple, avec peu de sucre, de sel et de gras.',
+      protein: 'C’est une bonne source de protéines.',
+      calcium: 'Contient du calcium et des protéines.',
+      good_fats: 'Contient de bonnes graisses.',
+      low_sat_fat: 'Contient peu de graisses saturées.',
+      no_sugar: 'Ne contient pas de sucre.',
+      homemade: 'Réunit plusieurs ingrédients en un repas complet.',
+      seasoning: 'Donne du goût et aide à moins saler.',
+      ultra: 'C’est un produit ultra-transformé, avec des additifs et des ingrédients industriels.',
+      cured: 'Contient de la viande transformée, riche en sel et en conservateurs.',
+      alcohol: 'Contient de l’alcool\u00a0: moins il y en a, mieux c’est.',
+      almost_sugar: 'C’est presque uniquement du sucre.',
+      sugar: 'Contient beaucoup de sucre.',
+      some_sugar: 'Contient un peu de sucre.',
+      juice: 'Contient le sucre du fruit, mais presque pas de fibres.',
+      dried_fruit: 'Le sucre du fruit est plus concentré.',
+      sweeteners: 'Contient un édulcorant à la place du sucre.',
+      sat_fat: 'Contient beaucoup de graisses saturées.',
+      some_sat_fat: 'Contient un peu de graisses saturées.',
+      fat: 'Contient beaucoup de gras.',
+      fried: 'C’est un aliment frit.',
+      dense: 'C’est concentré\u00a0: une petite quantité apporte déjà beaucoup d’énergie.',
+      salt: 'Contient beaucoup de sel.',
+      pure_salt: 'C’est du sel pur, et l’excès est mauvais pour la tension.',
+      refined: 'Préparé avec de la farine ou de l’amidon raffiné, pauvre en fibres.',
+      red_meat:
+        'C’est de la viande rouge\u00a0: alternez avec du poisson, du poulet, des œufs et des légumineuses.',
+      recipe: 'Souvent préparé avec du gras et du sel.',
+      varies: 'La recette varie\u00a0: elle peut contenir du sucre, du gras ou du sel.',
+    } satisfies Record<Reason, string>,
   },
 
   mealTypes: {

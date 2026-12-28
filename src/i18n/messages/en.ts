@@ -1,3 +1,4 @@
+import type { Reason } from '../../domain/reasons';
 import type { Messages } from './pt';
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
@@ -44,6 +45,55 @@ export const en: Messages = {
       "It's almost all sugar, hence the E. The letter rates the food itself. Add how much you used: 1 teaspoon weighs less in the meal's grade.",
     scale: (grade, label) => `Grade ${grade} on the A to E scale: ${label}`,
     thermometer: (score, grade) => `Thermometer: ${score} out of 100 points, grade ${grade}`,
+  },
+
+  why: {
+    title: (grade) => `Why grade ${grade}?`,
+    open: (name) => `See why ${name} got this grade`,
+    hint: "Tap a food's letter to see the reason for its grade.",
+    ratedAs: (name, food) => `${name}, rated as ${food.toLowerCase()}`,
+    custom: (category) =>
+      `You classified this food as “${category}”. The grade is for that category, not for this product.`,
+    processing: 'Processing',
+    good: 'In its favor',
+    bad: 'Against it',
+    tryInstead: 'For a change',
+    note: "The letter rates the food itself. The meal's grade combines everything you ate.",
+    noteLow: "Having it now and then won't spoil your week.",
+    reasons: {
+      fresh: "It's fresh, with fiber and vitamins.",
+      fiber: 'It has fiber.',
+      fiber_protein: 'It has fiber and plant protein.',
+      whole: "It's whole grain, with more fiber.",
+      basic: "It's simple: low in sugar, salt and fat.",
+      protein: "It's a good source of protein.",
+      calcium: 'It has calcium and protein.',
+      good_fats: 'It has good fats.',
+      low_sat_fat: "It's low in saturated fat.",
+      no_sugar: 'It has no sugar.',
+      homemade: 'It brings several ingredients together in a full meal.',
+      seasoning: 'It adds flavor and helps you use less salt.',
+      ultra: "It's ultra-processed, made with additives and industrial ingredients.",
+      cured: 'It contains processed meat, high in salt and preservatives.',
+      alcohol: 'It has alcohol: the less, the better.',
+      almost_sugar: "It's almost all sugar.",
+      sugar: "It's high in sugar.",
+      some_sugar: 'It has some sugar.',
+      juice: "It has the fruit's sugar but almost none of its fiber.",
+      dried_fruit: "The fruit's sugar is more concentrated.",
+      sweeteners: 'It has sweetener instead of sugar.',
+      sat_fat: "It's high in saturated fat.",
+      some_sat_fat: 'It has some saturated fat.',
+      fat: "It's high in fat.",
+      fried: "It's fried.",
+      dense: "It's concentrated: a little already has a lot of energy.",
+      salt: "It's high in salt.",
+      pure_salt: "It's pure salt, and too much is bad for blood pressure.",
+      refined: "It's made with refined flour or starch, with little fiber.",
+      red_meat: "It's red meat: try alternating with fish, chicken, eggs and beans.",
+      recipe: "It's usually prepared with fat and salt.",
+      varies: 'Recipes vary: it may have sugar, fat or salt.',
+    } satisfies Record<Reason, string>,
   },
 
   mealTypes: {
