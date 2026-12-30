@@ -272,6 +272,7 @@ export const en: Messages = {
   update: {
     available: 'A new version of EatMate is available.',
     update: 'Update',
+    updating: 'Updating…',
     later: 'Later',
   },
 

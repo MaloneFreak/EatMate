@@ -22,6 +22,7 @@ Todas as mudanças importantes do EatMate ficam registradas aqui. As versões se
 - O histórico e os relatórios não dizem mais, por um instante, que estão vazios.
 - Falhas ao salvar, excluir ou gerar relatórios mostram um aviso em todas as telas.
 - O aviso de versão nova não aparece no meio de um registro, e o app instalado procura versões novas quando volta a aparecer.
+- **O aviso de atualização não se repete mais.** Quando saíam várias versões seguidas, **Atualizar** instalava só a primeira e o mesmo aviso voltava. Agora vai direto para a mais nova.
 - O iPad mostra as instruções certas para instalar o app.
 
 ## [1.8.1] - 2026-12-25

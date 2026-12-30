@@ -307,6 +307,7 @@ export const es: Messages = {
   update: {
     available: 'Hay una nueva versión de EatMate.',
     update: 'Actualizar',
+    updating: 'Actualizando…',
     later: 'Más tarde',
   },
 
