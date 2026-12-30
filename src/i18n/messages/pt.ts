@@ -304,6 +304,7 @@ export const pt = {
   update: {
     available: 'Nova versão do EatMate disponível.',
     update: 'Atualizar',
+    updating: 'Atualizando…',
     later: 'Depois',
   },
 
